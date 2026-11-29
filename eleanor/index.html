@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff6fa"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f14"><style>html{background:#fff6fa}@media (prefers-color-scheme: dark){html{background:#120f14}}</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ody"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>window.WEB_APP="eleanor";window.WEB_TITLE="Ody";window.SB_URL="https://ytjufveigsdullzlwqlh.supabase.co";window.SB_KEY="sb_publishable_Bo8w_rjk-nQpxSXgE1ctWA_xCvFa6pq";</script><script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff6fa"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f14"><style>html{touch-action:manipulation}html{background:#fff6fa}@media (prefers-color-scheme: dark){html{background:#120f14}}</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ody"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>/* 29 Nov 2026: no zoom at all, it is an app: iPhone ignores user-scalable=no, so pinch gestures are stopped here too */["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script><script>window.WEB_APP="eleanor";window.WEB_TITLE="Ody";window.SB_URL="https://ytjufveigsdullzlwqlh.supabase.co";window.SB_KEY="sb_publishable_Bo8w_rjk-nQpxSXgE1ctWA_xCvFa6pq";</script><script>
 /* Opening intro (19 Nov 2026, Kishen's design: dots drift in and connect while the app loads, Apple-Wallet-style
    lettering, then today's session card slides up into place). Kishen's web app, and Eleanor's from 19 Nov (her pink, her AI Kishen's words).
    - Fresh opens only: a page load (the phone closes the app overnight, so the morning open counts), not switching back
@@ -2729,6 +2729,10 @@ body[data-view]:not([data-view="today"]) .ak-hi,body:has(#ody:not([hidden])) .ak
 .ak-hi{display:none!important}   /* 29 Nov: the hint pointed at the floating pill, which moved into the bottom bar */
 .ody-fab{position:fixed;z-index:9;right:max(16px,calc((100vw - 560px)/2 + 16px));bottom:calc(74px + env(safe-area-inset-bottom,0px));height:52px;min-height:52px;padding:0 18px 0 13px;border-radius:999px;border:0;display:flex;align-items:center;gap:0;font:650 14px var(--body);color:#fff;background:linear-gradient(180deg,rgba(40,48,66,.98),rgba(20,25,36,.98));box-shadow:0 10px 30px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .18s ease-out,transform .18s ease-out,padding .2s ease-out}
 .ody-fab[hidden]{display:none}
+.mobtg{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;min-height:52px;color:var(--fg);font-size:16px}
+.mobtg small{display:block;color:var(--muted);font-size:13px}
+section[hidden]{display:none!important}
+.rmob .tick small{display:block;color:var(--muted);font-size:14px;margin-top:2px;line-height:1.35}
 /* 28 Nov 2026: Ody gets a fixed home in the bottom bar (no floating pill); Stats tab replaces XP and badges */
 .ody-fab{display:none!important}
 .nav .in{grid-template-columns:repeat(5,1fr)!important}
@@ -4084,8 +4088,8 @@ function renderRest(el){
   const p=cur.plan||planFor(sel),future=sel>today;cur.checked=cur.checked||{};
   let h='<section class="card'+(p.pre||!REST_EXTRAS?'':' restc')+'"><div class="head"><h3>'+esc(cur.title)+'</h3><span class="badge rest">'+(cur.recoverOf?'Recover':p.pre?'Soon':'Rest')+'</span></div>'+noteHtml();
   if(p.pre)h+=prePlanHtml();
-  {const ck=cur.checks||[],mob=REST_EXTRAS&&ck.some(c=>/^Mobility routine/.test(c));
-   h+=ck.filter(c=>!(REST_EXTRAS&&/^Mobility routine/.test(c))).map(c=>'<label class="tick"><span>'+esc(c)+'</span><input type="checkbox" data-chk="'+slug(c)+'" '+(cur.checked[slug(c)]?'checked':'')+'></label>').join('');
+  {const RM=typeof restMobHtml==='function',ck=cur.checks||[],mob=RM&&ck.some(c=>/^Mobility routine/.test(c));   /* guided routine wherever the app has one (both since 29 Nov) */
+   h+=ck.filter(c=>!(RM&&/^Mobility routine/.test(c))).map(c=>'<label class="tick"><span>'+esc(c)+'</span><input type="checkbox" data-chk="'+slug(c)+'" '+(cur.checked[slug(c)]?'checked':'')+'></label>').join('');
    if(mob)h+=restMobHtml()}
   if(!future&&!p.pre)h+='<button class="primary" id="saveRest">'+(cur.recoverOf?'Done: recovery':'Done')+'</button>';
   el.innerHTML=h+'<p class="msg" id="smsg"></p></section>'+(p.pre||!REST_EXTRAS?'':tomHtml());
@@ -4449,7 +4453,7 @@ function planFor(d){
     if(w===6)return{key,type:'lift',title:'Race rehearsal · timed',info:'All 8 stations in race order, 500 m runs, your half of each station, back to back. Time the whole thing. Even better with your partner: practise your swaps.',ex:SIM('Run 500 m',H1.concat(H2),'50 reps'),cgRest:180,checks:[]};
     return{key,type:'lift',title:'Hyrox sim · '+lab,info:'Run → station, back to back, no rest. Each station is your half, like race day. '+(w>=3?'Full 1 km runs now, race effort.':'500 m runs, strong not all-out.')+how,
       ex:SIM(w>=3?'Run 1 km':'Run 500 m',sts,w>=5?'40 reps':''),cgRest:180,checks:[]}}
-  return{key,type:'rest',title:'Rest day',checks:['Easy walk, 20–30 min','Stretch 10 min']};
+  return{key,type:'rest',title:'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
 }
 
 
@@ -5018,6 +5022,19 @@ $('session').addEventListener('change',e=>{const c=e.target.closest('input[data-
   const cb=document.querySelector('#session input[data-chk="addon-'+i+'"]');if(cb)cb.checked=true;
   const b=$('addonbadge'),n=ADDON.filter((_,j)=>cur.checked['addon-'+j]).length;if(b){b.textContent=n+'/'+ADDON.length;b.className='badge '+(n>=ADDON.length?'done':'open')}persist()});
 const WU_IV=['Start the interval timer','Its first 10 minutes are your easy warm-up','No separate warm-up needed. Hard efforts only start once you\'re warm.'];
+/* Rest-day mobility routine (29 Nov 2026): "Stretch 10 min" said nothing about what to do. Picked for Hyrox:
+   running and lunges (hips, calves, hamstrings), sleds (calves, glutes), ski and wall balls (upper back). Gentle; fine in a taper. */
+let mobOpen=null;   /* rest-day routine open or closed (null = open) */
+const REST_MOB=[['Couch stretch','45 s per side','Back knee on a cushion, squeeze that glute. Fronts of the hips, for running and lunges.'],
+  ['Calf stretch against a wall','30 s each way','Back heel down: knee straight, then knee bent. Calves, for running and sleds.'],
+  ['Figure-4 glute stretch','45 s per side','On your back, ankle over the other knee, pull that leg in. Glutes and outer hips.'],
+  ['Hamstring stretch with a towel','45 s per side','On your back, towel round the foot, leg straight, lift until you feel a gentle stretch.'],
+  ['Open books','6 slow reps per side','On your side, knees bent, open the top arm across to the floor. Upper back, for ski and wall balls.'],
+  ["Child's pose",'60 s','Knees wide, arms long, breathe slowly into your back.']];
+function restMobHtml(){const c=cur.checked||{},n=REST_MOB.filter((_,i)=>c['rmob-'+i]).length;
+  const open=mobOpen==null?true:mobOpen;
+  return'<div class="rmob"><button type="button" class="mobtg" id="mobTg" aria-expanded="'+open+'"><span><b>Mobility routine</b> · 10 min · '+REST_MOB.length+' stretches<small>Hips, calves, hamstrings, upper back</small></span><span class="badge '+(n>=REST_MOB.length?'done':'open')+'" id="rmobb">'+n+'/'+REST_MOB.length+'</span></button>'+
+    (open?'<div><button type="button" class="evb" data-ev="cooldown">Evidence</button></div>'+REST_MOB.map((x,i)=>tickRow(x,'rmob-'+i,'data-chk',c['rmob-'+i])).join(''):'')+'</div>'}
 const MOBS={
  A:[['Hip flexor stretch','30 s each side','Hips after deadlifts and lunges.'],['Hamstring stretch','30 s each side','Hamstrings after the deadlifts.'],['Lat stretch on the rack','30 s each side','Lats after all the pulling.'],['Child\'s pose','30 s','Lets your back relax.']],
  B:[['Hip flexor stretch','30 s each side','After squats and lunges.'],['Figure-4 glute stretch','30 s each side','Glutes after hip thrusts.'],['Doorway chest stretch','30 s each side','Chest after pressing.'],['Child\'s pose','30 s','Lets your back relax.']],
@@ -5989,7 +6006,8 @@ function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).co
 
 /* ---------- UI (same as Odysseus in Kishen's app) ---------- */
 const ODY_CHIPS=[['Lighter today','I feel tired today, make it lighter'],['Make it Express','Make today Express'],['My 1 km splits','How are my 1 km splits going?'],['Machine taken','The Smith machine is taken, what do I do instead?'],['Race-day pacing','How should I pace race day?']];
-function odyFab(){const f=$('odyFab');if(!f)return;const show=odyOn&&view==='today'&&!ODY.open&&!['live','feedback','night'].includes(mode);f.hidden=!show;if(show)odyTuck();akHi(show)}
+function odyTellc(){try{const f=$('reqform'),t=f&&f.closest('section');if(t)t.hidden=true}catch(e){}}   /* 29 Nov: 'Tell your coach' removed; Ask Ody passes notes to the 6am coach (tell_coach tool) */
+function odyFab(){odyTellc();const f=$('odyFab');if(!f)return;const show=odyOn&&view==='today'&&!ODY.open&&!['live','feedback','night'].includes(mode);f.hidden=!show;if(show)odyTuck();akHi(show)}
 /* first time only: a small bubble so she knows the chat is there (gone once she opens it) */
 function akHi(show){let seen=false;try{seen=localStorage.getItem('akSeen')==='1'}catch(e){}let b=$('akHi');
   if(!show||seen||ODY.open){if(b)b.remove();return}
@@ -6072,7 +6090,7 @@ function akOrb(){if(!odyOn||!(cur&&mode==='live'&&cur.status==='in_progress'))re
  const _sv=setView;setView=function(){const r=_sv.apply(this,arguments);try{odyFab()}catch(e){}return r}}
 (async()=>{try{const d=await claude.use('db');if(!d)return;d.collection('tweaks').orderBy('date','desc').limit(30).onSnapshot(s=>{const m={};s.docs.forEach(x=>{const v=x.data();if(v&&v.date)m[v.date]=v});
   const was=JSON.stringify(AKT),now=JSON.stringify(m);Object.keys(AKT).forEach(k=>delete AKT[k]);Object.assign(AKT,m);if(was!==now)akRefresh()},()=>{})}catch(e){}})();
-(async()=>{try{const s=await claude.use('sample');if(!s)return;let lim=null;try{lim=await s.limits()}catch(e){}if(!lim||!lim.tools)return;odySample=s;odyOn=true;odyFab();try{if(cur)renderSession()}catch(e){}}catch(e){}})();
+odyTellc();(async()=>{try{const s=await claude.use('sample');if(!s)return;let lim=null;try{lim=await s.limits()}catch(e){}if(!lim||!lim.tools)return;odySample=s;odyOn=true;odyFab();try{if(cur)renderSession()}catch(e){}}catch(e){}})();
 window.AK={reloadRules:()=>{AK_RULES=null},open:()=>odyOpen(),send:t=>odySend(t),close:()=>odyClose(),state:ODY,ctx:()=>odyCtx(),tools:m=>odyTools(m||{})};
 /* Log from photo (29 Nov 2026, Kishen's request for Eleanor). A button under Start (and in Other options):
    she snaps or picks a photo of her workout (whiteboard, sheet, screenshot), the AI reads it and fills in her
