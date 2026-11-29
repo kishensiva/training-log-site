@@ -6110,10 +6110,14 @@ window.AK={reloadRules:()=>{AK_RULES=null},open:()=>odyOpen(),send:t=>odySend(t)
 .plg .set .sl{min-width:48px}.plg .set input{width:76px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 16px var(--body);padding:0 8px}
 .plg .row{display:flex;gap:10px}.plg .row button{flex:1;min-height:50px;border-radius:999px;font:700 16px var(--body)}
 .plg .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:plgs 1s linear infinite;align-self:center}
-@keyframes plgs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.plg .spin{animation:none}}
-.plgb{display:flex;width:100%;min-height:54px;margin:10px 0 0;align-items:center;justify-content:center;gap:10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font:700 17px var(--body);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.plgb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.plgb:active{transform:scale(.98)}`;
+@keyframes plgs{to{transform:rotate(360deg)}}
+.plgc{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:0;display:inline-grid;place-items:center;flex:none;background:var(--card);color:var(--accent);box-shadow:var(--pk-sh,0 2px 8px rgba(0,0,0,.08))}
+.head .plgc{margin-left:auto;margin-right:8px}
+.plgrow{display:flex;gap:10px;align-items:stretch}.plgrow #startW{flex:1;min-width:0;margin:0}
+.plgc.onhero{width:54px;height:54px;min-height:54px;align-self:center;background:rgba(255,255,255,.2);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.6)}.plgc.onhero svg{width:24px;height:24px}
+.plgc svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.plgc:active{transform:scale(.94)}@media (prefers-reduced-motion:reduce){.plg .spin{animation:none}}
+`;
   document.head.appendChild(st);
   const inp=document.createElement('input');inp.type='file';inp.id='plgFile';inp.accept='image/*';inp.hidden=true;document.body.appendChild(inp);
 
@@ -6179,9 +6183,15 @@ window.AK={reloadRules:()=>{AK_RULES=null},open:()=>odyOpen(),send:t=>odySend(t)
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!PL.date)PL.date=iso(sel);if(f)read(f)};
   window.photoLogOpen=pick;
 
-  /* the button: under Start, next to Other options, on days that can still be logged (today and past days, not mid-workout) */
-  function place(){try{const u=document.querySelector('#session .uxunder');if(!u||document.querySelector('#session .plgb'))return;if(mode==='live'||mode==='feedback'||dayDiff(sel,today)>0)return;
-      const b=document.createElement('button');b.type='button';b.className='plgb';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Log from photo';b.onclick=pick;u.insertAdjacentElement('beforebegin',b)}catch(e){}}
+  /* 29 Nov evening: a camera icon on the day's card, every day (Kishen: an icon, not words). Rest and logged days: top right, next to
+     the card's tag. Workout days: at the end of the pink card's info row, clear of the big title. A future day explains instead. */
+  function tap(){try{if(mode==='live'||mode==='feedback'){toast('Finish or end this workout first, then log from a photo.');return}
+      if(dayDiff(sel,today)>0){toast('Photos log today or a past day. Pick one in the week strip.');return}}catch(e){}pick()}
+  const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  function place(){try{const s=document.getElementById('session');if(!s||s.querySelector('.plgc'))return;if(['live','feedback','night'].includes(mode))return;
+      const b=document.createElement('button');b.type='button';b.className='plgc';b.setAttribute('aria-label','Log a workout from a photo');b.innerHTML=CAM;b.onclick=tap;
+      const st=s.querySelector('.hero #startW');if(st){b.classList.add('onhero');const w=document.createElement('div');w.className='plgrow';st.parentNode.insertBefore(w,st);w.appendChild(st);w.appendChild(b);return}
+      const h=s.querySelector('section.card .head');if(h){const bd=h.querySelector('.badge');if(bd)h.insertBefore(b,bd);else h.appendChild(b)}}catch(e){}}
   try{const _rs=renderSession;renderSession=function(){const r=_rs.apply(this,arguments);try{setTimeout(place,0)}catch(e){}return r}}catch(e){}
   setTimeout(place,500);
 })();
