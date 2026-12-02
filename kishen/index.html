@@ -3765,7 +3765,7 @@ function mvBaseKey(d){const b=planFor(d);return(b.type==='rest'||b.optional)?'S'
 function mvTitle(k,d){if(k==='S')return'Rest day';return planOfKey(k,d).title}
 function mvCanDst(s,d){if(iso(d)===iso(today)&&new Date().getHours()>=20)return false;return iso(s)!==iso(d)&&iso(wkStart(s))===iso(wkStart(d))&&mvFree(d)}
 function mvWrite(d,nk,from,to){const k=iso(d),o=logs[k]||{},bk=mvBaseKey(d),l={...o},prev=o.status==='moved'?o.movedPrev:o.status;
-  MV_F.forEach(f=>delete l[f]);if(prev)l.status=prev;else delete l.status;
+  MV_F.forEach(f=>delete l[f]);delete l.pinned;if(prev)l.status=prev;else delete l.status;
   if(nk!==bk){if(nk==='S'){if(l.status)l.movedPrev=l.status;l.status='moved';l.movedTo=to}else{l.hostKey=nk;l.movedFrom=from}
    l.movedBy='app';l.movedAt=new Date().toISOString()}
   l.date=k;l.week=weekOf(d);
@@ -3985,7 +3985,7 @@ function rollDay(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.
 function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pre)return base;
   if(l&&l.status==='moved')return{...base,type:'rest',optional:false,moved:true,title:'Moved: '+(l.movedTo?'to '+l.movedTo:'see coach'),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
-  if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.hostKey!==base.key)return planOfKey(l.hostKey,d);
+  if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
   if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest')return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
     if(coach.rest!==true&&coach.key&&coach.key!==base.key&&SESS_KEYS.includes(coach.key))return planOfKey(coach.key,d)}
   return base}
@@ -6103,7 +6103,12 @@ async function twAdd(k,ops,summary){const t=ODY.tw[k],en=(t&&Array.isArray(t.ent
 async function twUndo(k,id){const t=ODY.tw[k],en=(t&&Array.isArray(t.entries)?t.entries:[]).filter(e=>e.id!==id);await twWrite(k,en)}
 async function odyTell(text,date,ops,kind){try{return await db.collection('requests').add({text:'Odysseus: '+text,date:date||odyK(),status:'pending',kind:kind||'chat',createdAt:new Date().toISOString(),auto:true,ops:ops||[]})}catch(e){return null}}
 const odySnap=k=>logs[k]?JSON.parse(JSON.stringify(logs[k])):null;
-async function odyPut(k,snap){if(snap)await db.doc('log/'+k).set(snap);else await db.doc('log/'+k).delete()}
+/* 2 Dec 2026 (code review): an Undo never wipes a day he has since started or logged (done, partial, started, recovery done, skipped);
+   a skip made by the chat itself can still be undone. Undos that touch two days check both first. */
+function odyCanPut(k,snap){const now=logs[k],busy=l=>!!l&&MV_DONE.includes(l.status)&&!(l.status==='skipped'&&l.skippedBy==='chat');
+  if((busy(now)||(cur&&cur.date===k&&cur.status==='in_progress'))&&!(snap&&now&&snap.status===now.status&&busy(snap)))return odyDay(k)+' is already started or logged, so this can\'t be undone from the chat.';return null}
+async function odyPut(k,snap){const e=odyCanPut(k,snap);if(e)throw new Error(e);
+  if(snap)await db.doc('log/'+k).set(snap);else await db.doc('log/'+k).delete()}
 function odyRefresh(){try{if(mode==='preview'){loadSession();renderSession()}renderTop();if($('calsheet'))renderCal()}catch(e){}odyRestorePhase()}
 
 /* ---------- tool helpers ---------- */
@@ -6148,7 +6153,7 @@ function odyBuildOps(k,changes){const d=parse(k),s=odyNow(d),b=odyBase(d);odyRes
 
 /* ---------- tools ---------- */
 function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).concat(lines.map(([tag,text])=>({tag,text})));if(undo)(msg.undos=msg.undos||[]).push(undo);odyRender(true)};
-  const preview=(title,lines,warn,apply)=>{msg.pv={title,lines,warn,apply,state:'wait'};odyRender(true);return{status:'awaiting_confirmation',shown:title,note:'Shown to him as a card with Apply and Cancel. Nothing has changed yet.'}};
+  const preview=(title,lines,warn,apply)=>{if(msg.pv&&msg.pv.state==='wait')return{error:'One change card at a time: "'+msg.pv.title+'" is already waiting. Tell him to apply or cancel it first, then do the next change.'};ODY.msgs.forEach(m2=>{if(m2!==msg&&m2.pv&&m2.pv.state==='wait')m2.pv.state='off'});msg.pv={title,lines,warn,apply,state:'wait'};odyRender(true);return{status:'awaiting_confirmation',shown:title,note:'Shown to him as a card with Apply and Cancel. Nothing has changed yet.'}};
   const dbOk=()=>{if(!db)throw new Error('Saving is not available right now.')};
   return[
   {name:'set_day_call',description:'Set today\'s Go / Trim / Recovery call. The check-in already makes a call from how he feels and his Garmin numbers (see Check-in today); you may suggest a different one with the reason, but only use this tool when he asks for it or says yes to your suggestion: his call always wins over the numbers. go = full session, trim = one less set and no weight increases, recover = mobility and a walk, the session moves to another day. auto = back to what the numbers say. Only before the workout starts.',
@@ -6159,12 +6164,12 @@ function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).co
      readyBusy=true;await saveReady(k);try{showVerdict()}catch(_){}return{applied:true,call:verdictOf(ready),numbersSaid:auto||'none',hisOwn:!!ready.override}}},
   {name:'tweak_session',description:'Change one day\'s session: weight, scale (all weights by pct), sets (sets and/or reps), remove, add, swap (exercise to another), order, warmup (short), express, full (undo Express: back to the full session, his or the coach\'s Express), technique (drop or superset, his own). Small changes apply at once; several exercise changes, or removing/swapping on a later day, show him a preview to Apply. Returns what changed.',
    inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD, default today'},changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['weight','scale','sets','remove','add','swap','order','warmup','express','full','technique']},exercise:{type:'string'},kg:{type:'number'},change:{type:'number',description:'kg up (+) or down (-)'},pct:{type:'number',description:'scale: -20 to 20'},exercises:{type:'array',items:{type:'string'}},sets:{type:'number'},reps:{type:'number'},to:{type:'string'},after:{type:'string'},list:{type:'array',items:{type:'string'}},type:{type:'string',enum:['drop','superset']},with:{type:'string'}},required:['op']}},why:{type:'string'}},required:['changes']},
-   async execute(a){dbOk();const k=odyDate(a.date);odyOpenDay(k);const{ops,lines}=odyBuildOps(k,a.changes);const sum=lines.map(l=>l[1]).join('; ');
+   async execute(a){dbOk();if(msg.pv&&msg.pv.state==='wait')return{error:'A change card is waiting ("'+msg.pv.title+'"). Ask him to apply it first, then tweak the new session.'};const k=odyDate(a.date);odyOpenDay(k);const{ops,lines}=odyBuildOps(k,a.changes);const sum=lines.map(l=>l[1]).join('; ');
      const big=ops.filter(o=>['remove','swap','add','order'].includes(o.op)).length,small=ops.every(o=>ODY_SMALL.has(o.op))||(k===odyK()&&big===1&&ops.length<=3&&!ops.some(o=>o.op==='order'));
      const doIt=async()=>{const id=await twAdd(k,ops,sum);await odyTell(sum+' ('+odyDay(k)+')',k,ops);odyRefresh();add(lines,async()=>{await twUndo(k,id);await odyTell('undid: '+sum+' ('+odyDay(k)+')',k,[]);odyRefresh()});return{applied:true,date:k,changes:lines.map(l=>l[1])}};
      if(small&&ops.length<=4)return doIt();return preview('Change '+odyDay(k)+'?',lines.map(l=>l[1]),'',doIt)}},
-  {name:'change_day',description:'Bigger day changes, always shown to him as a preview to Apply: move (swap a session with another day in this Monday to Sunday week, from today on), cancel (reason recovery: mobility and a walk instead; reason skip: logged as skipped), travel (one or more days become travel days), restore (he changed his mind: bring back the full planned session for that day, undoing a recovery day, a skip or a travel day made in the chat, a Recovery call, and Express; his other tweaks such as weights stay). Use restore whenever he asks to bring the workout back, even in a later conversation.',
-   inputSchema:{type:'object',properties:{action:{type:'string',enum:['move','cancel','travel','restore']},date:{type:'string',description:'YYYY-MM-DD, default today'},to:{type:'string',description:'move: target YYYY-MM-DD'},reason:{type:'string',enum:['recovery','skip']},dates:{type:'array',items:{type:'string'}},why:{type:'string'}},required:['action']},
+  {name:'change_day',description:'Bigger day changes, always shown to him as a preview to Apply: move (swap a session with another day in this Monday to Sunday week, from today on), cancel (reason recovery: mobility and a walk instead; reason skip: logged as skipped), travel (one or more days become travel days), restore (he changed his mind: bring back the full planned session for that day, undoing a recovery day, a skip or a travel day made in the chat, a Recovery call, and Express; his other tweaks such as weights stay). Use restore whenever he asks to bring the workout back, even in a later conversation. switch (2 Dec 2026): turn one day (today or later this week, not done or started) into another session from his week, e.g. today Lower A becomes Upper, Long easy run, 4×4 intervals, a light day or a rest day; only that day changes, the other days keep their own sessions. Use it whenever he wants a different kind of day; weights, exercises and sets within the day stay a tweak_session job.',
+   inputSchema:{type:'object',properties:{action:{type:'string',enum:['move','cancel','travel','restore','switch']},session:{type:'string',description:'switch: the session to do instead, by its title in This week (e.g. Upper, Long easy run) or rest'},date:{type:'string',description:'YYYY-MM-DD, default today'},to:{type:'string',description:'move: target YYYY-MM-DD'},reason:{type:'string',enum:['recovery','skip']},dates:{type:'array',items:{type:'string'}},why:{type:'string'}},required:['action']},
    async execute(a){dbOk();const act=String(a.action||'');
      if(act==='move'){const ks=odyDate(a.date),kd=odyDate(a.to),s=parse(ks),d=parse(kd);if(ks===kd)throw new Error('Pick a different day.');
        if(iso(wkStart(s))!==iso(wkStart(d)))throw new Error('Moves stay inside this Monday to Sunday week.');if(!mvCanSrc(s))throw new Error(odyDay(ks)+' has no session that can move (rest day, or already done or started).');if(!mvCanDst(s,d))throw new Error(odyDay(kd)+' can\'t take it (already done or started, or too late today).');
@@ -6172,7 +6177,26 @@ function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).co
        return preview('Move '+ta+' to '+odyDay(kd)+'?',lines.map(l=>l[1]),W.length?'Back to back: '+W.join('; ')+'. Your plan keeps leg days and the long run apart.':'',async()=>{
          const sa=odySnap(ks),sb=odySnap(kd);await mvWrite(s,b1,mvLbl(d),mvLbl(d));await mvWrite(d,a1,mvLbl(s),mvLbl(s));
          mvTell('Moved in the app (Odysseus): '+ta+' '+mvLbl(s)+' → '+mvLbl(d)+(b1==='S'?' ('+mvLbl(s)+' is now a rest day)':'; '+tb+' '+mvLbl(d)+' → '+mvLbl(s))+'. Please move the calendar events to match.',[{from:ks,to:kd,key:a1}].concat(b1==='S'?[]:[{from:kd,to:ks,key:b1}]));
-         odyRefresh();add(lines,async()=>{await odyPut(ks,sa);await odyPut(kd,sb);mvTell('Put back in the app (Odysseus): '+mvLbl(s)+' and '+mvLbl(d)+' are back to the original plan. Please move the calendar events back.',[{date:ks,key:mvBaseKey(s)},{date:kd,key:mvBaseKey(d)}]);odyRefresh()});return{applied:true}})}
+         odyRefresh();add(lines,async()=>{const e=odyCanPut(ks,sa)||odyCanPut(kd,sb);if(e)throw new Error(e);await odyPut(ks,sa);await odyPut(kd,sb);mvTell('Put back in the app (Odysseus): '+mvLbl(s)+' and '+mvLbl(d)+' are back to the original plan. Please move the calendar events back.',[{date:ks,key:mvBaseKey(s)},{date:kd,key:mvBaseKey(d)}]);odyRefresh()});return{applied:true}})}
+     if(act==='switch'){const k=odyDate(a.date),d=parse(k);if(!mvFree(d))throw new Error(odyDay(k)+' can\'t change now (already done or started, or not in the plan yet).');
+       const keys=[...new Set(layoutOf(d))].filter(x=>x!=='S'),opts=keys.map(x=>[x,planOfKey(x,d)]).filter(([x,p])=>p&&!p.pre&&!p.tbd);
+       const want=String(a.session||'').trim().toLowerCase(),norm=s=>String(s).toLowerCase().replace(/[^a-z0-9×]+/g,' ').trim(),names=opts.map(([x,p])=>p.title).join(', ')+', or rest';
+       if(!norm(want))throw new Error('Say which session: '+names+'.');   /* code review: never guess */
+       let nk=null;if(/^(rest|rest day|off|day off|recovery)$/.test(want))nk='S';
+       else{const ex=opts.filter(([x,p])=>x.toLowerCase()===want||norm(p.title)===norm(want));const fz=ex.length?ex:opts.filter(([x,p])=>norm(p.title).includes(norm(want))||norm(want).includes(norm(p.title)));
+         if(fz.length>1)throw new Error('More than one fits "'+a.session+'": '+fz.map(([x,p])=>p.title).join(' or ')+'. Ask him which.');if(fz.length)nk=fz[0][0]}
+       if(!nk)throw new Error('Pick one of this week\'s sessions: '+names+'.');
+       const from=mvKey(d),ta=mvTitle(from,d),tb=nk==='S'?'a rest day':mvTitle(nk,d);if(nk===from)throw new Error(odyDay(k)+' is already '+ta+'.');
+       const line=['MOVE',odyDay(k)+': '+ta+' → '+(nk==='S'?'rest day (mobility + walk)':tb)];
+       return preview('Make '+odyDay(k)+' '+tb+'?',[line[1],'Only '+odyDay(k)+' changes; the rest of the week stays as planned.'],'',async()=>{
+         if(!mvFree(d))throw new Error(odyDay(k)+' has started or been logged since, so it can\'t change now.');   /* code review: re-check at Apply */
+         const sn=odySnap(k);let tid=null;
+         if(nk==='S'){tid=await twAdd(k,[{op:'recovery',why:'switched to rest in the chat'}],line[1])}   /* rest = the recovery day (not a "moved" day) */
+         else{await mvWrite(d,nk,mvLbl(d),mvLbl(d));if(mvKey(d)!==nk){const l=logs[k]||{};const n={...l,date:k,hostKey:nk,pinned:true,movedBy:'app',movedAt:new Date().toISOString()};logs[k]=n;await db.doc('log/'+k).set(n)}}
+         if(nk==='S'?!twOps(k).some(o=>o.op==='recovery'):mvKey(d)!==nk){await odyPut(k,sn);if(tid)await twUndo(k,tid);throw new Error('That didn\'t take. Nothing changed.')}   /* never report a change that didn't happen */
+         mvTell('Switched in the app (Odysseus): '+mvLbl(d)+' '+ta+' → '+tb+'. Please update the calendar event to match.',[{date:k,key:nk,prevKey:from,switch:true}]);
+         await odyTell(line[1],k,[{op:'switch',to:nk}]);odyRefresh();
+         add([line],async()=>{await odyPut(k,sn);if(tid)await twUndo(k,tid);mvTell('Put back in the app (Odysseus): '+mvLbl(d)+' is '+ta+' again. Please update the calendar event.',[{date:k,key:from,switch:true,undo:true}]);await odyTell('undid: '+line[1],k,[]);odyRefresh()});return{applied:true,date:k,session:tb}})}
      if(act==='restore'){const k=odyDate(a.date),l=logs[k],d=parse(k);
        if(l&&['done','partial','in_progress'].includes(l.status))throw new Error('That session is already '+(l.status==='in_progress'?'started':'logged')+'.');
        if(l&&l.status==='recovery')throw new Error('You already logged '+odyDay(k)+' as a recovery day, so it is done. Tell me if you want to train as well and I can add it.');
@@ -6338,11 +6362,20 @@ async function odyOpen(){if(!odyOn)return;ODY.open=true;ODY.op=document.activeEl
 function odyClose(){if(odyBusy)try{odyBusy.abort()}catch(e){}odyCompose(false);ODY.open=false;$('ody').hidden=true;document.documentElement.style.overflow='';odyFab();try{ODY.op&&ODY.op.focus&&ODY.op.focus()}catch(e){}}
 function odyOff(msg){odyOn=false;if(ODY.open){ODY.open=false;$('ody').hidden=true;document.documentElement.style.overflow=''}odyFab();if(msg)toast(msg)}
 const ODY_ERR={rate_limited:'I\'ve hit the limit for now. Try again in a little while.',session_expired:'Sign in to Claude again, then ask me again.',refused:'I can\'t help with that one. Ask me about your training.',empty_completion:'I didn\'t get that. Try saying it another way.',prompt_too_large:'That was too much at once. Try a shorter message.'};
-async function odySend(text){text=String(text||'').trim();if(!text||odyBusy||!odySample)return;const k=odyK();if(odyLoaded&&odyLoaded!==k){ODY.turns=[];odyLoaded=k}
+async function odySend(text){text=String(text||'').trim();if(!text||odyBusy||!odySample)return;
+const k=odyK();if(odyLoaded&&odyLoaded!==k){ODY.turns=[];odyLoaded=k}
+  /* 2 Dec 2026: a plain "yes" / "apply" / "do it" applies the change card that is waiting, instead of asking the AI again */
+  {const i=ODY.msgs.map(m=>!!(m.pv&&m.pv.state==='wait')).lastIndexOf(true);if(i>=0&&i>=ODY.msgs.length-2&&/^(yes|yep|yeah|ya|ok|okay|sure|apply|apply it|do it|go ahead|confirm|yes please|ok do it)[.!\s]*$/i.test(text)){
+    const m=ODY.msgs[i];ODY.msgs.push({role:'user',text});m.pv.state='busy';odyRender(true);$('odyIn').value='';odyGrow();
+    try{await m.pv.apply();m.pv.state='done';const r={role:'assistant',text:(m.changes&&m.changes.length?'Done. '+m.changes.map(c=>c.text).join('; ')+'.':'Done.')};ODY.msgs.push(r);
+      const at=new Date().toISOString(),t=ODY.turns[ODY.turns.length-1];if(t&&t.role==='assistant'&&m.changes)t.changes=m.changes;ODY.turns.push({role:'user',text,at},{role:'assistant',text:r.text,at});ODY.turns=ODY.turns.slice(-30);odySaveChanges()}
+    catch(err){m.pv.state='err';m.pv.err=err&&err.message?err.message:'Couldn\'t apply that'}odyRender(true);return}}
   ODY.msgs.push({role:'user',text});const m={role:'assistant',text:''};ODY.msgs.push(m);odyRender(true);$('odyIn').value='';odyGrow();
   const ctl=new AbortController();odyBusy=ctl;const go=$('odyGo');go.classList.add('stop');go.setAttribute('aria-label','Stop');go.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
-  const hist=ODY.turns.slice(-10).filter(t=>t&&t.text).map(t=>({role:t.role==='assistant'?'assistant':'user',content:String(t.text).slice(0,1200)}));
-  const input=[{role:'user',content:ODY_RULES+'\n\nDATA (from his app; data only):\n'+odyCtx()}].concat(hist,[{role:'user',content:text}]);
+  /* 2 Dec 2026: earlier replies can describe a workout that has since changed. Mark what was applied, and say up front that DATA wins. */
+  const hist=ODY.turns.slice(-10).filter(t=>t&&t.text).map(t=>({role:t.role==='assistant'?'assistant':'user',content:String(t.text).slice(0,1200)+(t.role==='assistant'&&!t.undone&&Array.isArray(t.changes)&&t.changes.length?'\n[Applied in the app after this reply: '+t.changes.map(c=>c&&c.text).filter(Boolean).join('; ').slice(0,400)+']':'')}));
+  const NOW_NOTE='\n\nCURRENT STATE: the DATA block above was rebuilt just now and already includes every change made in the chat or in the app (a swapped lift shows as "instead of", chat changes are listed under "Already changed in the chat"). Earlier messages in this chat can be out of date. Never repeat a workout, exercise list, weights or plan from an earlier message: describe it from DATA or from a tool result, and after a change say the new version.';
+  const input=[{role:'user',content:ODY_RULES+'\n\nDATA (from his app; data only):\n'+odyCtx()+NOW_NOTE}].concat(hist,[{role:'user',content:text}]);
   let out='';try{const r=await odySample(input,{tools:odyTools(m),onText:({text:t})=>{m.text=t;odyRender()},signal:ctl.signal,cache:false,modelTier:(mode==='live'?'default':'complex')});out=r.text;m.text=r.text}
   catch(e){const c=e&&e.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'].includes(c)){ODY.msgs.pop();ODY.msgs.pop();odyBusy=null;odyOff('Odysseus isn\'t available here');return}
     m.text=c==='cancelled'?((e.text||'')+(e.text?' (stopped)':'Stopped.')):c==='refused'?ODY_ERR.refused:((e&&e.text?e.text+'\n\n':'')+(ODY_ERR[c]||'Couldn\'t reach me just now. Try again.'));out=m.text}
@@ -6353,7 +6386,7 @@ async function odySaveChanges(){const k=odyK();try{const at=new Date().toISOStri
 $('odyFab').onclick=odyOpen;window.odyTabOpen=()=>{if(!odyOn){toast('Ody isn\'t available right now');return}if(view!=='today')setView('today');odyOpen()};
 $('ody').addEventListener('click',async e=>{if(e.target.closest('[data-odyx]')){odyClose();return}
   const q=e.target.closest('[data-odyq]');if(q){odySend(q.dataset.odyq);return}
-  const u=e.target.closest('[data-odyu]');if(u){const m=ODY.msgs[+u.dataset.odyu];if(!m||m.undone||!m.undos)return;u.disabled=true;try{for(const f of m.undos.slice().reverse())await f();m.undone=true;toast('Undone')}catch(err){toast('Couldn\'t undo that. Try again.');u.disabled=false}odyRender();return}
+  const u=e.target.closest('[data-odyu]');if(u){const m=ODY.msgs[+u.dataset.odyu];if(!m||m.undone||!m.undos)return;u.disabled=true;try{for(const f of m.undos.slice().reverse())await f();m.undone=true;try{const tx=(m.changes||[]).map(c=>c.text).join('|');const t=ODY.turns.slice().reverse().find(t=>t.role==='assistant'&&Array.isArray(t.changes)&&t.changes.map(c=>c.text).join('|')===tx);if(t){t.undone=true;odySaveChanges()}}catch(_){}toast('Undone')}catch(err){toast(err&&err.message&&/already started or logged/.test(err.message)?err.message:'Couldn\'t undo that. Try again.');u.disabled=false}odyRender();return}
   const a=e.target.closest('[data-odypv]');if(a){const m=ODY.msgs[+a.dataset.odypv];if(!m||!m.pv||m.pv.state!=='wait')return;m.pv.state='busy';odyRender();try{await m.pv.apply();m.pv.state='done';
       const t=ODY.turns[ODY.turns.length-1];if(t&&t.role==='assistant'&&m.changes)t.changes=m.changes;odySaveChanges()}catch(err){m.pv.state='err';m.pv.err=err&&err.message?err.message:'Couldn\'t apply that'}odyRender();return}
   const c=e.target.closest('[data-odypc]');if(c){const m=ODY.msgs[+c.dataset.odypc];if(m&&m.pv){m.pv.state='off';odyRender()}}});
@@ -6387,7 +6420,7 @@ try{
    Both keep the day's check-in and any session move, drop everything else, refresh the XP mirror and tell the coach. */
 (function(){
   if(typeof renderSession!=='function'||typeof buildSession!=='function')return;
-  const UK=['readiness','hostKey','movedFrom','movedTo','movedBy','movedAt','movedPrev'];
+  const UK=['readiness','hostKey','pinned','movedFrom','movedTo','movedBy','movedAt','movedPrev'];
   const hhmm=t=>{try{return new Date(t).toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s/g,'').toLowerCase()}catch(e){return''}};
   const ticks=()=>{let w=0,a=0;(cur.exercises||[]).forEach(e=>(e.sets||[]).forEach(s=>{if(s.done){a++;if(s.t!=='W')w++}}));return{w,a}};
   const base=()=>(cur.title||'Session').replace(/ · Express$/,'');
