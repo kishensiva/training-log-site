@@ -1540,7 +1540,7 @@ input[type=text],input:not([type]),textarea{background:var(--bg);border:1px soli
 .restbar .lbl{flex:1;min-width:0}
 .restbar button{min-height:42px;padding:4px 10px}
 .restbar .bar{margin:8px auto 0;max-width:560px;overflow:hidden}
-.restbar .bar i{display:block;height:100%;width:0}
+.restbar .bar i{display:block;height:100%;width:100%;transform:translateX(-100%);will-change:transform}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:20;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;max-width:92vw;text-align:center}
 .prev li,.exlist li{list-style:none}
 .plist{display:flex;flex-direction:column}
@@ -1973,7 +1973,7 @@ button:not(:disabled):active{transform:scale(.97)}
 .toast.tout{animation:tout .18s ease-out forwards}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
 @keyframes tout{to{opacity:0;transform:translate(-50%,-6px)}}
-.restbar .bar i{transition:width .25s linear}
+.restbar .bar i{transition:transform .25s linear}   /* 2 Dec 2026: slides on the GPU, no layout per tick */
 .restbar.end b{animation:rpulse 1s ease-in-out infinite}
 @keyframes rpulse{50%{transform:scale(1.07)}}
 @property --sw{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -3477,7 +3477,7 @@ function tick1(f,d){try{if(!audio)return;const o=audio.createOscillator(),g=audi
 function ensureAudio(){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}else if(audio.state==='suspended')audio.resume()}catch(e){audio=null}}
 function beep(){try{if(!audio)return;[0,0.25,0.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+0.15)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function loop(){clearInterval(tick);tick=setInterval(()=>{updClock();if(!rest.on)return;const left=(rest.end-Date.now())/1000;
-  $('rtime').textContent=fmtT(left);$('restbar').classList.toggle('end',left<=3&&left>0);$('rbar').style.width=Math.min(100,100*(1-left/rest.total))+'%';
+  $('rtime').textContent=fmtT(left);$('restbar').classList.toggle('end',left<=3&&left>0);$('rbar').style.transform='translateX('+(Math.min(100,Math.max(0,100*(1-left/rest.total)))-100)+'%)';
   if(left<=0){beep();stopRest();toast('Rest over · next set')}},250)}
 function updClock(){const el=$('lvt');if(el&&cur&&cur.startedAt)el.textContent=fmtT((Date.now()-Date.parse(cur.startedAt))/1000)}
 function isComp(n){const x=X[n]||{};if(x.kind)return x.kind==='comp';if(COMPOUND.has(n))return true;
