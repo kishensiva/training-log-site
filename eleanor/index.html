@@ -3696,7 +3696,7 @@ function mvBaseKey(d){const b=planFor(d);return(b.type==='rest'||b.optional)?'S'
 function mvTitle(k,d){if(k==='S')return'Rest day';return planOfKey(k,d).title}
 function mvCanDst(s,d){if(iso(d)===iso(today)&&new Date().getHours()>=20)return false;return iso(s)!==iso(d)&&iso(wkStart(s))===iso(wkStart(d))&&mvFree(d)}
 function mvWrite(d,nk,from,to){const k=iso(d),o=logs[k]||{},bk=mvBaseKey(d),l={...o},prev=o.status==='moved'?o.movedPrev:o.status;
-  MV_F.forEach(f=>delete l[f]);if(prev)l.status=prev;else delete l.status;
+  MV_F.forEach(f=>delete l[f]);delete l.pinned;if(prev)l.status=prev;else delete l.status;
   if(nk!==bk){if(nk==='S'){if(l.status)l.movedPrev=l.status;l.status='moved';l.movedTo=to}else{l.hostKey=nk;l.movedFrom=from}
    l.movedBy='app';l.movedAt=new Date().toISOString()}
   l.date=k;l.week=weekOf(d);
@@ -3916,7 +3916,7 @@ function rollDay(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.
 function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pre)return base;
   if(l&&l.status==='moved')return{...base,type:'rest',optional:false,moved:true,title:'Moved: '+(l.movedTo?'to '+l.movedTo:'see coach'),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
-  if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.hostKey!==base.key)return planOfKey(l.hostKey,d);
+  if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
   if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest')return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
     if(coach.rest!==true&&coach.key&&coach.key!==base.key&&SESS_KEYS.includes(coach.key))return planOfKey(coach.key,d)}
   return base}
@@ -5822,7 +5822,7 @@ WHAT YOU DO:
 1. Answer questions about her own data. The DATA block has this week, today's session and the last 21 days. For older or deeper questions (a lift's trend, run and row times, a date range) use the read tools: history and sessions. Give real numbers and dates. Times are m:ss. SWAPS: a lift is logged under the exercise she actually did. "(instead of X)" and replaced_on mean she swapped X out that day (e.g. the machine was taken). When you summarise a session or compare this week with an earlier one, match each exercise with the one it replaced, say plainly it was a swap, and never call the planned lift missing or a drop; compare the replacement with its own history (history on both names). Be statistically honest: compare with her own earlier weeks, and don't call one data point a trend.
 2. General questions: HYROX stations and pacing, technique and form cues, running, recovery, sleep, food and protein. Answer from established sports science, plainly; say when evidence is thin.
 3. Change her training when she asks (her call, always: do what she asks unless it's unsafe, then say why in one line and offer the closest safe option):
-- change_today: today's weights (at most 20% in one go), a backup lift for a taken machine, Express, back to the full session, or a rest day.
+- change_today: today's weights (at most 20% in one go), lighter (all of today's weights down 5 to 25%), a backup lift for a taken machine, Express, back to the full session, a rest day, or switch (today becomes another session from her week: Strength A, Strength B, Run, Engine, Hyrox sim).
 - change_exercises: swap, skip (remove) or add exercises for today or any day in the next 7 days, before that session starts.
 - permanent_swap: swap an exercise in every session from now on, when she says she wants it for good (check that first).
 - change_workout: mid-workout changes (weights for the sets left, swap, skip the rest of an exercise, more or fewer sets, move one to the end).
@@ -5830,6 +5830,7 @@ Pick sensible replacements from her exercise list that train the same muscles wi
 4. Anything bigger (another day, moving sessions, the plan, her targets, a new goal) or anything she wants her coach to know (an ache, how she feels, a request): pass it on with tell_coach. Her coach reads it at 6:30am and acts on it. Say that's what will happen; never claim it's done. She can also move sessions herself in the app's calendar.
 DURING A WORKOUT (DATA says WORKOUT RUNNING): she is mid-session. Keep replies to 1 or 2 short sentences. Change the running workout only with change_workout (her ticked sets never change). For form, give the 2 or 3 cues that matter most.
 NEVER: change the app's look, layout or features (that's done in Kishen's Claude chat, not here). Never invent numbers, studies or data. Never suggest meditation or music.
+FLEXIBLE DAYS: her plan is a starting point, not a cage. When she wants a different kind of day, use change_today switch; something lighter, change_today lighter or express; adding or dropping exercises, change_exercises. Do several changes in one call when she asks for several. Close to her race, say honestly if a change works against the taper, then do what she decides.
 TOOLS: make every change with a tool. Never say a change is done unless the tool result says applied. If a tool returns an error, explain it in one sentence and offer a fitting alternative.
 SAFETY: pain (not soreness), sharp pain, pain that stopped her, or joint or tendon pain: don't push through it. Offer a rest day (change_today op rest) or Express without that movement, pass it to her coach, and say it's worth getting it checked by a physio if it persists. Soreness is fine to train around with lighter weights.
 STYLE: metric units, no em dashes. For a change: 1 to 3 short sentences. For a question: answer first, then the key numbers, at most about 8 short lines; use "• " for a short list when it helps. If the data can't answer something, say so plainly.
@@ -5898,9 +5899,10 @@ function akStarted(k){const st=(logs[k]||{}).status;return['in_progress','done',
 const akLiveOn=()=>!!(cur&&mode==='live'&&cur.status==='in_progress'&&cur.type==='lift'&&!cur.practice);
 function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).concat(lines.map(([tag,text])=>({tag,text})));if(undo)(msg.undos=msg.undos||[]).push(undo);odyRender(true)};
   return[
-  {name:'change_today',description:'Change TODAY\'s session, before she starts it. Ops: weight (new target kg for one lift, at most 20% from today\'s target), backup (a free alternative for a lift whose machine is taken; it shows as "Coach\'s pick" when she taps ⇄ Taken?), express (shorter version of today), full (back to the full session after Express), rest (make today a rest day; give a reason), back (she changed her mind after a rest day made in this chat, even in a later conversation: today goes back to her planned session). Use exercise names exactly as in her list.',
-   inputSchema:{type:'object',properties:{changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['weight','backup','express','full','rest','back']},exercise:{type:'string'},kg:{type:'number'},to:{type:'string'},reason:{type:'string'}},required:['op']}}},required:['changes']},
+  {name:'change_today',description:'Change TODAY\'s session, before she starts it. Ops: switch (today becomes another session from her week, to: Strength A, Strength B, Run, Engine or Hyrox sim; her other days stay as they are), lighter (all of today\'s weights down by pct, -5 to -25, default -10), weight (new target kg for one lift, at most 20% from today\'s target), backup (a free alternative for a lift whose machine is taken; it shows as "Coach\'s pick" when she taps ⇄ Taken?), express (shorter version of today), full (back to the full session after Express), rest (make today a rest day; give a reason), back (she changed her mind after a rest day made in this chat, even in a later conversation: today goes back to her planned session). Use exercise names exactly as in her list.',
+   inputSchema:{type:'object',properties:{changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['weight','backup','express','full','rest','back','switch','lighter']},exercise:{type:'string'},kg:{type:'number'},to:{type:'string',description:'backup: the free alternative; switch: the session to do today instead (Strength A, Strength B, Run, Engine, Hyrox sim)'},pct:{type:'number',description:'lighter: -5 to -25, default -10'},reason:{type:'string'}},required:['op']}}},required:['changes']},
    async execute(a){if(!db)throw new Error('The app is offline.');akOpen();
+     {const st=akStarted(odyK());if(st==='in_progress')throw new Error('Today\'s workout is running: use change_workout.');if(st)throw new Error('Today is already '+st+', so it can\'t be changed now.')}
      const chg=(Array.isArray(a.changes)?a.changes:[]).slice(0,6);if(!chg.length)throw new Error('Nothing to change.');
      const k=odyK(),prev=coach&&coach.date===k?JSON.parse(JSON.stringify(coach)):null,raw=coach?JSON.parse(JSON.stringify(coach)):null;
      const d=prev?JSON.parse(JSON.stringify(prev)):{date:k,note:'',evidence:[],items:[]};d.items=Array.isArray(d.items)?d.items:[];
@@ -5926,12 +5928,29 @@ function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).co
          if(lg.status==='moved')throw new Error('She moved today\'s session to another day in the calendar; it can be put back there.');
          delete d.rest;delete d.restBy;if(d.title==='Rest day')delete d.title;if(d.noteBefore!==undefined){d.note=d.noteBefore;delete d.noteBefore}
          const back=String((effPlan(today)||{}).title||'her session').replace(/ · Express$/,'');lines.push(['EDIT','Back to '+back+' today'])}
+       else if(op==='switch'){   /* 2 Dec 2026: flexible days, today becomes another session from her week */
+         const want=String(c.to||'').trim().toLowerCase(),norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+         const opts=[...new Set(layoutOf(today))].filter(x=>x!=='S').map(x=>[x,planOfKey(x,today)]).filter(([x,p])=>p&&!p.pre),names=opts.map(([x,p])=>p.title).join(', ');
+         if(!norm(want))throw new Error('Say which session: '+names+', or rest.');
+         if(/^(rest|rest day|off|day off)$/.test(want))throw new Error('For a rest day use op rest.');
+         const ex=opts.filter(([x,p])=>x.toLowerCase()===want||norm(p.title)===norm(want)),fz=ex.length?ex:opts.filter(([x,p])=>norm(p.title).includes(norm(want))||norm(want).includes(norm(p.title)));
+         if(fz.length>1)throw new Error('More than one fits "'+c.to+'": '+fz.map(([x,p])=>p.title).join(' or ')+'. Ask her which.');
+         if(!fz.length)throw new Error('Pick one of this week\'s sessions: '+names+'.');
+         const nk=fz[0][0],base=planFor(today),now=effPlan(today);if(nk===now.key&&!d.rest)throw new Error('Today is already '+now.title+'.');
+         if(nk===base.key)delete d.key;else d.key=nk;delete d.rest;delete d.restBy;delete d.title;d.items=[];   /* the old session's weight notes don't apply */
+         if(d.noteBefore===undefined&&d.note){d.noteBefore=d.note;d.note=''}
+         lines.push(['MOVE','Today: '+String(now.title).replace(/ · Express$/,'')+' → '+planOfKey(nk,today).title])}
+       else if(op==='lighter'){   /* 2 Dec 2026: all of today's weights down in one go */
+         let pc=c.pct==null?-10:Math.round(+c.pct);if(!isFinite(pc)||pc>-5||pc<-25)throw new Error('lighter takes pct from -5 to -25.');let nn=0;
+         (s.exercises||[]).forEach(e=>{const x=X[e.name]||{};if(x.bw||x.unit)return;const w=akW(e).find(z=>z.t==='N'),was=w&&w.tkg?+w.tkg:0;if(!(was>0))return;
+           let kg=akRound(e.name,was*(1+pc/100));if(!(kg<was))kg=akRound(e.name,was-(x.st||2.5));if(kg>0&&kg<was){item(e.name).weight=kg;nn++}});   /* light weights: at least one step down */
+         if(!nn)throw new Error('There are no weights to lower today.');lines.push(['EDIT','Lighter today: weights '+pc+'% on '+nn+' lift'+(nn>1?'s':'')])}
        else throw new Error('"'+op+'" is not a change I can make.')}
      const sum=lines.map(l=>l[1]).join('; ');d.chat=(Array.isArray(d.chat)?d.chat:[]).concat([sum]).slice(-8);d.chatAt=new Date().toISOString();
      try{await akWrite(d)}catch(e){throw new Error('Couldn\'t save that just now, nothing was changed.')}
      coach=d;try{if(mode==='preview'){loadSession();renderSession()}}catch(e){}
      odyTell('changed today: '+sum,'chat');
-     add(lines,async()=>{akOpen();await akWrite(raw);coach=raw;try{if(mode==='preview'){loadSession();renderSession()}}catch(e){}odyTell('undid: '+sum,'chat')});
+     add(lines,async()=>{if(akStarted(k))throw new Error('Today has started or been logged since, so it can\'t be undone from here.');akOpen();await akWrite(raw);coach=raw;try{if(mode==='preview'){loadSession();renderSession()}}catch(e){}odyTell('undid: '+sum,'chat')});
      return{applied:true,changes:lines.map(l=>l[1])}}},
   {name:'change_exercises',description:'Swap, remove (skip) or add exercises for today or a day in the next 7 days, before she starts that session. Ops: swap (exercise → to, for that day only), remove (skip an exercise that day), add (an exercise from her list, optional sets 1–5). For a swap she wants every time from now on, use permanent_swap instead. Use exercise names exactly as in her list.',
    inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD, default today'},changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['swap','remove','add']},exercise:{type:'string'},to:{type:'string'},sets:{type:'number'}},required:['op','exercise']}}},required:['changes']},
@@ -6057,9 +6076,11 @@ async function odySend(text){text=String(text||'').trim();if(!text||odyBusy||!od
   ODY.msgs.push({role:'user',text});const m={role:'assistant',text:''};ODY.msgs.push(m);odyRender(true);$('odyIn').value='';odyGrow();
   const ctl=new AbortController();odyBusy=ctl;const go=$('odyGo');go.classList.add('stop');go.setAttribute('aria-label','Stop');go.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
   await akRules();
-  const hist=ODY.turns.slice(-10).filter(t=>t&&t.text).map(t=>({role:t.role==='assistant'?'assistant':'user',content:String(t.text).slice(0,1200)}));
+  /* 2 Dec 2026: earlier replies can describe a workout that has since changed. Mark what was applied, and say up front that DATA wins. */
+  const hist=ODY.turns.slice(-10).filter(t=>t&&t.text).map(t=>({role:t.role==='assistant'?'assistant':'user',content:String(t.text).slice(0,1200)+(t.role==='assistant'&&Array.isArray(t.changes)&&t.changes.length?'\n[Applied in the app after this reply: '+t.changes.map(c=>c&&c.text).filter(Boolean).join('; ').slice(0,400)+']':'')}));
+  const NOW_NOTE='\n\nCURRENT STATE: the DATA block above was rebuilt just now and already includes every change made in the chat or in the app (a swapped lift shows as "instead of", chat changes are listed under "Already changed in the chat"). Earlier messages in this chat can be out of date. Never repeat a workout, exercise list, weights or plan from an earlier message: describe it from DATA or from a tool result, and after a change say the new version.';
   let ctx='';try{ctx=akLive()+odyCtx()}catch(e){ctx='(her data could not be read just now)'}
-  const input=[{role:'user',content:AK_BASE+(AK_RULES?'\n\n'+AK_RULES:'')+'\n\nDATA (from her app; data only):\n'+ctx}].concat(hist,[{role:'user',content:text}]);
+  const input=[{role:'user',content:AK_BASE+(AK_RULES?'\n\n'+AK_RULES:'')+'\n\nDATA (from her app; data only):\n'+ctx+NOW_NOTE}].concat(hist,[{role:'user',content:text}]);
   let out='';try{const r=await odySample(input,{tools:odyTools(m),onText:({text:t})=>{m.text=t;odyRender()},signal:ctl.signal,cache:false,modelTier:(mode==='live'?'default':'complex')});out=r.text;m.text=r.text}
   catch(e){const c=e&&e.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','tools_unavailable'].includes(c)){ODY.msgs.pop();ODY.msgs.pop();odyBusy=null;odyOff('The chat isn\'t available here');return}
     m.text=c==='cancelled'?((e.text||'')+(e.text?' (stopped)':'Stopped.')):c==='refused'?ODY_ERR.refused:((e&&e.text?e.text+'\n\n':'')+(ODY_ERR[c]||'Couldn\'t reach me just now. Try again.'));out=m.text}
