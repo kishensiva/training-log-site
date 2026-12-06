@@ -3211,9 +3211,9 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 <script>
 /* ---------- Per-person settings: what makes this Kishen's app. Shared functions (shared/core.js) read these. ---------- */
 /* plan keys a coach/today swap or a moved day may use (effPlan) */
-const SESS_KEYS=['A','C','U','B','L','G','F'];
+const SESS_KEYS=['A','C','U','B','L','G','F','M'];
 /* sessions planned in a week: 5 before 16 Nov, 7 from then on (quests, perfect week, review targets) */
-const weekGoal=d=>iso(wkStart(d))>=NEW_WEEK_FROM?7:5;
+const weekGoal=d=>iso(wkStart(d))>=FOUR_DAY_FROM?4:iso(wkStart(d))>=NEW_WEEK_FROM?7:5;   /* 4 from 7 Dec 2026: Upper, Lower A, Lower B, long run */
 const UNSCHEDULED_FROM=null; /* was '2027-01-04' (January blank until his roster): the 16 Nov week now simply carries on. Set a date here to blank the plan from that day */
 /* moving days: no moves on or after MV_LOCK (null: none); MV_LOCK_CLASS: a gym-class day can't move; MV_HEAVY: two of these back to back gets a warning */
 const MV_LOCK=UNSCHEDULED_FROM,MV_LOCK_CLASS=false,MV_HEAVY=new Set(['A','B','L']);
@@ -3256,7 +3256,7 @@ const ST_GOAL={km:21.1,label:'Half-marathon long run'};   /* Stats tab milestone
 /* Shared by both apps (plan step 3d, 18 Nov 2026). Functions here were byte-identical in Kishen's and Eleanor's app.
    Change one here and both apps get it: run tools/build.py, then the gate for BOTH apps. */
 function regDefs(){Object.values(logs||{}).forEach(l=>(l&&l.exercises||[]).forEach(e=>{if(e&&e.def&&e.name&&!X[e.name])X[e.name]=e.def}))}
-function planOfKey(key,d){const i=layoutOf(d).indexOf(key);if(i<0)return planFor(d);return planFor(addDays(d,i-mdow(d)))}
+function planOfKey(key,d){const i=layoutOf(d).indexOf(key);if(i<0){const p=planFor(d,key);return p&&p.key===key?p:planFor(d)}return planFor(addDays(d,i-mdow(d)))}
 /* what he typed (or the check-in saved) wins; else his Garmin day (Kishen's app has garDay; 19 Nov: so past Garmin HRV and
    resting HR count towards the normal range without having to open the check-in each of those mornings) */
 function series(k,from,to){const out=[],G=(typeof garDay!=='undefined'&&garDay)||{},ds=new Set(Object.keys(logs).concat(Object.keys(G).filter(d=>/^\d{4}-/.test(d))));
@@ -3617,7 +3617,7 @@ function mkEx(name,n){const v=((logs[cur.date]||{}).readiness||{}).verdict,g=sug
 function addPlanLeft(){const have=new Set((cur.exercises||[]).map(e=>e.name).concat((cur.exercises||[]).map(e=>e.swappedFrom).filter(Boolean)));
   return((cur.plan&&cur.plan.ex)||[]).map(e=>e.name).filter(n=>X[n]&&!have.has(n))}
 function addMatches(){const have=new Set((cur.exercises||[]).map(e=>e.name)),q=addQ.trim().toLowerCase();
-  return Object.keys(X).filter(n=>!have.has(n)&&(!q||n.toLowerCase().includes(q)||(X[n].m||[]).some(m=>m.toLowerCase().includes(q)))).sort((a,b)=>{const pa=q&&a.toLowerCase().startsWith(q)?0:1,pb=q&&b.toLowerCase().startsWith(q)?0:1;return pa-pb||a.localeCompare(b)}).slice(0,q?14:0)}
+  return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(!q||n.toLowerCase().includes(q)||(X[n].m||[]).some(m=>m.toLowerCase().includes(q)))).sort((a,b)=>{const pa=q&&a.toLowerCase().startsWith(q)?0:1,pb=q&&b.toLowerCase().startsWith(q)?0:1;return pa-pb||a.localeCompare(b)}).slice(0,q?14:0)}
 function addBtn(n){const x=X[n]||{};return'<button type="button" class="addopt" data-a="addexto" data-n="'+esc(n)+'"><b>'+esc(n)+kindTag(n)+'</b><small>'+esc((x.m||[]).join(', ')||'Other')+' · '+(x.s||3)+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+'</small></button>'}
 function addListInner(){const pl=addPlanLeft(),mt=addMatches();let h='';
   if(pl.length&&!addQ.trim())h+='<h3 class="sub">From today\'s full plan</h3><div class="addopts">'+pl.map(addBtn).join('')+'</div>';
@@ -4498,7 +4498,7 @@ const X={
  'Face pull':{s:3,lo:12,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:15,cue:'Rope at face height, light. Pull to your eyes with elbows high and thumbs back: rear delts and rotator cuff. Superset: straight into the lateral raise, rest after both'},
  'Cable lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:2.5,seed:5,per:'side',cue:'Low cable, handle in the far hand, cable across the front of your body. Arm slightly forward of your side, lead with the elbow, stop at shoulder height. Reps per side. Right shoulder pinches? Go lighter and raise a little further forward'},
  'DB lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:1,seed:6,cue:'kg per dumbbell. Slight forward lean, arms a little in front of your body, lead with the elbows to shoulder height, 2 s down'},
- 'Preacher curl':{s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:15,cue:'Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both'},
+ 'Preacher curl':{gone:'biceps tendinitis (7 Dec 2026)',s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:15,cue:'Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both'},
  'Cable triceps pushdown':{s:3,lo:8,hi:12,rest:60,m:['Triceps'],st:2.5,seed:15,cue:'Cable station, rope or straight bar. Elbows pinned to your sides, lock out and squeeze'},
  'DB hammer curl':{s:3,lo:8,hi:12,rest:60,m:['Biceps','Grip'],st:2,seed:10,cue:'kg per dumbbell. Palms facing each other, no swinging. Trains grip too'},
  'Hip thrust':{s:3,lo:8,hi:10,rest:120,m:['Glutes'],st:5,seed:40,cue:'Ribs down, 1 s pause at the top',warm:1},
@@ -4567,7 +4567,7 @@ const SWAPS={'Hack squat':['Smith machine squat','Goblet squat','Horizontal leg 
  'DB walking lunge':['DB reverse lunge','Smith split squat'],'Hamstring curl':['Cable standing leg curl','DB Romanian deadlift'],'45° back extension':['DB Romanian deadlift','Cable pull-through'],
  'Pull-up':['Lat pulldown','Neutral-grip pulldown'],'Incline DB press':['Incline machine press','Incline Smith press'],'Chest-supported row':['Seated cable row','One-arm DB row'],
  'Dips to parallel':['Machine chest press','Close-grip push-up'],'Seated DB shoulder press':['Machine shoulder press'],'Face pull':['Reverse pec deck','Band pull-apart'],
- "Farmer's carry":["Farmer's hold"],'Suitcase carry':["Farmer's hold"],'Pallof press':['Dead bug'],'Cable lateral raise':['DB lateral raise'],'Preacher curl':['Cable curl','DB hammer curl'],'Cable triceps pushdown':['DB lying triceps extension','Close-grip push-up'],'Reverse wrist curl':['DB reverse curl'],'Active dead hang':["Farmer's hold"],'Plate pinch':["Farmer's hold"]};
+ "Farmer's carry":["Farmer's hold"],'Suitcase carry':["Farmer's hold"],'Pallof press':['Dead bug'],'Cable lateral raise':['DB lateral raise'],'Cable triceps pushdown':['DB lying triceps extension','Close-grip push-up'],'Reverse wrist curl':['DB reverse curl'],'Active dead hang':["Farmer's hold"],'Plate pinch':["Farmer's hold"]};
 let exMenu=-1,swapOpen=-1,addOpen=false,addQ='',addC={name:'',unit:'',m:[]},addDet=false;
 /* exercises he adds himself (custom ones carry their definition in the log as def) */
 const TARGET={Quads:[12,14],Hamstrings:[12,14],Glutes:[12,14],Calves:[9,9],Back:[7,7],Chest:[5,5],Shoulders:[4,4],Biceps:[3,3],Triceps:[3,3]};
@@ -4579,28 +4579,35 @@ const TARGET={Quads:[12,14],Hamstrings:[12,14],Glutes:[12,14],Calves:[9,9],Back:
 const NEW_WEEK_FROM='2026-11-16',newWk=d=>iso(d)>=NEW_WEEK_FROM;
 const LAYOUT_OLD=['S','A','C','B','U','L','S']; /* from 26 Oct (his call, 25 Oct): Tue–Sat only, Sun and Mon off. Now only the week of 26 Oct */
 const LAYOUT_DEFAULT=['U','A','G','C','B','F','L'];
+/* 7 Dec 2026 (his call): he can't train every day. Four fixed core days (Mon Upper, Tue Lower A, Fri Lower B, Sun long run);
+   Wed, Thu and Sat are free days (X). On a free day the 6:30am coach may offer one extra when he's recovered by writing
+   coach/today key C (4×4 intervals), G (calves, core & carries), F (arms & grip, no curls) or M (flexibility); otherwise it stays free.
+   Calves and core ride on the lower days instead. Preacher curls are gone for good (biceps tendinitis, both elbows and right shoulder). */
+const FOUR_DAY_FROM='2026-12-07',fourWk=d=>iso(d)>=FOUR_DAY_FROM,LAYOUT_4=['U','A','X','X','B','X','L'];
 const LAYOUTS={'2026-10-12':['A','C','U','B','T','L','S'],'2026-10-19':['S','A','C','U','B','T','L'],'2026-10-26':['S','A','C','B','U','L','S'],'2026-11-02':['S','A','C','L','U','B','S'],'2026-11-09':['S','S','A','U','B','C','L']};
 /* week 5 only (his call, Mon 9 Nov 20:59): Wed–Sun = Wed Lower A, Thu Upper, Fri Lower B, Sat 4×4 intervals + core, Sun long run.
    IV_WITH lets a date carry the intervals inside an Upper session (used briefly for Thu 12; empty now). */
 const IV_WITH={};
 const ivCheck=w=>{const n=(w===5||light(w))?3:4;return n+'×4 intervals after the lifts: '+(w<=8?'bike or steep incline':'running')+', 10 min warm-up, '+n+' × (4 min hard at 165–174 bpm + 3 min easy), 5 min cool-down'};
-const layoutOf=d=>LAYOUTS[iso(wkStart(d))]||(newWk(wkStart(d))?LAYOUT_DEFAULT:LAYOUT_OLD);
-function planFor(d){
+const layoutOf=d=>LAYOUTS[iso(wkStart(d))]||(fourWk(wkStart(d))?LAYOUT_4:newWk(wkStart(d))?LAYOUT_DEFAULT:LAYOUT_OLD);
+function planFor(d,kOver){
   const w=weekOf(d),dow=mdow(d);
   if(w<1)return{key:'pre',type:'rest',title:'Plan starts Monday',checks:[],pre:true};
   if(UNSCHEDULED_FROM&&iso(d)>=UNSCHEDULED_FROM)return{key:'S',type:'rest',title:'Not scheduled yet',checks:['Your plan from January goes in once your roster is set','Easy walk or mobility if you feel like it'],tbd:true};
-  const key=layoutOf(d)[dow],nw=newWk(d);
+  const key=kOver||layoutOf(d)[dow],nw=newWk(d),fw=fourWk(wkStart(d));
   /* a name on its own takes the table's sets; [name, sets] sets them for this session (halved in a deload week like the rest; a rotated-in swap keeps its own) */
   const L=names=>names.map(q=>{const n0=Array.isArray(q)?q[0]:q,n=rotTo(n0,d),ps=setsFor(n,w);return{name:n,sets:Array.isArray(q)&&n===n0?(light(w)?Math.max(1,Math.ceil(q[1]/2)):q[1]):ps}});
   /* from 16 Nov the calves, arms, carries and shin work move to the two light days */
-  if(key==='A')return{key,type:'lift',title:'Lower A',ex:L(nw?['Hack squat','Leg press','Bulgarian split squat','Leg extension','Hamstring curl']:['Hack squat','Leg press','Bulgarian split squat','Leg extension','Smith calf raise','Seated calf raise']),checks:[]};
+  if(key==='A')return{key,type:'lift',title:'Lower A',ex:L(fw?['Hack squat','Leg press','Bulgarian split squat','Leg extension','Hamstring curl',['Seated calf raise',3],['Hanging knee raise',3]]:nw?['Hack squat','Leg press','Bulgarian split squat','Leg extension','Hamstring curl']:['Hack squat','Leg press','Bulgarian split squat','Leg extension','Smith calf raise','Seated calf raise']),checks:[]};
   /* 12 Nov 2026, his call: smaller muscles on the light days so Upper fits the hour. Cable lateral raise moves to Saturday's F day from 16 Nov; Face pull stays on Upper as right-shoulder care */
   if(key==='U')return{key,type:'lift',title:IV_WITH[iso(d)]?'Upper + 4×4 intervals':'Upper',ex:L(nw?['Pull-up','Incline DB press','Face pull','Chest-supported row','Dips to parallel']:['Pull-up','Incline DB press','Face pull','Cable lateral raise','Chest-supported row','Dips to parallel','Preacher curl','Cable triceps pushdown']),checks:IV_WITH[iso(d)]?[ivCheck(w)]:[]};
-  if(key==='B')return{key,type:'lift',title:nw?'Lower B':'Lower B + carries',ex:L(nw?['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise']:['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise','Tibialis raise',"Farmer's carry"]),checks:[]};
+  if(key==='B')return{key,type:'lift',title:nw?'Lower B':'Lower B + carries',ex:L(fw?['Hip thrust','KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise',['Pallof press',3]]:nw?['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise']:['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise','Tibialis raise',"Farmer's carry"]),checks:[]};
   if(key==='G')return{key,type:'lift',title:'Light: calves, core & carries',ex:L(['Leg press calf raise',['Seated calf raise',2],['Tibialis raise',2],"Farmer's carry",'Hanging knee raise',['Pallof press',3],['Dead bug',3]]),checks:['20–25 min easy bike, rower or incline walk, 120–137 bpm','10 min hips and hamstrings stretch']};
-  if(key==='F')return{key,type:'lift',title:'Light: arms, grip & flexibility',ex:L([['Preacher curl',3],['Cable triceps pushdown',3],['Cable lateral raise',2],'Active dead hang','Plate pinch','Reverse wrist curl','Band external rotation','Side plank']),checks:['20 min easy bike or rower, 120–137 bpm','15 min flexibility: hamstrings, couch stretch, 90/90, upper back']};
+  if(key==='F')return{key,type:'lift',title:fw?'Extra: arms, grip & flexibility':'Light: arms, grip & flexibility',ex:L([['Cable triceps pushdown',3],['Cable lateral raise',2],'Active dead hang','Plate pinch','Reverse wrist curl','Band external rotation','Side plank']),checks:['20 min easy bike or rower, 120–137 bpm','15 min flexibility: hamstrings, couch stretch, 90/90, upper back']};
   if(key==='C'){if(w<=4)return{key,type:'cardio',title:'Easy cardio + core',run:{name:'Bike or incline walk',mins:30,hr:'120–137 bpm',info:'You should be able to talk in full sentences'}};
     const n=(w===5||light(w))?3:4;return{key,type:'cardio',title:'4×4 intervals + core',run:{name:n+'×4 min hard',mins:15+n*7,hr:'165–174 bpm hard, ~128 easy',info:(w<=8?'Any machine: bike, rower, treadmill or a run outside':'A run if you can, treadmill or outside; bike or rower also fine')+'. 10 min warm-up, '+n+'×(4 min hard + 3 min easy), 5 min cool-down',iv:n}};}
+  if(key==='X')return{key,type:'rest',optional:true,free:true,title:'Free day',checks:['Feeling fresh? Pick one extra: 4×4 intervals, 30–40 min easy cardio, calves & core, or 20 min flexibility','Or rest. An easy walk or your steps count']};
+  if(key==='M')return{key,type:'rest',optional:false,title:'Extra: flexibility, 20 min',checks:['Hamstring stretch, 45 s per side × 2','Couch stretch, 45 s per side × 2','90/90 hip switches, 8 per side','Thoracic rotations, 8 per side','Calf stretch, 30 s each way','Easy walk after, 20–30 min, if you have time']};
   if(key==='L')return{key,type:'cardio',title:'Long easy run',run:{name:'Long run',mins:longRun(w),hr:'120–137 bpm',info:'Easy and conversational. Walk breaks are fine'+(longRun(w)>=45?'. Bring water with electrolytes':'')}};
   if(key==='T')return w<=4?{key,type:'rest',title:'Rest + mobility',checks:['Couch stretch, 45 s per side','90/90 hip switches, 8 per side','Straight-leg raise, 8 per side','Calf stretch, 30 s each way']}:{key,type:'cardio',optional:true,title:'Optional easy cardio',run:{name:'Easy bike, walk or run, only if fresh',mins:easyRun(w),hr:'120–137 bpm',info:'Bike, incline walk or an easy run. Skip it if your legs are heavy: mobility instead'}};
   return{key,type:'rest',title:'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
@@ -6195,6 +6202,7 @@ function twOps(k){const t=ODY.tw[k];return t&&Array.isArray(t.ops)?t.ops:[]}
 function odyX(n){return X[n]||null}
 function odyName(raw){const n=String(raw||'').trim();if(!n)throw new Error('Which exercise?');
   if(ODY_BANNED_RE.test(n)&&!X[n])throw new Error(n+' is off his list (no back squats or heavy deadlifts). Pick from his exercise list.');
+  if(/preacher/i.test(n))throw new Error('Preacher curls are off his list for good (biceps tendinitis). Pick something else.');
   const hit=Object.keys(X).find(k=>k.toLowerCase()===n.toLowerCase())||Object.keys(X).find(k=>k.toLowerCase().replace(/[^a-z0-9]/g,'')===n.toLowerCase().replace(/[^a-z0-9]/g,''));
   if(!hit)throw new Error('"'+n+'" is not in his exercise list. Use a name from the list.');
   if(ODY_BANNED.includes(hit))throw new Error(hit+' is one he never does. Pick another.');return hit}
