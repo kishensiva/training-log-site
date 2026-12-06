@@ -622,7 +622,7 @@ if (typeof module !== 'undefined') module.exports = { makeSbDb };
   /* call one of the app's own server helpers (functions/<name>) as the signed-in user; Garmin link uses it */
   window.sbFn = async (name, body) => {
     const { data: { session } } = await sb.auth.getSession(); if (!session) throw { code: 'not_signed_in' };
-    const r = await fetch(URL0 + '/functions/v1/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(Object.assign({ app: APP }, body)) });
+    const r = await fetch(URL0 + '/functions/v1/' + name + (name === 'garmin' ? '?forceFunctionRegion=us-east-1' : ''), { /* 6 Dec 2026: Garmin's token service answers 500 to Asian cloud regions; run this one in the US */ method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(Object.assign({ app: APP }, body)) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign({ status: r.status }, j); return j };
 
   const user = { isOwner: () => true, canEdit: () => true, can: () => true, id: async () => uid, me: async () => ({ id: uid, name: '' }), profiles: async () => ({}), search: async () => [] };
