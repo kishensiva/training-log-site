@@ -1405,6 +1405,129 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(hook, 0)); else setTimeout(hook, 0);
 })();
 
+</script><script>
+/* Race countdown and race-week lines (6 Dec 2026, Kishen's ask: "motivational quotes on the home screen and a countdown
+   clock" for the last days before HYROX Doubles; mock approved the same day). Eleanor's web app only.
+   - On Today, from now until race day: a live countdown (days, hrs, min, sec) to the race start, and a card with a
+     line from her AI Kishen, one per day, tap for another. On race day itself: a big "It's race day" card with the time
+     to the start, the line for the day, and her race plan. Gone the day after.
+   - The words and the start time live in her database (coach/racefuel), so Kishen or her coach can change them without
+     a new version: {start:"08:00", days:{"YYYY-MM-DD": text}, pool:[text], plan:[[label, value]], by}. Until it loads,
+     or if it's missing, the card shows the short plain lines below (nothing personal in this public file).
+   - The countdown replaces the "days to race" tile while it shows (that tile shows her best streak instead). */
+(function () {
+  if (window.WEB_APP !== 'eleanor') return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const isoD = d => { try { return iso(d) } catch (e) { return '' } };
+  const css = `#erace{display:flex;flex-direction:column;gap:12px}
+#erace .cd{background:var(--card);border-radius:20px;box-shadow:var(--sh,none);padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+#erace .bl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+#erace .bl span{display:flex;align-items:center;gap:8px}
+#erace .bl i{width:8px;height:8px;border-radius:50%;background:var(--accent,#d63384);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#d63384) 18%,transparent)}
+#erace .bl em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:600}
+#erace .u4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#erace .u4 div{background:var(--soft);border-radius:14px;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#erace .u4 b{font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--fg)}
+#erace .u4 small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#erace .bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}#erace .bar i{display:block;height:6px;border-radius:999px;background:var(--accent,#d63384)}
+#erace .sub{margin:0;font-size:12px;color:var(--muted)}
+#erace .ql{all:unset;box-sizing:border-box;cursor:pointer;background:var(--hero,#c2267f);color:#fff;border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;min-height:44px;-webkit-tap-highlight-color:transparent}
+#erace .ql:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#erace .ql .k{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffe3f0}
+#erace .ql .t{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+#erace .ql .f{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#ffe3f0}
+#erace .erd{background:var(--hero,#c2267f);color:#fff;border-radius:20px;padding:20px 16px;display:flex;flex-direction:column;gap:8px}
+#erace .erd .k{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffe3f0}
+#erace .erd .ebig{font-size:48px;line-height:.95;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+#erace .erd .eto{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+#erace .epl{background:var(--card);border-radius:20px;box-shadow:var(--sh,none);padding:14px 16px}
+#erace .epl h3{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+#erace .epl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#erace .epl div:last-child{border-bottom:0}#erace .epl span{color:var(--muted)}#erace .epl b{font-weight:700;text-align:right}
+#erace.fresh>*{animation:erin .6s cubic-bezier(.16,1,.3,1) both}#erace.fresh>*:nth-child(2){animation-delay:.12s}#erace.fresh>*:nth-child(3){animation-delay:.24s}
+@keyframes erin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#erace.fresh>*{animation:none!important}}`;
+  const se = document.createElement('style'); se.textContent = css; (document.head || document.documentElement).appendChild(se);
+
+  const RACE_D = () => (typeof RACE === 'string' && RACE) ? RACE : '2026-12-12';
+  const PLAIN = ['The work is done. This week is about arriving fresh.', 'Less volume, same speed. Rest is training now.',
+    'Run together, swap fast, keep moving.', 'Sleep is the best training left.'];
+  const D = { doc: null, at: 0, busy: false, qi: 0, day: '' };
+  async function load() {
+    if (D.busy || (D.doc && Date.now() - D.at < 10 * 60e3)) return; D.busy = true;
+    try { const d = await window.claude.use('db'); const s = await d.doc('coach/racefuel').get(); D.doc = s.exists ? (s.data() || {}) : {}; D.at = Date.now(); last = ''; render() }
+    catch (e) { D.at = Date.now() } finally { D.busy = false }
+  }
+  /* the start, as a time on this device's clock: race day + "HH:MM" Kuala Lumpur time (UTC+8, no daylight saving) */
+  function startMs() {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String((D.doc && D.doc.start) || '08:00')) || [0, 8, 0];
+    const [y, mo, d] = RACE_D().split('-').map(Number);
+    return Date.UTC(y, mo - 1, d, +m[1] - 8, +m[2]);
+  }
+  const startLabel = () => { const m = /^(\d{1,2}):(\d{2})$/.exec(String((D.doc && D.doc.start) || '08:00')) || [0, 8, 0]; const h = +m[1];
+    return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' am' : ' pm') };
+  function lines(td) {
+    const doc = D.doc || {}, days = doc.days || {}, pool = Array.isArray(doc.pool) ? doc.pool.filter(x => typeof x === 'string' && x) : [];
+    const own = typeof days[td] === 'string' && days[td] ? [days[td]] : [];
+    const L = own.concat(pool.filter(x => own.indexOf(x) < 0));
+    return L.length ? L : PLAIN;
+  }
+  const p2 = n => String(n).padStart(2, '0');
+  function parts() {
+    let s = Math.max(0, Math.floor((startMs() - Date.now()) / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+    return { d, h, m, s };
+  }
+  function progress() { const a = Date.UTC(2026, 9, 25, 16), b = startMs(); return Math.max(0, Math.min(100, (Date.now() - a) / (b - a) * 100)) }
+
+  let last = '', shownOnce = false;
+  function html(td) {
+    const raceDay = td === RACE_D(), L = lines(td), i = D.qi % L.length, by = esc((D.doc && D.doc.by) || 'Kishen');
+    const q = '<button type="button" class="ql" id="eraceQ" aria-label="Line from ' + by + ', tap for another"><span class="k">' + (raceDay ? 'From ' + by : 'Race-week fuel · ' + (i + 1) + '/' + L.length) + '</span>'
+      + '<span class="t">' + esc(L[i]) + '</span><span class="f"><span>' + by + '</span>' + (L.length > 1 ? '<span>Tap for another</span>' : '') + '</span></button>';
+    if (raceDay) {
+      const P = Array.isArray(D.doc && D.doc.plan) ? D.doc.plan.filter(r => Array.isArray(r) && r[0] && r[1]) : [];
+      return '<section class="erd" aria-label="Race day"><span class="k">HYROX Doubles · start ' + startLabel() + '</span><span class="ebig">It\'s race day</span><span class="eto" id="eraceTo"></span></section>' + q
+        + (P.length ? '<section class="epl" aria-label="Your race plan"><h3>Your race plan</h3>' + P.map(r => '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>').join('') + '</section>' : '');
+    }
+    return '<section class="cd" aria-label="Race countdown" id="eraceCd"><div class="bl"><span><i aria-hidden="true"></i>Race day · Sat ' + Number(RACE_D().slice(8)) + ' Dec</span><em>' + startLabel() + '</em></div>'
+      + '<div class="u4" aria-hidden="true"><div><b id="eraceD"></b><small>days</small></div><div><b id="eraceH"></b><small>hrs</small></div><div><b id="eraceM"></b><small>min</small></div><div><b id="eraceS"></b><small>sec</small></div></div>'
+      + '<div class="bar" aria-hidden="true"><i id="eraceBar"></i></div><p class="sub">HYROX Doubles · 6 weeks of training in the bank</p></section>' + q;
+  }
+  function tick() {
+    const e = document.getElementById('erace'); if (!e) return; const t = parts();
+    const set = (id, v) => { const x = document.getElementById(id); if (x && x.textContent !== String(v)) x.textContent = v };
+    set('eraceD', t.d); set('eraceH', p2(t.h)); set('eraceM', p2(t.m)); set('eraceS', p2(t.s));
+    const bar = document.getElementById('eraceBar'); if (bar) bar.style.width = progress().toFixed(1) + '%';
+    const cd = document.getElementById('eraceCd'); if (cd) cd.setAttribute('aria-label', 'Race countdown: ' + t.d + ' days ' + t.h + ' hours ' + t.m + ' minutes to the start');
+    const to = document.getElementById('eraceTo'); if (to) { const left = startMs() - Date.now();
+      set('eraceTo', left > 0 ? (t.h ? t.h + ' hr' + (t.h === 1 ? '' : 's') + ' ' : '') + t.m + ' min to go' : 'Race on. Go get it.') }
+    swapTile();
+  }
+  /* while the countdown shows, the "days to race" tile becomes her best streak */
+  function swapTile() {
+    try { const x = document.getElementById('xpc'); if (!x) return; const k = [...x.querySelectorAll('.pkt')].find(t => /to race|Go get it/.test(t.textContent)); if (!k) return;
+      let best = 0; try { best = game().best || 0 } catch (e) {}
+      k.innerHTML = '<b class="num">' + best + '</b><small>best streak</small>' } catch (e) {}
+  }
+  function render() {
+    const strip = document.getElementById('strip'); let e = document.getElementById('erace');
+    const td = isoD(today), live = typeof mode !== 'undefined' && (mode === 'live' || mode === 'feedback');
+    if (!strip || !td || typeof sel === 'undefined' || isoD(sel) !== td || live || td > RACE_D()) { if (e) e.remove(); last = ''; return }
+    if (D.day !== td) { D.day = td; D.qi = 0 }
+    load();
+    const h = html(td);
+    if (!e) { e = document.createElement('div'); e.id = 'erace'; last = '' }
+    if (e.nextSibling !== strip) strip.parentNode.insertBefore(e, strip);
+    if (h !== last) { e.classList.toggle('fresh', !shownOnce && !window.__introOn); e.innerHTML = h; last = h; shownOnce = true;
+      const b = document.getElementById('eraceQ'); if (b) b.onclick = () => { D.qi++; last = ''; render() } }
+    tick();
+  }
+  window.eraceRender = () => { try { render() } catch (e) {} };
+  const hook = () => { window.eraceRender(); setInterval(() => { try { document.getElementById('erace') ? tick() : 0 } catch (e) {} }, 1000); setInterval(window.eraceRender, 4000) };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(hook, 0)); else setTimeout(hook, 0);
+})();
+
 </script></head><body><title>Ody</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Big+Shoulders+Display:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
