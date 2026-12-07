@@ -590,7 +590,10 @@ if (typeof module !== 'undefined') module.exports = { makeSbDb };
         const t = blocks.filter(b => b.type === 'text').map(b => b.text).join('');
         if (t) { text = pre + t; if (t !== live) { try { opts.onText && opts.onText({ text, delta: t }) } catch (e) {} } }
         if (stop !== 'tool_use') break;
-        msgs.push({ role: 'assistant', content: blocks });
+        /* 7 Dec 2026 fix: send back only clean blocks (a blank text piece or extra stream fields made the follow-up fail with 400) */
+        const clean = blocks.filter(b => b && (b.type === 'tool_use' || (b.type === 'text' && String(b.text || '').trim())))
+          .map(b => b.type === 'text' ? { type: 'text', text: b.text } : { type: 'tool_use', id: b.id, name: b.name, input: b.input || {} });
+        msgs.push({ role: 'assistant', content: clean });
         const results = [];
         for (const b of blocks.filter(b => b.type === 'tool_use')) {
           let out, err = false;
@@ -2527,6 +2530,7 @@ html:has(.livebar):has(#restbar:not([hidden])){scroll-padding-bottom:calc(var(--
 .livebar{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:532px;z-index:9;margin:0}
 body:has(#restbar:not([hidden])) .livebar{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
 body:has(.livebar) .wrap{padding-bottom:110px}
+body:has(#session input[type=text]:focus) .livebar{display:none}   /* 7 Dec 2026: typing an exercise name, the keyboard is up: the bar stays out of the way */
 #gympr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px;color:#f3f4f6;background:radial-gradient(120% 70% at 50% 38%,#1b3a2c 0%,#0a1512 60%,#080b11 100%);opacity:0;transition:opacity .18s ease-out}
 #gympr.on{opacity:1}
 #gympr .burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(61,213,152,.10) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(60% 45% at 50% 38%,#000 20%,transparent 75%);mask-image:radial-gradient(60% 45% at 50% 38%,#000 20%,transparent 75%)}
@@ -3637,10 +3641,15 @@ function mkEx(name,n){const v=((logs[cur.date]||{}).readiness||{}).verdict,g=sug
 function addPlanLeft(){const have=new Set((cur.exercises||[]).map(e=>e.name).concat((cur.exercises||[]).map(e=>e.swappedFrom).filter(Boolean)));
   return((cur.plan&&cur.plan.ex)||[]).map(e=>e.name).filter(n=>X[n]&&!have.has(n))}
 function addMatches(){const have=new Set((cur.exercises||[]).map(e=>e.name)),q=addQ.trim().toLowerCase();
-  return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(!q||n.toLowerCase().includes(q)||(X[n].m||[]).some(m=>m.toLowerCase().includes(q)))).sort((a,b)=>{const pa=q&&a.toLowerCase().startsWith(q)?0:1,pb=q&&b.toLowerCase().startsWith(q)?0:1;return pa-pb||a.localeCompare(b)}).slice(0,q?14:0)}
+  const SYN={forearm:'grip',wrist:'grip',abs:'core',quad:'quads',hammy:'hamstrings',glute:'glutes',calf:'calves',lat:'back',delt:'shoulders',pec:'chest'},q2=q.length>=3?(Object.keys(SYN).find(k=>k.startsWith(q)||q.startsWith(k))||''):'',qm=q2?SYN[q2]:'';
+  const mus=typeof ADDMUS!=='undefined'?ADDMUS.find(m=>m.toLowerCase()===q):null;   /* browsing a muscle: only exercises that train it */
+  if(mus)return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(X[n].m||[]).includes(mus)).sort((a,b)=>a.localeCompare(b));
+  return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(!q||n.toLowerCase().includes(q)||(X[n].m||[]).some(m=>m.toLowerCase().includes(q)||(qm&&m.toLowerCase()===qm))||(q.length>=4&&String(X[n].cue||'').toLowerCase().includes(q)))).sort((a,b)=>{const pa=q&&a.toLowerCase().startsWith(q)?0:1,pb=q&&b.toLowerCase().startsWith(q)?0:1;return pa-pb||a.localeCompare(b)}).slice(0,q?(typeof ADDBROWSE!=='undefined'?80:14):0)}
 function addBtn(n){const x=X[n]||{};return'<button type="button" class="addopt" data-a="addexto" data-n="'+esc(n)+'"><b>'+esc(n)+kindTag(n)+'</b><small>'+esc((x.m||[]).join(', ')||'Other')+' · '+(x.s||3)+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+'</small></button>'}
 function addListInner(){const pl=addPlanLeft(),mt=addMatches();let h='';
   if(pl.length&&!addQ.trim())h+='<h3 class="sub">From today\'s full plan</h3><div class="addopts">'+pl.map(addBtn).join('')+'</div>';
+  /* 7 Dec 2026 (his catch): browse the whole list by muscle, no typing needed */
+  if(typeof ADDMUS!=='undefined'&&typeof ADDBROWSE!=='undefined')h+='<h3 class="sub">'+(addQ.trim()?'Or browse by muscle':'Browse by muscle')+'</h3><div class="chips" role="group" aria-label="Browse by muscle">'+ADDMUS.map(m=>'<button type="button" class="chip" data-a="addbrowse" data-v="'+m+'" aria-pressed="'+(addQ.trim().toLowerCase()===m.toLowerCase())+'">'+(m==='Grip'?'Forearms & grip':m)+'</button>').join('')+'</div>';
   if(addQ.trim())h+=mt.length?'<div class="addopts">'+mt.map(addBtn).join('')+'</div>':'<p class="msg" style="margin:0">Nothing by that name. Add it as your own below.</p>';
   h+='<details class="how" data-adddet="1"'+(addDet||addC.name||(addQ.trim()&&!mt.length)?' open':'')+'><summary>Not listed? Add your own</summary><div class="addc"><input type="text" data-addname="1" autocomplete="off" placeholder="Exercise name" value="'+esc(addC.name||addQ)+'" aria-label="Exercise name">'+
     '<div class="chips" role="group" aria-label="Counted in">'+[['','Reps'],['s','Seconds'],['m','Metres']].map(([v,t])=>'<button type="button" class="chip" data-a="addunit" data-v="'+v+'" aria-pressed="'+(addC.unit===v)+'">'+t+'</button>').join('')+'</div>'+
@@ -4312,6 +4321,7 @@ function renderSummary(el){
      /* 19 Nov: a lift in the ghost race shows its sets under its name there, so it isn't listed twice */
      (cur.exercises||[]).forEach(e=>{if(!inG.has(e.name))return;const a='<div class="gr"><span>'+esc(e.name)+'</span>';gx=gx.replace(a,'<div class="gr"><span>'+esc(e.name)+'<small class="gsets num">'+setsOf(e)+'</small></span>')});
      h+=gx;const rest=(cur.exercises||[]).filter(e=>!inG.has(e.name));
+     if(rest.length&&gh)h+='<p class="msg" style="margin:14px 0 4px">Not in the race: you didn\'t do '+(rest.length>1?'these':'this')+' on '+short(parse(gh.date))+', so there\'s no ghost to beat. '+(rest.length>1?'They race':'It races')+' next time.</p>';
      if(rest.length)h+='<div class="plist">'+rest.map(e=>'<div class="pl"><div class="l"><b>'+esc(e.name)+'</b><small class="num">'+setsOf(e)+'</small></div></div>').join('')+'</div>'}
   }else if(cur.type==='cardio'&&cur.run){const d=cur.run.done||{};h+='<div class="sum num"><div><b>'+(d.mins||'–')+' min</b><span>time</span></div><div><b>'+(d.hr||'–')+'</b><span>avg bpm</span></div><div><b>'+(d.km||'–')+'</b><span>km</span></div></div>'}
   else h+='<p class="msg">Logged.</p>';
@@ -4332,7 +4342,11 @@ async function freePick(d,k,btn){const key=iso(d);if(!mvFree(d))return toast('Th
   catch(e){toast('Couldn\'t save that. Try again')}}
 /* option C (7 Dec 2026, his pick): a picked free day keeps its free-day frame: the session card wears a volt ring and tick, the other extras stay below to switch */
 function freePicked(d){if(typeof FREE_EXTRAS==='undefined'||mode!=='preview')return false;const p=planFor(d),l=logs[iso(d)];return!!(p.free&&l&&l.freePick&&l.hostKey&&!['done','partial','in_progress','skipped'].includes(l.status)&&mvFree(d))}
-function freeFrame(el){const h=el.querySelector('.hero');if(!h)return;const k=(logs[iso(sel)]||{}).hostKey;
+function freeFrame(el){const h=el.querySelector('.hero'),k=(logs[iso(sel)]||{}).hostKey;
+  const alt='<div class="fpalt">'+FREE_EXTRAS.filter(e=>e[0]!==k).map(([x,t,s])=>'<button type="button" class="addopt" data-free="'+x+'"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></button>').join('')+'<button type="button" class="ghost" data-freeback="1">Back to free day</button></div>';
+  if(!h){/* a tick-list pick (flexibility) has no session card: put the switch list and the way back under it */
+    el.insertAdjacentHTML('beforeend','<p class="msg" style="margin:16px 0 0">Your free-day pick. Tap another to switch.</p>'+alt);
+    el.querySelectorAll('.fpalt [data-free]').forEach(b=>b.onclick=()=>freePick(sel,b.dataset.free,b));el.querySelector('[data-freeback]').onclick=()=>freePick(sel,'S');return}
   el.insertAdjacentHTML('afterbegin','<div class="fphead"><h2>Free day</h2><p class="msg">Your pick for today. Tap another to switch.</p></div>');
   h.classList.add('fpick');h.insertAdjacentHTML('afterbegin','<span class="fptick"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Your pick</span>');
   h.insertAdjacentHTML('afterend','<div class="fpalt">'+FREE_EXTRAS.filter(e=>e[0]!==k).map(([x,t,s])=>'<button type="button" class="addopt" data-free="'+x+'"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></button>').join('')+'<button type="button" class="ghost" data-freeback="1">Back to free day</button></div>');
@@ -4536,7 +4550,7 @@ const X={
  'Face pull':{s:3,lo:12,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:15,cue:'Rope at face height, light. Pull to your eyes with elbows high and thumbs back: rear delts and rotator cuff. Superset: straight into the lateral raise, rest after both'},
  'Cable lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:2.5,seed:5,per:'side',cue:'Low cable, handle in the far hand, cable across the front of your body. Arm slightly forward of your side, lead with the elbow, stop at shoulder height. Reps per side. Right shoulder pinches? Go lighter and raise a little further forward'},
  'DB lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:1,seed:6,cue:'kg per dumbbell. Slight forward lean, arms a little in front of your body, lead with the elbows to shoulder height, 2 s down'},
- 'Preacher curl':{gone:'biceps tendinitis (7 Dec 2026)',s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:15,cue:'Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both'},
+ 'Preacher curl':{nosuggest:'biceps tendinitis (7 Dec 2026): the coach never suggests it; he can add it himself',s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:15,cue:'Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both'},
  'Cable triceps pushdown':{s:3,lo:8,hi:12,rest:60,m:['Triceps'],st:2.5,seed:15,cue:'Cable station, rope or straight bar. Elbows pinned to your sides, lock out and squeeze'},
  'DB hammer curl':{s:3,lo:8,hi:12,rest:60,m:['Biceps','Grip'],st:2,seed:10,cue:'kg per dumbbell. Palms facing each other, no swinging. Trains grip too'},
  'Hip thrust':{s:3,lo:8,hi:10,rest:120,m:['Glutes'],st:5,seed:40,cue:'Ribs down, 1 s pause at the top',warm:1},
@@ -4597,6 +4611,129 @@ const X={
  'Reverse pec deck':{s:2,lo:15,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:15,cue:'Pec fly machine on the rear-delt setting, chest against the pad. Arms slightly bent, sweep back and squeeze'},
  "Farmer's hold":{s:3,lo:30,hi:45,rest:90,m:['Grip'],st:2,seed:22,unit:'s',cue:'Heavy dumbbell in each hand, stand still and tall, shoulders down. Seconds held, kg per hand'}
 };
+/* 7 Dec 2026 (his call, "we don't want to be boxed in"): the wider exercise library both apps share. Each app's own X list
+   wins where a name is in both; these only fill in what's missing. Weights always start blank (seed 0): he keys every number in.
+   Sets and reps follow the same rules as the core list: compounds 6–12 with 2–3 min rest, isolation 10–20 with 60–90 s,
+   calves 10–20 with a pause in the stretch, holds in seconds, carries in seconds or metres. "Caution" notes flag moves that are
+   hard on elbows, shoulders or the lower back; the coaches don't suggest those for someone they don't suit, but anyone can add them. */
+const XLIB={
+ /* Quads */
+ 'Back squat':{s:3,lo:6,hi:10,rest:180,m:['Quads','Glutes'],st:2.5,seed:0,kind:'comp',cue:'Bar on your upper back, feet shoulder-width. Brace, sit down between your heels to at least parallel, drive up. Caution: heavy on the lower back'},
+ 'Front squat':{s:3,lo:6,hi:10,rest:180,m:['Quads'],st:2.5,seed:0,kind:'comp',cue:'Bar on the front of your shoulders, elbows high. Sit straight down, chest up. Caution: wrists and lower back'},
+ 'Smith front squat':{s:3,lo:8,hi:12,rest:150,m:['Quads'],st:2.5,seed:0,kind:'comp',cue:'Smith bar across the front of your shoulders, feet slightly forward. Sit straight down, knees travel over toes'},
+ 'Single-leg leg press':{s:3,lo:10,hi:12,rest:90,m:['Quads','Glutes'],st:5,seed:0,kind:'comp',per:'leg',cue:'One foot mid-platform, the other off. Lower until your knee is about 90°, lower back stays on the pad. Reps per leg'},
+ 'DB step-up':{s:3,lo:8,hi:12,rest:90,m:['Quads','Glutes'],st:2,seed:0,kind:'comp',per:'leg',cue:'Knee-height box or bench, dumbbells at your sides. Push through the top heel, don\'t bounce off the bottom foot. Reps per leg'},
+ 'Cyclist squat':{s:3,lo:10,hi:15,rest:90,m:['Quads'],st:2,seed:0,kind:'comp',cue:'Heels on a plate or wedge, feet close, dumbbell at your chest. Knees forward over toes, upright torso, slow down'},
+ 'Sissy squat':{s:3,lo:8,hi:15,rest:90,m:['Quads'],st:0,seed:0,bw:1,kind:'iso',cue:'Hold a rack or pole. Rise onto your toes, lean back and let your knees travel forward as you lower. Bodyweight. Caution: knees'},
+ 'Smith reverse lunge':{s:3,lo:8,hi:12,rest:90,m:['Quads','Glutes'],st:2.5,seed:0,kind:'comp',per:'leg',cue:'Bar on your back, step one foot back and drop the back knee toward the floor. Front shin stays near vertical. Reps per leg'},
+ 'DB lateral lunge':{s:3,lo:8,hi:10,rest:90,m:['Quads','Glutes'],st:2,seed:0,kind:'comp',per:'side',cue:'Wide stance, dumbbell at your chest. Sit back into one hip, other leg straight, push back to centre. Reps per side'},
+ 'Wall sit':{s:3,lo:30,hi:60,rest:60,m:['Quads'],st:0,seed:0,bw:1,unit:'s',kind:'iso',cue:'Back flat on the wall, thighs parallel to the floor, knees over ankles. Seconds held'},
+ /* Hamstrings */
+ 'Barbell Romanian deadlift':{s:3,lo:6,hi:10,rest:150,m:['Hamstrings','Glutes'],st:2.5,seed:0,kind:'comp',cue:'Soft knees, push your hips back and slide the bar down your thighs until you feel the stretch. Flat back. Caution: lower back'},
+ 'Conventional deadlift':{s:3,lo:3,hi:6,rest:180,m:['Hamstrings','Glutes','Back'],st:2.5,seed:0,kind:'comp',cue:'Bar over mid-foot, shins touch it. Brace, push the floor away, lock out with glutes. Caution: heavy on the lower back'},
+ 'Single-leg DB RDL':{s:3,lo:8,hi:12,rest:90,m:['Hamstrings','Glutes'],st:2,seed:0,kind:'comp',per:'leg',cue:'Dumbbell in the opposite hand. Hinge on one leg, back leg reaches behind, hips square. Reps per leg'},
+ 'Stiff-leg DB deadlift':{s:3,lo:8,hi:12,rest:90,m:['Hamstrings'],st:2,seed:0,kind:'comp',cue:'Knees nearly straight, dumbbells close to your legs. Hinge until the hamstrings stretch, back flat'},
+ 'Smith good morning':{s:3,lo:8,hi:12,rest:120,m:['Hamstrings','Glutes'],st:2.5,seed:0,kind:'comp',cue:'Bar on your upper back, soft knees. Push your hips back until your torso is near parallel, back flat. Caution: lower back; start light'},
+ 'Assisted Nordic curl':{s:3,lo:4,hi:8,rest:120,m:['Hamstrings'],st:0,seed:0,bw:1,kind:'iso',cue:'Kneel on a pad with your heels anchored under a bar. Lower your body forward as slowly as you can, catch yourself with your hands, push back up'},
+ 'Seated leg curl':{s:3,lo:10,hi:15,rest:60,m:['Hamstrings'],st:5,seed:0,kind:'iso',cue:'If your gym has one. Lean slightly forward, curl hard, 2–3 s on the way back'},
+ /* Glutes */
+ 'Cable kickback':{s:3,lo:12,hi:15,rest:60,m:['Glutes'],st:2.5,seed:0,kind:'iso',per:'leg',cue:'Ankle strap on a low cable. Slight forward lean, kick back and squeeze, no arching the lower back. Reps per leg'},
+ 'Cable hip abduction':{s:3,lo:12,hi:20,rest:60,m:['Glutes'],st:2.5,seed:0,kind:'iso',per:'leg',cue:'Ankle strap on a low cable, stand side-on. Sweep the leg out and slightly back, slow return. Reps per leg'},
+ 'B-stance hip thrust':{s:3,lo:8,hi:12,rest:90,m:['Glutes','Hamstrings'],st:2.5,seed:0,kind:'comp',per:'leg',cue:'Upper back on the bench, bar on your hips. Working foot flat, other heel just touching the floor. Reps per leg'},
+ 'Single-leg hip thrust':{s:3,lo:8,hi:12,rest:90,m:['Glutes'],st:2,seed:0,kind:'comp',per:'leg',add:1,cue:'Upper back on the bench, one foot planted, the other knee up. Drive through the heel, pause at the top. Added kg on the hip'},
+ 'Frog pump':{s:3,lo:15,hi:25,rest:60,m:['Glutes'],st:2,seed:0,add:1,kind:'iso',cue:'Lie on your back, soles together, knees out. Squeeze your glutes to lift your hips. Dumbbell on your hips for added kg'},
+ 'Sumo DB deadlift':{s:3,lo:8,hi:12,rest:90,m:['Glutes','Quads'],st:2,seed:0,kind:'comp',cue:'Wide stance, toes out, one heavy dumbbell between your feet. Push your knees out and stand up tall'},
+ 'Step-down':{s:3,lo:8,hi:12,rest:60,m:['Quads','Glutes'],st:0,seed:0,bw:1,kind:'comp',per:'leg',cue:'Stand on a step, lower the other heel slowly to tap the floor, knee tracks over your toes. Reps per leg'},
+ /* Calves and shins */
+ 'Single-leg DB calf raise':{s:3,lo:10,hi:15,rest:60,m:['Calves'],st:2,seed:0,kind:'iso',per:'leg',cue:'Ball of one foot on a step, dumbbell in the same-side hand, hold on with the other. Full stretch, 2-second pause at the bottom. Reps per leg'},
+ 'Hack squat calf raise':{s:3,lo:12,hi:15,rest:60,m:['Calves'],st:5,seed:0,kind:'iso',cue:'Face into the hack squat, balls of your feet on the platform edge. Knees straight, full stretch, 2-second pause at the bottom'},
+ 'Single-leg leg press calf raise':{s:3,lo:10,hi:15,rest:60,m:['Calves'],st:5,seed:0,kind:'iso',per:'leg',cue:'One foot, ball on the platform edge. Knee soft, full stretch with a pause. Reps per leg'},
+ 'Smith donkey calf raise':{s:3,lo:12,hi:20,rest:60,m:['Calves'],st:2.5,seed:0,kind:'iso',cue:'Bend at the hips under the Smith bar padded across your lower back, balls of your feet on a plate. Full stretch, slow up'},
+ 'Seated DB calf raise':{s:3,lo:15,hi:20,rest:45,m:['Calves'],st:2,seed:0,kind:'iso',cue:'Sit, balls of your feet on a plate, dumbbells on your knees. Pause at the bottom; trains the soleus'},
+ 'Stair calf raise':{s:3,lo:15,hi:25,rest:45,m:['Calves'],st:0,seed:0,bw:1,kind:'iso',cue:'Balls of your feet on a stair, hold the rail. Full stretch, 2-second pause, all the way up. Bodyweight'},
+ 'Pogo hops':{s:3,lo:20,hi:30,rest:60,m:['Calves'],st:0,seed:0,bw:1,kind:'iso',cue:'Small, quick, springy hops on the balls of your feet, knees nearly straight. Builds bounce for running. Count hops'},
+ 'Jump rope':{s:3,lo:60,hi:120,rest:60,m:['Calves'],st:0,seed:0,bw:1,unit:'s',kind:'cardio',cue:'Light, quick hops on the balls of your feet. Seconds'},
+ /* Back */
+ 'Barbell row':{s:3,lo:8,hi:10,rest:120,m:['Back'],st:2.5,seed:0,kind:'comp',cue:'Hinge to about 45°, flat back. Pull the bar to your lower ribs, squeeze, lower under control. Caution: lower back'},
+ 'Pendlay row':{s:3,lo:5,hi:8,rest:150,m:['Back'],st:2.5,seed:0,kind:'comp',cue:'Torso parallel to the floor. Each rep starts dead on the floor; pull explosively to your chest. Caution: lower back'},
+ 'Chin-up':{s:3,lo:6,hi:10,rest:120,m:['Back','Biceps'],st:2.5,seed:0,add:1,kind:'comp',cue:'Palms facing you, shoulder-width. Chest to the bar, full hang at the bottom. Added kg; blank = bodyweight. Caution: elbows'},
+ 'Inverted row':{s:3,lo:8,hi:15,rest:90,m:['Back'],st:0,seed:0,bw:1,kind:'comp',cue:'Smith bar at hip height, hang under it with straight legs. Pull your chest to the bar, body in a straight line'},
+ 'Cable straight-arm pulldown':{s:3,lo:12,hi:15,rest:60,m:['Back'],st:2.5,seed:0,kind:'iso',cue:'High cable, bar or rope. Arms nearly straight, sweep down to your thighs using your lats. Slow up'},
+ 'Single-arm cable row':{s:3,lo:10,hi:12,rest:60,m:['Back'],st:2.5,seed:0,kind:'comp',per:'side',cue:'Handle at chest height. Pull your elbow back past your ribs, let the shoulder reach forward on the return. Reps per side'},
+ 'Wide-grip seated row':{s:3,lo:10,hi:12,rest:90,m:['Back'],st:2.5,seed:0,kind:'comp',cue:'Wide bar on the seated row. Pull to your upper chest, elbows out, squeeze your shoulder blades'},
+ 'Kneeling single-arm pulldown':{s:3,lo:10,hi:12,rest:60,m:['Back'],st:2.5,seed:0,kind:'iso',per:'side',cue:'Kneel under a high cable, one handle. Pull your elbow down to your hip, full stretch at the top. Reps per side'},
+ 'DB pullover':{s:3,lo:10,hi:12,rest:60,m:['Back','Chest'],st:2,seed:0,kind:'iso',cue:'Upper back across a bench, one dumbbell over your chest. Lower behind your head with soft elbows, pull back over. Caution: shoulders'},
+ 'Rack pull':{s:3,lo:5,hi:8,rest:150,m:['Back','Glutes'],st:2.5,seed:0,kind:'comp',cue:'Bar on the rack pins just below the knee. Brace and stand up tall. Caution: heavy on the lower back'},
+ 'DB shrug':{s:3,lo:10,hi:15,rest:60,m:['Back'],st:2,seed:0,kind:'iso',cue:'Shoulders straight up to your ears, pause, lower slowly. No rolling'},
+ 'Barbell shrug':{s:3,lo:10,hi:15,rest:60,m:['Back'],st:2.5,seed:0,kind:'iso',cue:'Bar in front of your thighs. Straight up, pause, slow down'},
+ 'Cable shrug':{s:3,lo:12,hi:15,rest:60,m:['Back'],st:2.5,seed:0,kind:'iso',cue:'Low cable with a bar. Shrug up and slightly back, pause'},
+ /* Chest */
+ 'Incline barbell bench':{s:3,lo:6,hi:10,rest:150,m:['Chest','Shoulders'],st:2.5,seed:0,kind:'comp',cue:'Bench at 30°. Lower to your upper chest, elbows slightly tucked, press up. Caution: shoulders'},
+ 'Smith bench press':{s:3,lo:8,hi:12,rest:120,m:['Chest'],st:2.5,seed:0,kind:'comp',cue:'Flat bench under the Smith, bar to your mid-chest, shoulder blades pinched'},
+ 'Decline DB press':{s:3,lo:8,hi:12,rest:120,m:['Chest'],st:2,seed:0,kind:'comp',cue:'Bench slightly declined, feet locked. Press up and slightly in'},
+ 'DB fly':{s:3,lo:10,hi:15,rest:60,m:['Chest'],st:2,seed:0,kind:'iso',cue:'Flat bench, soft elbows. Open wide until you feel the stretch, hug back up. Caution: shoulders; keep it light'},
+ 'Cable crossover':{s:3,lo:12,hi:15,rest:60,m:['Chest'],st:2.5,seed:0,kind:'iso',cue:'Crossover station, pulleys high. Step forward, sweep your hands down and together, squeeze'},
+ 'Low-to-high cable fly':{s:3,lo:12,hi:15,rest:60,m:['Chest','Shoulders'],st:2.5,seed:0,kind:'iso',cue:'Crossover pulleys low. Sweep up and together to chin height; hits the upper chest'},
+ 'Pec deck fly':{s:3,lo:12,hi:15,rest:60,m:['Chest'],st:5,seed:0,kind:'iso',cue:'Fly machine, handles at chest height. Squeeze together, slow return to the stretch'},
+ 'DB floor press':{s:3,lo:8,hi:12,rest:90,m:['Chest','Triceps'],st:2,seed:0,kind:'comp',cue:'Lie on the floor, press until your arms lock, elbows touch down softly. Easy on the shoulders'},
+ 'Push-up':{s:3,lo:10,hi:20,rest:60,m:['Chest','Triceps'],st:0,seed:0,bw:1,kind:'comp',cue:'Hands under shoulders, body straight. Chest to a fist-height, push up'},
+ 'Weighted push-up':{s:3,lo:8,hi:12,rest:90,m:['Chest','Triceps'],st:2.5,seed:0,add:1,kind:'comp',cue:'Plate on your upper back (a partner helps). Body straight. Added kg'},
+ /* Shoulders */
+ 'Barbell overhead press':{s:3,lo:6,hi:10,rest:150,m:['Shoulders','Triceps'],st:2.5,seed:0,kind:'comp',cue:'Standing, squeeze glutes. Press straight up, head through at the top. Caution: shoulders and lower back'},
+ 'Arnold press':{s:3,lo:8,hi:12,rest:90,m:['Shoulders'],st:2,seed:0,kind:'comp',cue:'Start palms facing you at chin height, rotate out as you press up. Caution: shoulders'},
+ 'Cable Y-raise':{s:3,lo:12,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:0,kind:'iso',cue:'Crossover pulleys low, cross the cables. Raise your arms up and out into a Y, thumbs up'},
+ 'Cable rear-delt fly':{s:3,lo:12,hi:20,rest:60,m:['Shoulders','Back'],st:2.5,seed:0,kind:'iso',cue:'Crossover pulleys at shoulder height, cables crossed. Pull your arms back and wide, soft elbows'},
+ 'DB rear-delt fly':{s:3,lo:12,hi:20,rest:60,m:['Shoulders','Back'],st:2,seed:0,kind:'iso',cue:'Chest on an incline bench, light dumbbells. Raise out to the sides, pinkies high'},
+ 'Cable front raise':{s:2,lo:12,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:0,kind:'iso',cue:'Low cable behind you, straight bar or rope. Raise to eye height, slow down'},
+ 'Wide cable upright row':{s:3,lo:10,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:0,kind:'iso',cue:'Wide grip, pull your elbows out to shoulder height, no higher. Caution: shoulders; skip if it pinches'},
+ 'Cuban press':{s:2,lo:10,hi:12,rest:60,m:['Shoulders'],st:1,seed:0,kind:'iso',cue:'Light dumbbells. Upright row to elbow height, rotate up, press, reverse. Rotator-cuff work'},
+ /* Biceps */
+ 'Incline DB curl':{s:3,lo:10,hi:12,rest:60,m:['Biceps'],st:1,seed:0,kind:'iso',cue:'Bench at 45–60°, arms hang straight down. Curl without the elbows drifting forward. Caution: elbows and the biceps tendon'},
+ 'Bayesian cable curl':{s:3,lo:10,hi:15,rest:60,m:['Biceps'],st:2.5,seed:0,kind:'iso',per:'side',cue:'Face away from a low cable, arm behind you. Curl forward, elbow stays back. Reps per side. Caution: elbows'},
+ 'Spider curl':{s:3,lo:10,hi:12,rest:60,m:['Biceps'],st:1,seed:0,kind:'iso',cue:'Chest on an incline bench, arms hanging straight down. Curl and squeeze at the top'},
+ 'Concentration curl':{s:3,lo:10,hi:12,rest:60,m:['Biceps'],st:1,seed:0,kind:'iso',per:'side',cue:'Seated, elbow against your inner thigh. Slow curl, full squeeze. Reps per side'},
+ 'EZ-bar curl':{s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:0,kind:'iso',cue:'Angled grip on the EZ bar, elbows pinned. Easier on wrists than a straight bar'},
+ 'Cable rope hammer curl':{s:3,lo:12,hi:15,rest:60,m:['Biceps','Grip'],st:2.5,seed:0,kind:'iso',cue:'Low cable, rope, thumbs up. Often easiest on an irritated biceps tendon; stop if it hurts'},
+ 'Zottman curl':{s:3,lo:10,hi:12,rest:60,m:['Biceps','Grip'],st:1,seed:0,kind:'iso',cue:'Curl up palms up, rotate to palms down at the top, lower slowly'},
+ 'Drag curl':{s:3,lo:10,hi:12,rest:60,m:['Biceps'],st:2.5,seed:0,kind:'iso',cue:'Bar drags up your torso, elbows travel back. Caution: shoulders'},
+ /* Triceps */
+ 'EZ-bar skull crusher':{s:3,lo:8,hi:12,rest:90,m:['Triceps'],st:2.5,seed:0,kind:'iso',cue:'Lie flat, lower the EZ bar to just behind your head, elbows point up. Caution: elbows; keep it light'},
+ 'Cable triceps kickback':{s:3,lo:12,hi:15,rest:60,m:['Triceps'],st:2.5,seed:0,kind:'iso',per:'side',cue:'Hinge forward, upper arm pinned to your side. Straighten the arm fully behind you. Reps per side'},
+ 'Single-arm cable pushdown':{s:3,lo:12,hi:15,rest:60,m:['Triceps'],st:2.5,seed:0,kind:'iso',per:'side',cue:'One handle on a high cable, elbow at your side. Push down and slightly across. Reps per side'},
+ 'Close-grip bench press':{s:3,lo:6,hi:10,rest:120,m:['Triceps','Chest'],st:2.5,seed:0,kind:'comp',cue:'Hands shoulder-width, elbows tucked. Lower to your lower chest. Caution: elbows and wrists'},
+ 'Overhead DB extension':{s:3,lo:10,hi:12,rest:60,m:['Triceps'],st:2,seed:0,kind:'iso',cue:'One dumbbell in both hands overhead. Lower behind your head, elbows forward. Caution: elbows and shoulders'},
+ 'Bench dip':{s:3,lo:10,hi:15,rest:60,m:['Triceps'],st:0,seed:0,bw:1,kind:'comp',cue:'Hands on a bench behind you, feet out. Lower to about 90° at the elbow. Caution: shoulders'},
+ 'Diamond push-up':{s:3,lo:8,hi:15,rest:60,m:['Triceps','Chest'],st:0,seed:0,bw:1,kind:'comp',cue:'Hands together under your chest. Elbows close as you lower. Caution: wrists and elbows'},
+ /* Forearms and grip */
+ 'Wrist curl':{s:2,lo:15,hi:20,rest:45,m:['Grip'],st:1,seed:0,kind:'iso',cue:'Forearms on your thighs, palms up, wrists over your knees. Curl up, let the dumbbell roll to your fingers'},
+ 'Behind-the-back wrist curl':{s:2,lo:12,hi:15,rest:45,m:['Grip'],st:2.5,seed:0,kind:'iso',cue:'Barbell behind you, palms back. Curl your wrists up, let it roll to your fingertips'},
+ 'EZ-bar reverse curl':{s:3,lo:10,hi:15,rest:60,m:['Grip','Biceps'],st:2.5,seed:0,kind:'iso',cue:'Palms down on the EZ bar, elbows pinned. Slow down'},
+ 'Towel hang':{s:3,lo:15,hi:30,rest:60,m:['Grip'],st:0,seed:0,bw:1,unit:'s',kind:'iso',cue:'Two towels over the pull-up bar, hang from them. Seconds held'},
+ /* Core */
+ 'Cable crunch':{s:3,lo:12,hi:15,rest:60,m:['Core'],st:2.5,seed:0,kind:'iso',cue:'Kneel under a high cable with the rope at your head. Curl your ribs toward your hips, hips stay still'},
+ 'Ab wheel rollout':{s:3,lo:6,hi:12,rest:60,m:['Core'],st:0,seed:0,bw:1,kind:'iso',cue:'From your knees, roll out as far as you can keep your lower back flat, pull back with your abs. Caution: lower back'},
+ 'Hanging leg raise':{s:3,lo:8,hi:12,rest:60,m:['Core'],st:0,seed:0,bw:1,kind:'iso',cue:'Straight legs to hip height or higher, no swinging, slow down. Caution: shoulders'},
+ 'Cable woodchop':{s:3,lo:10,hi:12,rest:60,m:['Core'],st:2.5,seed:0,kind:'iso',per:'side',cue:'High cable, both hands. Rotate down across your body, arms long, hips follow. Reps per side'},
+ 'Reverse crunch':{s:3,lo:10,hi:15,rest:45,m:['Core'],st:0,seed:0,bw:1,kind:'iso',cue:'On your back, knees bent. Curl your hips off the floor toward your ribs, slow down'},
+ 'Hollow hold':{s:3,lo:20,hi:40,rest:45,m:['Core'],st:0,seed:0,bw:1,unit:'s',kind:'iso',cue:'Lower back pressed down, arms and legs long off the floor. Seconds held'},
+ 'Plank':{s:3,lo:30,hi:60,rest:45,m:['Core'],st:0,seed:0,bw:1,unit:'s',kind:'iso',cue:'Forearms down, body straight, squeeze glutes. Seconds held'},
+ 'Weighted plank':{s:3,lo:30,hi:45,rest:60,m:['Core'],st:2.5,seed:0,add:1,unit:'s',kind:'iso',cue:'Plate on your upper back. Body straight. Added kg, seconds held'},
+ 'Copenhagen plank':{s:3,lo:15,hi:30,rest:60,m:['Core'],st:0,seed:0,bw:1,unit:'s',per:'side',kind:'iso',cue:'Side plank with your top leg on a bench, bottom leg off the floor. Trains the inner thigh. Seconds per side'},
+ 'Decline sit-up':{s:3,lo:10,hi:15,rest:60,m:['Core'],st:2.5,seed:0,add:1,kind:'iso',cue:'Feet locked on a decline bench. Curl up, slow down. Added kg at your chest. Caution: lower back'},
+ /* Adductors */
+ 'Cable hip adduction':{s:3,lo:12,hi:15,rest:60,m:['Glutes'],st:2.5,seed:0,kind:'iso',per:'leg',cue:'Ankle strap, low cable, stand side-on. Sweep the leg in across your body. Inner thigh. Reps per leg'},
+ 'Adductor machine':{s:3,lo:12,hi:15,rest:60,m:['Glutes'],st:5,seed:0,kind:'iso',cue:'If your gym has one. Squeeze your knees together, slow return'},
+ /* Full body and conditioning */
+ 'Kettlebell swing':{s:3,lo:15,hi:20,rest:60,m:['Glutes','Hamstrings'],st:4,seed:0,kind:'comp',cue:'Hinge, hike the bell back, snap your hips to float it to chest height. Arms are ropes, power from the hips'},
+ 'Goblet carry':{s:3,lo:30,hi:45,rest:60,m:['Core','Grip'],st:2,seed:0,unit:'s',kind:'comp',cue:'Hold one dumbbell or kettlebell at your chest, walk tall. Seconds'},
+ 'DB thruster':{s:3,lo:8,hi:12,rest:90,m:['Quads','Shoulders'],st:2,seed:0,kind:'comp',cue:'Dumbbells at your shoulders, squat, drive up and press overhead in one move'},
+ 'Turkish get-up':{s:2,lo:2,hi:4,rest:90,m:['Core','Shoulders'],st:2,seed:0,kind:'comp',per:'side',cue:'Light kettlebell locked overhead, eyes on it, get up from the floor to standing and back down step by step. Reps per side. Caution: shoulders'},
+ 'Medicine ball slam':{s:3,lo:10,hi:15,rest:60,m:['Core','Back'],st:1,seed:0,kind:'comp',cue:'Lift the ball overhead on your toes, slam it into the floor as hard as you can'},
+ 'Burpee':{s:3,lo:8,hi:15,rest:60,m:['Quads','Chest'],st:0,seed:0,bw:1,kind:'comp',cue:'Squat, hands down, jump back to plank, chest to floor, jump in, jump up'},
+ 'Step-up jump':{s:3,lo:6,hi:10,rest:60,m:['Quads','Glutes'],st:0,seed:0,bw:1,kind:'comp',per:'leg',cue:'Foot on a low box, drive up and leave the box, land softly on the same foot. Reps per leg'},
+};
+function xlibMerge(X){for(const k in XLIB)if(!X[k])X[k]=XLIB[k];return X}
+xlibMerge(X);
 /* same-muscle swaps for when a machine is taken; best match first */
 const SWAPS={'Hack squat':['Smith machine squat','Goblet squat','Horizontal leg press'],'Leg press':['Horizontal leg press','Smith machine squat','Goblet squat'],
  'Bulgarian split squat':['Smith split squat','DB reverse lunge'],'Leg extension':['Heel-elevated goblet squat','Goblet squat'],
@@ -5229,11 +5366,12 @@ $('session').addEventListener('click',e=>{
   if(a==='addexopen'){addOpen=!addOpen;addQ='';if(!addOpen)ssPend=null;renderSession();if(addOpen)setTimeout(()=>{const c=$('addexcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
   if(a==='addexto'){addExercise(b.dataset.n);return}
   /* chips update in place: re-drawing the list here used to fold the 'add your own' box shut */
+  if(a==='addbrowse'){addQ=b.dataset.v;const q=document.querySelector('#session [data-addq]');if(q)q.value=addQ;renderAddList();return}
   if(a==='addunit'){addC.unit=b.dataset.v;document.querySelectorAll('#session [data-a="addunit"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===addC.unit)));return}
   if(a==='addmus'){const m=b.dataset.v,i=addC.m.indexOf(m);if(i>=0)addC.m.splice(i,1);else addC.m.push(m);b.setAttribute('aria-pressed',String(addC.m.includes(m)));return}
   if(a==='addcustom'){const ni=document.querySelector('#session input[data-addname]'),nm0=String(ni?ni.value:(addC.name||'')).trim().replace(/\s+/g,' '),nm=nm0.charAt(0).toUpperCase()+nm0.slice(1);
     {const hit=Object.keys(X).find(k=>k.toLowerCase()===nm.toLowerCase());if(hit){addExercise(hit);addC={name:'',unit:'',m:[]};return}}if(!nm){toast('Type the exercise name first');return}if(!addC.m.length){toast('Pick the muscles it works');return}
-    if(!X[nm]){const u=addC.unit;X[nm]={s:3,lo:u==='s'?20:u==='m'?30:8,hi:u==='s'?40:u==='m'?40:12,rest:90,m:addC.m.slice(),st:2.5,seed:0,cue:'Added by you',...(u?{unit:u}:{})}}
+    if(!X[nm]){const u=addC.unit;X[nm]={s:3,lo:u==='s'?20:u==='m'?30:8,hi:u==='s'?40:u==='m'?40:12,rest:90,m:addC.m.slice(),st:2.5,seed:0,cue:'Added by you',...(u?{unit:u}:{})};try{const rec={};rec[nm]=X[nm];db.doc('settings/myex').get().then(g=>{const v=g.exists?g.data():{};const list={...(v.list||{}),...rec};return db.doc('settings/myex').set({list,updatedAt:new Date().toISOString()})}).catch(()=>{})}catch(e){}}
     addExercise(nm,true);addC={name:'',unit:'',m:[]};return}
   if(a==='rmadd'){const m=cur.exercises[ei];if(m&&m.added&&!m.sets.some(z=>z.t!=='W'&&z.done)){ssUnlink(m);cur.exercises.splice(ei,1);persist();renderSession();toast(m.name+' removed')}return}
   if(a==='unswap'){ssUnlink(ex);const orig=ex.swappedFrom,n=ex.sets.filter(z=>z.t!=='W').length;cur.exercises[ei]=mkEx(orig,n);swapOpen=-1;persist();renderSession();return}
@@ -5593,7 +5731,7 @@ const COMPOUND=new Set(['Hack squat','Leg press','Bulgarian split squat','Weight
 /* his own supersets, today only: e.ss = partner's name on both, partner sits straight after A1 */
 let ssOpen=-1,ssQ='',ssPend=null;
 /* superset hand-off: glide the page to the partner's next set, slide its card in, and flag where you're going */
-const ADDMUS=['Quads','Hamstrings','Glutes','Calves','Back','Chest','Shoulders','Biceps','Triceps','Core','Grip'];
+const ADDMUS=['Quads','Hamstrings','Glutes','Calves','Back','Chest','Shoulders','Biceps','Triceps','Core','Grip'];const ADDBROWSE=true;
 $('session').addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-adddet]'))addDet=d.open},true);
 $('session').addEventListener('input',e=>{const q=e.target.closest('input[data-addq]');if(q){addQ=q.value;renderAddList();return}
   const sq=e.target.closest('input[data-ssq]');if(sq){ssQ=sq.value;const l=$('sslist');if(l)l.innerHTML=ssListInner(+sq.dataset.e);return}
@@ -6099,6 +6237,8 @@ loadSession();renderAll(true);loop();setTimeout(()=>navInd(true),50);
   db.doc('coach/report').onSnapshot(s=>{report=s.exists?s.data():null;if(view==='prog')renderProgress()},()=>{});
   db.doc('coach/insights').onSnapshot(s=>{insights=s.exists?s.data():null;renderInsights()},()=>{});
   db.doc('coach/brain').onSnapshot(s=>{odyBrain=s.exists?s.data():null},()=>{});   /* 6 Dec 2026: Ody reads the coach's notebook */
+  /* 7 Dec 2026: exercises he added himself stay in his list for next time */
+  db.doc('settings/myex').onSnapshot(s=>{const v=s.exists?s.data():null;if(v&&v.list)for(const n in v.list)if(!X[n])X[n]={...v.list[n],mine:1}},()=>{});
   db.doc('coach/ody_memory').onSnapshot(s=>{const v=s.exists?s.data():null;odyMem=v&&Array.isArray(v.notes)?v:{notes:[]}},()=>{});
   db.doc('coach/proposals').onSnapshot(s=>{proposals=s.exists?s.data():null;renderProposals();if(mode==='preview'){loadSession();renderSession()}else if(mode==='live')renderSession()},()=>{});
   db.collection('mind').orderBy('date','desc').limit(120).onSnapshot(s=>{minds=s.docs.map(d=>d.data()).filter(m=>m&&m.date);renderGame();if(mode==='night'&&!mindRun)renderSession();if(view==='prog')renderProgress()},()=>{});
@@ -6242,7 +6382,6 @@ function twOps(k){const t=ODY.tw[k];return t&&Array.isArray(t.ops)?t.ops:[]}
 function odyX(n){return X[n]||null}
 function odyName(raw){const n=String(raw||'').trim();if(!n)throw new Error('Which exercise?');
   if(ODY_BANNED_RE.test(n)&&!X[n])throw new Error(n+' is off his list (no back squats or heavy deadlifts). Pick from his exercise list.');
-  if(/preacher/i.test(n))throw new Error('Preacher curls are off his list for good (biceps tendinitis). Pick something else.');
   const hit=Object.keys(X).find(k=>k.toLowerCase()===n.toLowerCase())||Object.keys(X).find(k=>k.toLowerCase().replace(/[^a-z0-9]/g,'')===n.toLowerCase().replace(/[^a-z0-9]/g,''));
   if(!hit)throw new Error('"'+n+'" is not in his exercise list. Use a name from the list.');
   if(ODY_BANNED.includes(hit))throw new Error(hit+' is one he never does. Pick another.');return hit}
