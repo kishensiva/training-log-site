@@ -3745,16 +3745,19 @@ function recoveryNote(){if(!cur||cur.type!=='lift'||iso(sel)!==iso(today)||weekO
   const ms=[...new Set((cur.exercises||[]).slice(0,4).flatMap(e=>(X[e.name]||{m:[]}).m))].filter(m=>RMUS.includes(m)&&m!=='Core'&&m!=='Grip');
   const hot=ms.map(m=>recoveryOf(m)).filter(r=>r.state==='worked'||r.state==='recovering');
   if(!hot.length)return'';return'Recovery check: '+hot.map(r=>r.m+' '+(r.state==='worked'?'still worked ('+r.hrs+' h since '+r.sets+' hard sets)':'still recovering')).join(', ')+'. Keep the reps in reserve honest on those today.'}
-function wtTrend(){if(wts.length<4)return'<p class="msg" style="margin:6px 0 0">A monthly trend needs 4 weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
-  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A monthly trend needs weigh-ins spread over 3 weeks.</p>';
+const WTL=()=>typeof WT_GOAL!=='undefined'&&WT_GOAL==='loss'; /* set by the app: a fat-loss goal changes the trend wording */
+function wtTrend(){if(wts.length<4)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs 4 weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
+  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs weigh-ins spread over 3 weeks.</p>';
   const mt=mean(t),my=mean(wts.map(w=>w.kg)),sl=wts.reduce((a,w,i)=>a+(t[i]-mt)*(w.kg-my),0)/t.reduce((a,v)=>a+(v-mt)*(v-mt),0),mo=Math.round(sl*30.4*10)/10;
+  if(WTL()){const wk=Math.round(sl*7*100)/100,v=wk<-0.5?'faster than I would aim for: a slower fall keeps more muscle':wk<=-0.25?'right in the range for losing fat and keeping muscle':wk<=-0.1?'a gentle fall; waist and strength tell the rest of the story':'not falling yet; check your waist and your lifts too, weight swings of 1 kg are mostly water';
+    return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(wk>0?'+':wk<0?'\u2212':'')+Math.abs(wk)+' kg a week</b>, '+v+' (aim for 0.25 to 0.5 a week; fitted to all '+wts.length+' weigh-ins).</p>'}
   const verdict=mo>=0.25&&mo<=0.5?'right in the goal range':mo>0.5?'faster than the goal range':mo>=0?'a little under the goal range':'falling, below the goal range';
   return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(mo>0?'+':'')+mo+' kg a month</b>, '+verdict+' of +0.25 to +0.5 (fitted to all '+wts.length+' weigh-ins).</p>'}
 function renderWeight(){const el=$('c-wt');if(!el)return;
-  if(!wts.length){el.innerHTML='<p class="empty">Log a morning weigh-in once or twice a week to see your trend.</p>';return}
+  if(!wts.length){el.innerHTML='<p class="empty">'+(WTL()?'Log a weigh-in once a week, on waking, to see your trend.':'Log a morning weigh-in once or twice a week to see your trend.')+'</p>';return}
   const l=latest(wts),f=wts[0],cut=iso(addDays(today,-6)),wk=wts.filter(w=>w.date>=cut),avg=wk.length?r1(wk.reduce((a,w)=>a+w.kg,0)/wk.length):null,diff=r1(l.kg-f.kg);
   el.innerHTML='<div class="big"><b class="num">'+l.kg+' kg</b><span>'+(l.approx?'about ':'')+vo2Label(l.date)+(wts.length>1?' · '+(diff===0?'same as ':(diff>=0?'+':'')+diff+' kg since ')+vo2Label(f.date):'')+(avg!=null&&wk.length>1?' · 7-day avg '+avg:'')+'</span></div>'+
-    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
+    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():WTL()?'<p class="msg" style="margin:0">One weigh-in a week is enough. The trend appears after four.</p>':'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
 function rewardFor(lv){return rewards&&rewards.levels&&rewards.levels[lv]?String(rewards.levels[lv]):''}
 /* ---------- Stats tab (28 Nov 2026, Kishen's call, both apps): real numbers instead of XP, levels and badges.
    Everything is worked out from the saved days (logs), so all past training counts. Distance only counts when it was recorded. ---------- */
@@ -4394,6 +4397,7 @@ let phaseW=null;
 function setPhase(w){for(const n in X){if(!X0[n])X0[n]={s:X[n].s,lo:X[n].lo,hi:X[n].hi,rest:X[n].rest,unit:X[n].unit,bw:X[n].bw}}if(phaseW===w)return;phaseW=w;for(const n in X0){const r=phX(n,w);if(r&&X[n])Object.assign(X[n],r)}}
 const setsFor=(n,w)=>{setPhase(phaseW==null?w:phaseW);const b=X0[n]||X[n]||{s:3},r=phX(n,w)||b;return PHASE(w)==='del'?Math.max(1,Math.ceil(r.s/2)):r.s};
 const HEIGHT_M=1.67;
+const WT_GOAL='loss'; /* 7 Dec 2026, his call: fat loss, mainly lower-belly fat, with muscle kept; steers the weight trend wording */
 const bmiOf=kg=>kg>0?Math.round(kg/(HEIGHT_M*HEIGHT_M)*10)/10:null;
 const chkAfter=w=>w<4?0:(w%4===0?w:Math.floor(w/4)*4); /* which 4-week block a check-in belongs to */
 /* first check-in moved from Wed 11 Nov to Tue 24 Nov, end of November (his call, 9 Nov 21:04); it still counts as 'after-4'. 8 Dec dropped (his call, 9 Nov 21:09): next is Tue 5 Jan */

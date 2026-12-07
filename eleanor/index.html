@@ -3111,8 +3111,8 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
         <p><b>Getting stronger</b> <em class="ev s">Good evidence</em> Hit the top of the rep range on every set and the weight goes up; reps in reserve guide effort. Legs get 12–16 hard sets a week (dose-response meta-analyses), upper body is held at maintenance.</p>
       </details></section>
     <section class="card" data-pg="train"><h2>Recent workouts</h2><div class="plist" id="hist"></div></section>
-    <section class="card" id="chkcard" data-pg="body"><h2>4-week check-in</h2>
-      <p class="msg" id="chkhow" style="margin:0">After every 4 weeks of training: weight and waist on waking, before breakfast; grip before your warm-up. BMI is worked out from your height (167 cm). Next one: <b id="nextchk"></b>.</p>
+    <section class="card" id="chkcard" data-pg="body"><h2>Monthly check-in</h2>
+      <p class="msg" id="chkhow" style="margin:0">Once a month, on the first Monday: waist (at the navel) on waking, before breakfast; grip before your warm-up. Weight goes in the weekly weigh-in above. BMI is worked out from your height (167 cm). Next one: <b id="nextchk"></b>.</p>
       <div id="testtable"></div>
       <form id="testform" class="tgrid">
         <label>Weight (kg)<input inputmode="decimal" id="t-kg"></label>
@@ -3784,16 +3784,19 @@ function recoveryNote(){if(!cur||cur.type!=='lift'||iso(sel)!==iso(today)||weekO
   const ms=[...new Set((cur.exercises||[]).slice(0,4).flatMap(e=>(X[e.name]||{m:[]}).m))].filter(m=>RMUS.includes(m)&&m!=='Core'&&m!=='Grip');
   const hot=ms.map(m=>recoveryOf(m)).filter(r=>r.state==='worked'||r.state==='recovering');
   if(!hot.length)return'';return'Recovery check: '+hot.map(r=>r.m+' '+(r.state==='worked'?'still worked ('+r.hrs+' h since '+r.sets+' hard sets)':'still recovering')).join(', ')+'. Keep the reps in reserve honest on those today.'}
-function wtTrend(){if(wts.length<4)return'<p class="msg" style="margin:6px 0 0">A monthly trend needs 4 weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
-  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A monthly trend needs weigh-ins spread over 3 weeks.</p>';
+const WTL=()=>typeof WT_GOAL!=='undefined'&&WT_GOAL==='loss'; /* set by the app: a fat-loss goal changes the trend wording */
+function wtTrend(){if(wts.length<4)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs 4 weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
+  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs weigh-ins spread over 3 weeks.</p>';
   const mt=mean(t),my=mean(wts.map(w=>w.kg)),sl=wts.reduce((a,w,i)=>a+(t[i]-mt)*(w.kg-my),0)/t.reduce((a,v)=>a+(v-mt)*(v-mt),0),mo=Math.round(sl*30.4*10)/10;
+  if(WTL()){const wk=Math.round(sl*7*100)/100,v=wk<-0.5?'faster than I would aim for: a slower fall keeps more muscle':wk<=-0.25?'right in the range for losing fat and keeping muscle':wk<=-0.1?'a gentle fall; waist and strength tell the rest of the story':'not falling yet; check your waist and your lifts too, weight swings of 1 kg are mostly water';
+    return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(wk>0?'+':wk<0?'\u2212':'')+Math.abs(wk)+' kg a week</b>, '+v+' (aim for 0.25 to 0.5 a week; fitted to all '+wts.length+' weigh-ins).</p>'}
   const verdict=mo>=0.25&&mo<=0.5?'right in the goal range':mo>0.5?'faster than the goal range':mo>=0?'a little under the goal range':'falling, below the goal range';
   return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(mo>0?'+':'')+mo+' kg a month</b>, '+verdict+' of +0.25 to +0.5 (fitted to all '+wts.length+' weigh-ins).</p>'}
 function renderWeight(){const el=$('c-wt');if(!el)return;
-  if(!wts.length){el.innerHTML='<p class="empty">Log a morning weigh-in once or twice a week to see your trend.</p>';return}
+  if(!wts.length){el.innerHTML='<p class="empty">'+(WTL()?'Log a weigh-in once a week, on waking, to see your trend.':'Log a morning weigh-in once or twice a week to see your trend.')+'</p>';return}
   const l=latest(wts),f=wts[0],cut=iso(addDays(today,-6)),wk=wts.filter(w=>w.date>=cut),avg=wk.length?r1(wk.reduce((a,w)=>a+w.kg,0)/wk.length):null,diff=r1(l.kg-f.kg);
   el.innerHTML='<div class="big"><b class="num">'+l.kg+' kg</b><span>'+(l.approx?'about ':'')+vo2Label(l.date)+(wts.length>1?' · '+(diff===0?'same as ':(diff>=0?'+':'')+diff+' kg since ')+vo2Label(f.date):'')+(avg!=null&&wk.length>1?' · 7-day avg '+avg:'')+'</span></div>'+
-    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
+    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():WTL()?'<p class="msg" style="margin:0">One weigh-in a week is enough. The trend appears after four.</p>':'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
 function rewardFor(lv){return rewards&&rewards.levels&&rewards.levels[lv]?String(rewards.levels[lv]):''}
 /* ---------- Stats tab (28 Nov 2026, Kishen's call, both apps): real numbers instead of XP, levels and badges.
    Everything is worked out from the saved days (logs), so all past training counts. Distance only counts when it was recorded. ---------- */
@@ -4423,7 +4426,10 @@ const light=w=>false; /* her lighter weeks drop sets, not weight (set in the pla
 const HEIGHT_M=1.67;
 const bmiOf=kg=>kg>0?Math.round(kg/(HEIGHT_M*HEIGHT_M)*10)/10:null;
 const chkAfter=w=>w<4?0:(w%4===0?w:Math.floor(w/4)*4); /* which 4-week block a check-in belongs to */
-const isCheckDay=d=>false; /* Monday after weeks 4, 8, 12 */
+const WT_GOAL='loss'; /* her goal from 12 Dec 2026 (Kishen's call): fat loss with muscle kept; steers the weight trend wording */
+const CHK_FROM=new Date(2026,11,14); /* nothing changes before her race on Sat 12 Dec */
+const isCheckDay=d=>d>=CHK_FROM&&d.getDay()===1&&d.getDate()<=7; /* monthly check-in: the first Monday of each month (waist, grip, weight) */
+const wtDue=()=>today>=CHK_FROM&&today.getDay()>=1&&today.getDay()<=3&&!wts.some(w=>w.date>=iso(addDays(today,-6))); /* weekly weigh-in: Mon to Wed until this week's is logged */
 const nextCheck=()=>{let d=wkStart(today);if(d<START)d=new Date(START);for(let i=0;i<120;i++){const x=addDays(d,i);if(x>=today&&isCheckDay(x))return x}return null};
 const longRun=w=>({1:30,2:30,3:35,4:25,5:40,6:45,7:45,8:35,9:50,10:50,11:60,12:60})[w]||60;
 const easyRun=w=>({5:25,6:25,7:25,8:20,9:30,10:30,11:30,12:30})[w]||30;
@@ -5050,7 +5056,8 @@ function noteHtml(){
     const ft=iso(sel)===iso(today)?feelToday():[];if(ft.includes('cramps')||ft.includes('low'))n.push('You logged '+(ft.includes('cramps')?'cramps':'low energy')+' today. Express or an easy session is a smart call.')}
   if(cur.type==='lift'&&cur.week>=1&&['A','B'].includes(cur.key))n.push('Effort: stop about '+rirT(cur.week)+' rep'+(rirT(cur.week)>1?'s':'')+' short of failure.'+(light(cur.week)?' Lighter week.':'')+' '+evb('rir')+(light(cur.week)?' '+evb('deload','Lighter week'):''));
   {const rn=recoveryNote();if(rn){n.push(esc(rn));if(!cls)cls='trim'}}
-  if(isCheckDay(sel))n.push('4-week check-in today: weight and waist on waking, grip before your warm-up. Log it in Progress → 4-week check-in.');
+  if(isCheckDay(sel))n.push('Monthly check-in today: waist on waking, before breakfast, and grip before your warm-up. Log it in Progress → Monthly check-in.');
+  else if(iso(sel)===iso(today)&&wtDue())n.push('Weekly weigh-in: on waking, before food. Log it in Progress → Body weight.');
   return n.length?'<div class="note '+cls+'">'+n.join('<br>')+'</div>':'';
 }
 function renderPreview(el){
@@ -5703,13 +5710,13 @@ function renderProgress(){renderMindCard();try{renderRace()}catch(e){}try{render
   const hs=ds.filter(d=>['done','partial','skipped','recovery'].includes(logs[d].status)).reverse().slice(0,10);
   $('hist').innerHTML=hs.length?hs.map(d=>{const l=logs[d];return'<div class="pl"><div class="l"><b>'+esc(l.title)+'</b><small>'+DN[parse(d).getDay()]+' '+short(parse(d))+(l.durationMin?' · '+l.durationMin+' min':'')+(l.volume?' · '+l.volume.toLocaleString()+' kg':'')+(l.prs&&l.prs.length?' · '+l.prs.length+' PR':'')+'</small></div><span class="badge '+l.status+'">'+({done:'Done',partial:'Partly',skipped:'Skipped',recovery:'Recovered'}[l.status])+'</span></div>'}).join(''):'<p class="empty">Finished workouts list here with time, volume and PRs.</p>';
   // tests
-  {const nc=nextCheck();if($('nextchk'))$('nextchk').textContent=nc?DN[nc.getDay()]+' '+short(nc)+' (after week '+(weekOf(nc)-1)+')':'—';
+  {const nc=nextCheck();if($('nextchk'))$('nextchk').textContent=nc?DN[nc.getDay()]+' '+short(nc):'—';
    /* the card only shows from 3 days before a check-in Monday until it's logged (or 10 days pass); past check-ins stay visible as a table */
    let lc=null;for(let i=0;i<=10;i++){const x=addDays(today,-i);if(isCheckDay(x)){lc=x;break}}
    const owed=lc&&!tests.some(t=>t.id==='after-'+chkAfter(weekOf(lc))),soon=nc&&dayDiff(nc,today)<=3,due=!!(owed||soon),had=tests.some(t=>t.after);
    $('chkcard').hidden=!(due||had);$('chkhow').hidden=!due;$('testform').hidden=!due}
   const ck=tests.filter(t=>t.kg!=null||t.waist!=null||t.gripL!=null||t.gripR!=null);
-  $('testtable').innerHTML=ck.length?'<div style="overflow-x:auto"><table class="tests num"><tr><th>When</th><th>Weight</th><th>BMI</th><th>Waist</th><th>Grip L/R</th></tr>'+ck.map(t=>{const a=t.after!=null?+t.after:chkAfter(+t.week||0);return'<tr><td>'+(a?'Wk '+a:'Start')+'</td><td>'+(t.kg!=null?esc(t.kg)+' kg':'–')+'</td><td>'+(t.bmi!=null?esc(t.bmi):t.kg!=null?bmiOf(+t.kg):'–')+'</td><td>'+(t.waist!=null?esc(t.waist)+' cm':'–')+'</td><td>'+esc(t.gripL??'–')+'/'+esc(t.gripR??'–')+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Starting point on file: weight 62 kg (BMI '+bmiOf(62)+'), grip right 56 kg, left 52 kg. '+(today<parse('2026-11-09')?'Your first check-in is after week 4.':'No check-ins logged yet. Add your numbers below.')+'</p>';
+  $('testtable').innerHTML=ck.length?'<div style="overflow-x:auto"><table class="tests num"><tr><th>When</th><th>Weight</th><th>BMI</th><th>Waist</th><th>Grip L/R</th></tr>'+ck.map(t=>{const a=t.after!=null?+t.after:chkAfter(+t.week||0);return'<tr><td>'+(a?(t.date?short(parse(t.date)):'Wk '+a):'Start')+'</td><td>'+(t.kg!=null?esc(t.kg)+' kg':'–')+'</td><td>'+(t.bmi!=null?esc(t.bmi):t.kg!=null?bmiOf(+t.kg):'–')+'</td><td>'+(t.waist!=null?esc(t.waist)+' cm':'–')+'</td><td>'+esc(t.gripL??'–')+'/'+esc(t.gripR??'–')+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Starting point on file: weight 62 kg (BMI '+bmiOf(62)+'), grip right 56 kg, left 52 kg. '+(today<parse('2026-11-09')?'Your first check-in is after week 4.':'No check-ins logged yet. Add your numbers below.')+'</p>';
 }
 $('openEv').onclick=()=>setView('ev');
 /* ---------- plan calendar (his ask for her app, 29 Oct): the whole week or month at a glance, from the same plan the Today screen uses.
