@@ -3052,6 +3052,23 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 #expcard .exs{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 #expcard .exs.ok{color:var(--done)}
 #expcard .exs.err{color:var(--miss)}
+
+/* 7 Dec 2026 (his pick): C, a picked free day; B, the app's message docked above the tab bar */
+.fphead{padding:2px 4px 12px}.fphead h2{font-family:var(--display);font-weight:800;font-size:40px;line-height:.92;text-transform:uppercase;margin:0 0 6px}.fphead .msg{margin:0}
+#session .hero.fpick{box-shadow:0 0 0 3px var(--volt)!important}
+.fptick{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--body);color:var(--hero-fg);text-transform:none}
+.fptick i{width:22px;height:22px;border-radius:50%;background:var(--volt);display:grid;place-items:center}
+.fpalt{display:flex;flex-direction:column;gap:8px;margin-top:12px}.fpalt .addopt{opacity:.8}.fpalt .ghost{min-height:44px}
+::view-transition-group(fpcard){animation-duration:.34s;animation-timing-function:cubic-bezier(.215,.61,.355,1)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(fpcard){animation:none}}
+.toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:12px;right:12px;transform:none;max-width:none;background:#1c1f25;color:#fff;border-radius:16px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.toast::before{content:"";width:30px;height:30px;flex:none;margin:0;border-radius:50%;background:var(--volt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat}
+.toast .tx{flex:1;min-width:0;padding:6px 0}
+.toast .tact{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:999px;padding:0 16px;height:44px;font:inherit;font-size:14px;font-weight:700;flex:none}
+.nav[hidden]~.toast,body.live .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.toast.tin{animation:tbin .22s cubic-bezier(.215,.61,.355,1)}.toast.tout{animation:tbout .18s ease-out forwards}
+@keyframes tbin{from{opacity:0;transform:translateY(14px)}}@keyframes tbout{to{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.toast.tin,.toast.tout{animation:none}}
 </style>
 
 <div class="wrap" role="main">
@@ -3211,7 +3228,9 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 <script>
 /* ---------- Per-person settings: what makes this Kishen's app. Shared functions (shared/core.js) read these. ---------- */
 /* plan keys a coach/today swap or a moved day may use (effPlan) */
-const SESS_KEYS=['A','C','U','B','L','G','F','M'];
+const SESS_KEYS=['A','C','U','B','L','G','F','M','Z'];
+/* 7 Dec 2026 (his catch): a free day lists these as buttons; tapping one makes the day that session (core.js freePick) */
+const FREE_EXTRAS=[['C','4×4 intervals','For VO2 max · about 45 min'],['Z','Easy cardio','Belly fat and endurance · 30–40 min at 120–137 bpm'],['G','Calves & core','Your weak spot · about 40 min'],['F','Arms & shoulders','Triceps, side delts, grip · no curls · about 35 min'],['M','Flexibility','Hamstrings and hips · 20 min']];
 /* sessions planned in a week: 5 before 16 Nov, 7 from then on (quests, perfect week, review targets) */
 const weekGoal=d=>iso(wkStart(d))>=FOUR_DAY_FROM?4:iso(wkStart(d))>=NEW_WEEK_FROM?7:5;   /* 4 from 7 Dec 2026: Upper, Lower A, Lower B, long run */
 const UNSCHEDULED_FROM=null; /* was '2027-01-04' (January blank until his roster): the 16 Nov week now simply carries on. Set a date here to blank the plan from that day */
@@ -3371,7 +3390,8 @@ function animAfterWin(){if(RM()||!ANIM.date){ANIM.date=null;return}const d=ANIM.
     if(up){bar.classList.remove('lvup');void bar.offsetWidth;bar.classList.add('lvup')}setTimeout(()=>{fill.style.transition=''},700)}}catch(e){}
   ANIM.xp0=null;ANIM.lv0=null}
 function fxTop(el,f){try{const v=window.visualViewport,h=v?v.height:innerHeight,o=v?v.offsetTop:0;el.style.top=Math.round(o+h*(f||0.3))+'px'}catch(e){}}
-function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;fxTop(el,0.3);clearTimeout(window._tt);el.classList.remove('tin','tout');void el.offsetWidth;el.classList.add('tin');window._tt=setTimeout(()=>{el.classList.remove('tin');el.classList.add('tout');window._tt=setTimeout(()=>{el.hidden=true;el.classList.remove('tout')},180)},3500);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
+function toast(t,o){const el=$('toast');el.innerHTML='<span class="tx">'+esc(t)+'</span>'+(o&&o.undo?'<button type="button" class="tact">'+esc(o.label||'Undo')+'</button>':'');el.hidden=false;fxTop(el,0.3);
+  {const b=el.querySelector('.tact');if(b)b.onclick=()=>{clearTimeout(window._tt);el.hidden=true;try{o.undo()}catch(e){}}}clearTimeout(window._tt);el.classList.remove('tin','tout');void el.offsetWidth;el.classList.add('tin');window._tt=setTimeout(()=>{el.classList.remove('tin');el.classList.add('tout');window._tt=setTimeout(()=>{el.hidden=true;el.classList.remove('tout')},180)},3500);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 function burst(n){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   let c=$('burst');if(!c){c=document.createElement('canvas');c.id='burst';document.body.appendChild(c)}
   const dpr=window.devicePixelRatio||1,W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr,x=c.getContext('2d');
@@ -4302,6 +4322,22 @@ function renderSummary(el){
   if(cur.status!=='skipped'&&cur.type!=='rest')h+=mobHtml();
   el.innerHTML=h;if($('editW'))$('editW').onclick=()=>{mode=cur.type==='lift'&&cur.status!=='skipped'?'live':'preview';if(cur.status==='skipped'){cur=buildSession(sel)}else if(cur.type!=='lift'){cur.status='in_progress';cur.logOpen=true}renderSession()};
 }
+/* 7 Dec 2026: a free day turns into the extra he taps, saved like a switch (hostKey + pinned), so the coach and Ody see it */
+async function freePick(d,k,btn){const key=iso(d);if(!mvFree(d))return toast('This day can\'t change now');
+  try{const back=k==='S',from=mvKey(d);if(back){await mvWrite(d,'S',mvLbl(d),mvLbl(d))}else{await mvWrite(d,k,mvLbl(d),mvLbl(d));const l=logs[key]||{};const n={...l,date:key,hostKey:k,pinned:true,freePick:true,movedBy:'app',movedAt:new Date().toISOString()};logs[key]=n;await db.doc('log/'+key).set(n)}
+    mvTell((back?'Put back in the app: '+mvLbl(d)+' is a free day again':'Picked in the app: '+mvLbl(d)+' free day → '+mvTitle(k,d))+'. Please update the calendar event to match.',[{date:key,key:back?'S':k,prevKey:from,switch:true,free:true}]);
+    const paint=()=>{loadSession();renderAll(true);const h=document.querySelector('#session .hero');if(h&&btn)h.style.viewTransitionName='fpcard'};
+    const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(btn&&!back&&document.startViewTransition&&!calm){btn.style.viewTransitionName='fpcard';document.startViewTransition(paint).finished.finally(()=>{const h=document.querySelector('#session .hero');if(h)h.style.viewTransitionName=''})}else paint()}
+  catch(e){toast('Couldn\'t save that. Try again')}}
+/* option C (7 Dec 2026, his pick): a picked free day keeps its free-day frame: the session card wears a volt ring and tick, the other extras stay below to switch */
+function freePicked(d){if(typeof FREE_EXTRAS==='undefined'||mode!=='preview')return false;const p=planFor(d),l=logs[iso(d)];return!!(p.free&&l&&l.freePick&&l.hostKey&&!['done','partial','in_progress','skipped'].includes(l.status)&&mvFree(d))}
+function freeFrame(el){const h=el.querySelector('.hero');if(!h)return;const k=(logs[iso(sel)]||{}).hostKey;
+  el.insertAdjacentHTML('afterbegin','<div class="fphead"><h2>Free day</h2><p class="msg">Your pick for today. Tap another to switch.</p></div>');
+  h.classList.add('fpick');h.insertAdjacentHTML('afterbegin','<span class="fptick"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Your pick</span>');
+  h.insertAdjacentHTML('afterend','<div class="fpalt">'+FREE_EXTRAS.filter(e=>e[0]!==k).map(([x,t,s])=>'<button type="button" class="addopt" data-free="'+x+'"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></button>').join('')+'<button type="button" class="ghost" data-freeback="1">Back to free day</button></div>');
+  el.querySelectorAll('.fpalt [data-free]').forEach(b=>b.onclick=()=>freePick(sel,b.dataset.free,b));
+  el.querySelector('[data-freeback]').onclick=()=>freePick(sel,'S')}
 function renderRest(el){
   const p=cur.plan||planFor(sel),future=sel>today;cur.checked=cur.checked||{};
   let h='<section class="card'+(p.pre||!REST_EXTRAS?'':' restc')+'"><div class="head"><h3>'+esc(cur.title)+'</h3><span class="badge rest">'+(cur.recoverOf?'Recover':p.pre?'Soon':'Rest')+'</span></div>'+noteHtml();
@@ -4309,10 +4345,12 @@ function renderRest(el){
   {const RM=typeof restMobHtml==='function',ck=cur.checks||[],mob=RM&&ck.some(c=>/^Mobility routine/.test(c));   /* guided routine wherever the app has one (both since 29 Nov) */
    h+=ck.filter(c=>!(RM&&/^Mobility routine/.test(c))).map(c=>'<label class="tick"><span>'+esc(c)+'</span><input type="checkbox" data-chk="'+slug(c)+'" '+(cur.checked[slug(c)]?'checked':'')+'></label>').join('');
    if(mob)h+=restMobHtml()}
+  if(p.free&&typeof FREE_EXTRAS!=='undefined'&&mvFree(sel))h=h.replace(/(<\/div>)/,'$1<p class="msg" style="margin:0 0 8px">Feeling fresh? Pick one extra and it becomes today\'s session.</p><div class="freeopts">'+FREE_EXTRAS.map(([k,t,s])=>'<button type="button" class="addopt" data-free="'+k+'"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></button>').join('')+'</div>');
   if(!future&&!p.pre)h+='<button class="primary" id="saveRest">'+(cur.recoverOf?'Done: recovery':'Done')+'</button>';
   el.innerHTML=h+'<p class="msg" id="smsg"></p></section>'+(p.pre||!REST_EXTRAS?'':tomHtml());
   if($('mobTg'))$('mobTg').onclick=()=>{const o=$('mobTg').getAttribute('aria-expanded')==='true';mobOpen=!o;renderSession()};
   if($('tomGo'))$('tomGo').onclick=()=>go(addDays(sel,1));
+  el.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>freePick(sel,b.dataset.free,b));
   if($('saveRest'))$('saveRest').onclick=()=>finishSave(cur.recoverOf?'recovery':'done');
   el.querySelectorAll('button[data-prc]').forEach(b=>b.onclick=()=>{cur=buildSession(addDays(START,+b.dataset.prc));cur.practice=true;mode='preview';renderSession();window.scrollTo({top:0,behavior:'smooth'});toast('Practice mode · nothing is saved')});
   if($('practice'))$('practice').onclick=()=>{cur=buildSession(addDays(START,PRACTICE_FROM));cur.practice=true;cur.status='in_progress';cur.startedAt=new Date().toISOString();cur.phase='warmup';mode='live';ensureAudio();renderSession();window.scrollTo({top:Math.max(0,$('session').offsetTop-8),behavior:'smooth'});toast('Practice mode · nothing is saved')};
@@ -4602,11 +4640,12 @@ function planFor(d,kOver){
   /* 12 Nov 2026, his call: smaller muscles on the light days so Upper fits the hour. Cable lateral raise moves to Saturday's F day from 16 Nov; Face pull stays on Upper as right-shoulder care */
   if(key==='U')return{key,type:'lift',title:IV_WITH[iso(d)]?'Upper + 4×4 intervals':'Upper',ex:L(nw?['Pull-up','Incline DB press','Face pull','Chest-supported row','Dips to parallel']:['Pull-up','Incline DB press','Face pull','Cable lateral raise','Chest-supported row','Dips to parallel','Preacher curl','Cable triceps pushdown']),checks:IV_WITH[iso(d)]?[ivCheck(w)]:[]};
   if(key==='B')return{key,type:'lift',title:nw?'Lower B':'Lower B + carries',ex:L(fw?['Hip thrust','KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise',['Pallof press',3]]:nw?['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise']:['Hip thrust',w<=5?'Cable pull-through':'KB deadlift from block','DB walking lunge','Hamstring curl','45° back extension','Smith calf raise','Tibialis raise',"Farmer's carry"]),checks:[]};
-  if(key==='G')return{key,type:'lift',title:'Light: calves, core & carries',ex:L(['Leg press calf raise',['Seated calf raise',2],['Tibialis raise',2],"Farmer's carry",'Hanging knee raise',['Pallof press',3],['Dead bug',3]]),checks:['20–25 min easy bike, rower or incline walk, 120–137 bpm','10 min hips and hamstrings stretch']};
-  if(key==='F')return{key,type:'lift',title:fw?'Extra: arms, grip & flexibility':'Light: arms, grip & flexibility',ex:L([['Cable triceps pushdown',3],['Cable lateral raise',2],'Active dead hang','Plate pinch','Reverse wrist curl','Band external rotation','Side plank']),checks:['20 min easy bike or rower, 120–137 bpm','15 min flexibility: hamstrings, couch stretch, 90/90, upper back']};
+  if(key==='G')return{key,type:'lift',title:fw?'Extra: calves & core':'Light: calves, core & carries',ex:L(['Leg press calf raise',['Seated calf raise',2],['Tibialis raise',2],"Farmer's carry",'Hanging knee raise',['Pallof press',3],['Dead bug',3]]),checks:fw?['10 min hips and hamstrings stretch']:['20–25 min easy bike, rower or incline walk, 120–137 bpm','10 min hips and hamstrings stretch']};
+  if(key==='F')return{key,type:'lift',title:fw?'Extra: arms & shoulders':'Light: arms, grip & flexibility',ex:L([['Cable triceps pushdown',3],['Cable lateral raise',2],'Active dead hang','Plate pinch','Reverse wrist curl','Band external rotation','Side plank']),checks:fw?[]:['20 min easy bike or rower, 120–137 bpm','15 min flexibility: hamstrings, couch stretch, 90/90, upper back']};
   if(key==='C'){if(w<=4)return{key,type:'cardio',title:'Easy cardio + core',run:{name:'Bike or incline walk',mins:30,hr:'120–137 bpm',info:'You should be able to talk in full sentences'}};
     const n=(w===5||light(w))?3:4;return{key,type:'cardio',title:'4×4 intervals + core',run:{name:n+'×4 min hard',mins:15+n*7,hr:'165–174 bpm hard, ~128 easy',info:(w<=8?'Any machine: bike, rower, treadmill or a run outside':'A run if you can, treadmill or outside; bike or rower also fine')+'. 10 min warm-up, '+n+'×(4 min hard + 3 min easy), 5 min cool-down',iv:n}};}
-  if(key==='X')return{key,type:'rest',optional:true,free:true,title:'Free day',checks:['Feeling fresh? Pick one extra: 4×4 intervals, 30–40 min easy cardio, calves & core, or 20 min flexibility','Or rest. An easy walk or your steps count']};
+  if(key==='X')return{key,type:'rest',optional:true,free:true,title:'Free day',checks:['Or rest. An easy walk or your steps count']};
+  if(key==='Z')return{key,type:'cardio',title:'Easy cardio',run:{name:'Bike, rower, incline walk or easy run',mins:35,hr:'120–137 bpm',info:'Conversational pace: you can talk in full sentences. Zone 2 builds endurance and burns fat'}};
   if(key==='M')return{key,type:'rest',optional:false,title:'Extra: flexibility, 20 min',checks:['Hamstring stretch, 45 s per side × 2','Couch stretch, 45 s per side × 2','90/90 hip switches, 8 per side','Thoracic rotations, 8 per side','Calf stretch, 30 s each way','Easy walk after, 20–30 min, if you have time']};
   if(key==='L')return{key,type:'cardio',title:'Long easy run',run:{name:'Long run',mins:longRun(w),hr:'120–137 bpm',info:'Easy and conversational. Walk breaks are fine'+(longRun(w)>=45?'. Bring water with electrolytes':'')}};
   if(key==='T')return w<=4?{key,type:'rest',title:'Rest + mobility',checks:['Couch stretch, 45 s per side','90/90 hip switches, 8 per side','Straight-leg raise, 8 per side','Calf stretch, 30 s each way']}:{key,type:'cardio',optional:true,title:'Optional easy cardio',run:{name:'Easy bike, walk or run, only if fresh',mins:easyRun(w),hr:'120–137 bpm',info:'Bike, incline walk or an easy run. Skip it if your legs are heavy: mobility instead'}};
@@ -4886,6 +4925,7 @@ function renderSession(){if(cur&&cur.week)setPhase(cur.week);try{if(cur&&!['done
   else if(cur.type==='lift')renderPreview(el);
   else if(cur.type==='cardio')renderCardio(el);
   else renderRest(el);
+  if(typeof freePicked==='function'&&freePicked(sel))freeFrame(el);
   if(iso(sel)===iso(today)&&mode!=='live'&&mode!=='feedback'){const ph=parkedHtml();if(ph)el.insertAdjacentHTML('afterbegin',ph)}
 }
 /* the 6:27am note is about the session the coach planned: hide it once the day became something else
@@ -6363,7 +6403,7 @@ function odyTools(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).co
          mvTell('Moved in the app (Odysseus): '+ta+' '+mvLbl(s)+' → '+mvLbl(d)+(b1==='S'?' ('+mvLbl(s)+' is now a rest day)':'; '+tb+' '+mvLbl(d)+' → '+mvLbl(s))+'. Please move the calendar events to match.',[{from:ks,to:kd,key:a1}].concat(b1==='S'?[]:[{from:kd,to:ks,key:b1}]));
          odyRefresh();add(lines,async()=>{const e=odyCanPut(ks,sa)||odyCanPut(kd,sb);if(e)throw new Error(e);await odyPut(ks,sa);await odyPut(kd,sb);mvTell('Put back in the app (Odysseus): '+mvLbl(s)+' and '+mvLbl(d)+' are back to the original plan. Please move the calendar events back.',[{date:ks,key:mvBaseKey(s)},{date:kd,key:mvBaseKey(d)}]);odyRefresh()});return{applied:true}})}
      if(act==='switch'){const k=odyDate(a.date),d=parse(k);if(!mvFree(d))throw new Error(odyDay(k)+' can\'t change now (already done or started, or not in the plan yet).');
-       const keys=[...new Set(layoutOf(d))].filter(x=>x!=='S'),opts=keys.map(x=>[x,planOfKey(x,d)]).filter(([x,p])=>p&&!p.pre&&!p.tbd);
+       const keys=[...new Set(layoutOf(d))].filter(x=>x!=='S'&&x!=='X').concat(planFor(d).free&&typeof FREE_EXTRAS!=='undefined'?FREE_EXTRAS.map(e=>e[0]):[]),opts=keys.map(x=>[x,planOfKey(x,d)]).filter(([x,p])=>p&&!p.pre&&!p.tbd);
        const want=String(a.session||'').trim().toLowerCase(),norm=s=>String(s).toLowerCase().replace(/[^a-z0-9×]+/g,' ').trim(),names=opts.map(([x,p])=>p.title).join(', ')+', or rest';
        if(!norm(want))throw new Error('Say which session: '+names+'.');   /* code review: never guess */
        let nk=null;if(/^(rest|rest day|off|day off|recovery)$/.test(want))nk='S';
