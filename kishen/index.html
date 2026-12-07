@@ -7255,6 +7255,26 @@ try{
   if(typeof renderVo2==='function'){const rv=renderVo2;renderVo2=function(){const r=rv.apply(this,arguments);try{const b=document.querySelector('#c-vo2 > .big');if(b)b.remove()}catch(e){}return r}}
   window.UX4={render};
 })();
+/* What's new (7 Dec 2026, to-do item 8): after an update, a short card on Today says what changed, once.
+   Change WHATS_NEW.id and the points with each publish that has something he'd notice; "Got it" remembers the id on this phone.
+   It hides itself during a workout. Kishen's app only: Eleanor's updates go out without a patch note. */
+(function(){
+  if(window.__uxNoWhatsNew)return;   /* the test harnesses switch it off so screen comparisons stay clean */
+  const WHATS_NEW={id:'2026-12-07c',points:[
+    'Free days list what you can do: tap 4×4 intervals, easy cardio, calves & core, arms or flexibility.',
+    'Add an exercise: browse the whole list by muscle, about 175 moves.',
+    'Gym mode is gone: every workout is one clean list.',
+    'Ody remembers what you tell it, and reads your coach’s notes.']};
+  const KEY='whatsnew',seen=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
+  const st=document.createElement('style');st.textContent='#view-today>#whatsnew{background:var(--kcard);border:0;border-radius:20px;padding:14px 16px;box-shadow:var(--ksh)}#whatsnew h2{margin:0 0 6px}#whatsnew ul{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}#whatsnew button{min-height:44px;padding:0 18px;border-radius:12px}body:has(.livebar) #whatsnew{display:none}';
+  document.head.appendChild(st);
+  const s=document.getElementById('session');if(!s||!s.parentNode)return;
+  const c=document.createElement('section');c.className='card';c.id='whatsnew';c.setAttribute('aria-label','What’s new');
+  c.innerHTML='<h2>What’s new</h2><ul>'+WHATS_NEW.points.map(p=>'<li>'+p+'</li>').join('')+'</ul><button type="button" class="ghost">Got it</button>';
+  c.hidden=seen()===WHATS_NEW.id;
+  c.querySelector('button').onclick=()=>{try{localStorage.setItem(KEY,WHATS_NEW.id)}catch(e){}c.hidden=true};
+  s.parentNode.insertBefore(c,s);
+})();
 }catch(e){console.error(e)}
 ;
 const APP_NAME='kishen',APP_VER='k202';
