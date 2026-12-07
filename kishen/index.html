@@ -1913,7 +1913,6 @@ button:not(:disabled):active{transform:scale(.97)}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
 @keyframes tout{to{opacity:0;transform:translate(-50%,-6px)}}
 .restbar .bar i{transition:transform .25s linear}
-#gymarc{transition:stroke-dashoffset .25s linear}   /* 2 Dec 2026: slides on the GPU, no layout per tick */
 .restbar.end b{animation:rpulse 1s ease-in-out infinite}
 @keyframes rpulse{50%{transform:scale(1.07)}}
 @property --sw{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -1939,7 +1938,6 @@ button:not(:disabled):active{transform:none}
 .sr.done.just,.sr.done.just .ok,.step .sup,.step .sdn,.evsheet,.evsheet .in,.evsheet.out,.evsheet.out .in,.swpanel.pin,.toast.tin,.toast.tout,.restbar.end b,.ghr.gin .gr{animation:none}
 .navind{transition:none}
 .restbar .bar i{transition:none}
-#gymarc{transition:none}
 .dot.fresh{animation:none;-webkit-mask:none;mask:none}
 .xpbar.lvup::after{display:none}}
 :root,:root[data-theme="light"]{--z1:#1896ad;--z2:#4e62d0;--z3:#c63c8a;--st-go:#109d7b;--st-trim:#d79628;--st-rec:#ce3e57}
@@ -2227,11 +2225,6 @@ h3.sub{font-family:var(--body);font-weight:600;font-size:13px;letter-spacing:0;t
 .hb{background:rgba(255,255,255,.14);border-radius:10px}
 .hero .primary.primary.primary{background:var(--hero-fg);color:var(--hero);border-radius:999px;font:600 16px var(--body);text-transform:none;letter-spacing:0}
 .tired{border-radius:999px;border:1.5px solid var(--hero-line);color:var(--hero-fg)}
-.modepick{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.24)}
-.modepick button{min-height:52px;border:0;border-radius:14px;background:transparent;color:var(--hero-fg,#fff);font-weight:800;font-size:16px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;box-shadow:none}
-.modepick button small{font-size:12px;font-weight:500;opacity:.85}
-.modepick button[aria-pressed="true"]{background:#fff;color:var(--accent,#2447ff)}
-.modepick button[aria-pressed="true"] small{opacity:.8}
 .hlinks button{color:var(--hero-muted)}
 .primary{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;border-radius:999px;box-shadow:none;font-weight:600}
 .primary.primary{color:#fff}
@@ -2531,29 +2524,6 @@ html:has(.livebar):has(#restbar:not([hidden])){scroll-padding-bottom:calc(var(--
 body:has(#restbar:not([hidden])) .livebar{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
 body:has(.livebar) .wrap{padding-bottom:110px}
 body:has(#session input[type=text]:focus) .livebar{display:none}   /* 7 Dec 2026: typing an exercise name, the keyboard is up: the bar stays out of the way */
-#gympr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px;color:#f3f4f6;background:radial-gradient(120% 70% at 50% 38%,#1b3a2c 0%,#0a1512 60%,#080b11 100%);opacity:0;transition:opacity .18s ease-out}
-#gympr.on{opacity:1}
-#gympr .burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(61,213,152,.10) 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(60% 45% at 50% 38%,#000 20%,transparent 75%);mask-image:radial-gradient(60% 45% at 50% 38%,#000 20%,transparent 75%)}
-#gympr>*:not(.burst){position:relative}
-#gympr .k{font-size:16px;font-weight:800;letter-spacing:.14em;color:#3dd598}
-#gympr h2{font-family:var(--display);font-size:92px;line-height:.86;margin:6px 0 2px;font-weight:800;color:#fff;transform:scale(.94);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
-#gympr.on h2{transform:scale(1)}
-#gympr .ex{font-size:20px;font-weight:700;text-wrap:balance}
-#gympr .v{font-family:var(--display);font-size:56px;font-weight:800;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
-#gympr .v small{font-size:32px;color:#9aa0aa}
-#gympr .cmp{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums}
-#gympr .cmp div{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 14px;min-width:120px}
-#gympr .cmp small{display:block;font-size:12px;color:#9aa0aa;font-weight:700}
-#gympr .cmp b{font-size:20px}
-#gympr .cmp .new b{color:#3dd598}
-#gympr .xp{margin-top:16px;background:#d6ff3f;color:#111;font-weight:800;border-radius:999px;padding:6px 16px;font-size:16px}
-#gympr .tap{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:0;right:0;font-size:13px;color:#9aa0aa}
-@media (prefers-reduced-motion:reduce){#gympr,#gympr h2{transition:none}
-#gympr h2{transform:none}}
-#session #gym .prchip{display:inline-flex;align-items:center;gap:4px;background:#d6ff3f;color:#111;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:800;margin-left:8px}
-#session #gym .gchips button.best{background:#d6ff3f;color:#111}
-#session #gym .prline{border-radius:14px;background:var(--done-soft);color:var(--done);padding:10px 14px;font-weight:700;font-size:16px;margin-bottom:12px;text-align:left}
-#session #gym .prline small{display:block;color:var(--fg);opacity:.8;font-weight:500;font-size:13px}
 body:not([data-view]) #xpc,body[data-view="today"] #xpc{display:none!important}
 #openCal{display:none!important}
 #datelabel{cursor:pointer}
@@ -2579,90 +2549,6 @@ body:not([data-view]) #xpc,body[data-view="today"] #xpc{display:none!important}
 .rotc small{display:block;font-size:13px;opacity:.8;margin-top:2px}
 .rotc .rotb{margin-top:8px}
 #view-today[data-day="rest"] #ready>.head,#view-today[data-day="rest"] #q-quick,#view-today[data-day="rest"] #feelsum{display:none!important}
-body:has(#gym) #restbar{display:none!important}
-body:has(#gym) .wrap{padding-bottom:24px}
-body:has(#gym) .wrap>.top,body:has(#gym) #strip,body:has(#gym) #openCal,body:has(#gym) #insToday{display:none!important}
-.gymtg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--accent-soft);color:var(--fg);border:1px solid var(--accent);font-weight:700;font-size:16px;text-align:left}
-.gymtg small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
-#session #gym{display:flex;flex-direction:column;gap:0;min-height:calc(100vh - 40px)}
-#session #gym .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
-#session #gym .gtop .gx{min-height:44px;padding:0 12px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600;flex:none;border:0;color:var(--fg)}
-#session #gym .gtop .gw{flex:1;min-width:0;min-height:44px;border-radius:12px;font-size:16px;color:var(--muted);font-weight:600;background:none;border:0;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
-#session #gym .gtop .gw b{color:var(--fg);white-space:nowrap}
-#session #gym .gtop .gw .gt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#session #gym .gtop .gc{font-size:18px;font-weight:700;min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
-#session #gym .segs{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:4px;margin:8px 0 16px}
-#session #gym .segs i{height:5px;border-radius:3px;background:var(--soft);display:block;position:relative;overflow:hidden}
-#session #gym .segs i.d{background:var(--done)}
-#session #gym .segs i.n::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--accent);border-radius:3px}
-#session #gym .gh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-#session #gym .gh h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.95;margin:0;text-transform:uppercase;overflow-wrap:anywhere}
-#session #gym .gh .exm{min-width:48px;min-height:48px;border-radius:14px;flex:none}
-#session #gym .gsub{color:var(--muted);font-size:16px;margin:6px 0 12px}
-#session #gym .gdots{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-#session #gym .gdots button{min-width:44px;min-height:38px;border-radius:999px;font-size:14px;font-weight:700;background:var(--soft);color:var(--muted);padding:0 10px;border:0;font-variant-numeric:tabular-nums}
-#session #gym .gdots .ok{background:var(--done-soft);color:var(--done)}
-#session #gym .gdots .now{background:var(--fg);color:var(--bg)}
-#session #gym .gtg{border-radius:18px;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);padding:14px 16px 12px}
-#session #gym .gtg .k{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em}
-#session #gym .gtg .v{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;margin:4px 0 6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-#session #gym .gtg .v small{font-size:28px;color:var(--muted);font-weight:700}
-#session #gym .gtg .why{font-size:14px;line-height:1.4;text-wrap:pretty}
-#session #gym .gtg .why.up{color:var(--done);font-weight:600}
-#session #gym .gtg .last{font-size:13px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-#session #gym .gin{display:grid;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));gap:10px;margin:12px 0 10px}
-#session #gym .gin label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
-#session #gym .gin input{height:72px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:center;font-family:var(--display);font-size:44px;font-weight:800;color:var(--fg);width:100%;font-variant-numeric:tabular-nums}
-#session #gym .gin input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-#session #gym .ggo{width:100%;min-height:66px;border-radius:18px;background:var(--st-go,#1ea381);color:#04140e;font-size:20px;font-weight:800;border:0}
-#session #gym .ggo.edit{background:var(--soft);color:var(--fg)}
-#session #gym .gacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-#session #gym .gacts button{flex:1 1 90px;min-height:48px;border-radius:14px;background:var(--soft);font-size:16px;font-weight:600;border:0;color:var(--fg)}
-#session #gym .gacts button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-#session #gym .gextra{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-#session #gym .gpeek{margin:18px -14px 0;padding:14px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
-#session #gym .gpeek small{display:block;font-size:12px;color:var(--muted);font-weight:700}
-#session #gym .gpeek b{font-size:18px}
-#session #gym .gpeek button{min-width:48px;min-height:48px;border-radius:14px;background:var(--soft);font-size:24px;border:0;color:var(--fg);flex:none}
-#session #gym .glog{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--done-soft);color:var(--done);border-radius:14px;padding:8px 14px;font-weight:700;font-size:16px;margin-bottom:6px;font-variant-numeric:tabular-nums}
-#session #gym .glog button{color:var(--done);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:40px;background:none;border:0}
-#session #gym .gring{position:relative;width:min(240px,64vw);aspect-ratio:1;margin:12px auto 4px}
-#session #gym .gring svg{width:100%;height:100%;transform:rotate(-90deg)}
-#session #gym .gring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#session #gym .gring .t b{font-family:var(--display);font-size:76px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
-#session #gym .gring .t span{font-size:16px;color:var(--muted);font-weight:600;margin-top:6px}
-#session #gym .grb{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;margin:12px 0}
-#session #gym .grb button{min-height:56px;border-radius:16px;background:var(--soft);font-size:18px;font-weight:700;border:0;color:var(--fg)}
-#session #gym .grb .sk{background:var(--fg);color:var(--bg)}
-#session #gym .gup{border-radius:16px;background:var(--card);padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
-#session #gym .gup small{font-size:12px;color:var(--muted);font-weight:700}
-#session #gym .gup div{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-#session #gym .gbadge{align-self:flex-start;display:inline-flex;gap:6px;background:var(--done-soft);color:var(--done);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
-#session #gym .gchips{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
-#session #gym .gchips button{background:var(--done-soft);color:var(--done);border-radius:10px;padding:8px 12px;font-weight:700;font-size:16px;border:0;min-height:44px;font-variant-numeric:tabular-nums}
-#session #gym .gnext{width:100%;min-height:66px;border-radius:18px;background:var(--accent);color:var(--on-accent);font-size:18px;font-weight:800;margin-top:14px;border:0}
-#session #gym .ghint{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
-#session #gym .grest{font-size:14px;color:var(--muted);margin-top:10px;text-align:center;font-variant-numeric:tabular-nums}
-#session #gym .gov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
-#session #gym .gsheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
-#session #gym .gsheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
-#session #gym .gsheet h2{font-family:var(--display);font-size:32px;font-weight:800;margin:0;text-transform:uppercase;color:var(--fg);letter-spacing:0}
-#session #gym .gsheet .meta{font-size:14px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
-#session #gym .grow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;min-height:58px;border:0;border-top:1px solid var(--line);padding:6px 0;background:none;color:var(--fg);text-align:left;width:100%}
-#session #gym .grow .s{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--soft);color:var(--muted)}
-#session #gym .grow .s.ok{background:var(--done);color:#05170f}
-#session #gym .grow .s.now{background:var(--fg);color:var(--bg)}
-#session #gym .grow b{font-size:18px;display:block}
-#session #gym .grow small{font-size:13px;color:var(--muted)}
-#session #gym .grow em{font-style:normal;font-size:14px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
-#session #gym .gsheet details{margin-top:8px;border-radius:14px;background:var(--soft);padding:12px 14px}
-#session #gym .gsheet summary{font-weight:700;font-size:16px;min-height:28px;cursor:pointer}
-#session #gym .gfin{margin-top:12px;min-height:58px;border-radius:16px;background:var(--fg);color:var(--bg);font-size:18px;font-weight:800;border:0}
-#session #gym .gsheet .gx2{min-height:48px;border-radius:14px;background:var(--soft);border:0;color:var(--fg);font-weight:600;margin-top:8px}
-@media (max-width:360px){#session #gym .gtop .gw .gt{display:none}
-#session #gym .gh h1{font-size:36px}
-#session #gym .gtg .v{font-size:44px}
-#session #gym .gin input{height:64px;font-size:36px}}
 body:has(.livebar):has(#restbar:not([hidden])) .wrap{padding-bottom:230px}
 html:has(.livebar){scroll-padding-bottom:130px}
 html:has(.livebar):has(#restbar:not([hidden])){scroll-padding-bottom:250px}
@@ -2808,7 +2694,6 @@ body[data-view]:not([data-view="today"]) #xpc{display:none!important}
 .hero.ph .plantg span:first-child{color:rgba(255,255,255,.78)}
 .hero.ph .plantg b{color:#fff}
 .hero.ph .hb{background:rgba(0,0,0,.2)}
-.hero.ph .modepick button[aria-pressed="true"]{color:var(--hero)}
 .phs{display:flex;align-items:center;gap:10px;min-width:0}
 .phs svg{width:26px;height:26px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .phs .phn{font:700 12px/1.2 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#fff;white-space:nowrap}
@@ -2836,7 +2721,7 @@ body{background:var(--kpage)}
 #datelabel{font-size:clamp(28px,9.4vw,40px);line-height:.92;text-wrap:balance}
 .kstats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
 .kstats[hidden]{display:none}
-body[data-view]:not([data-view="today"]) .kstats,body:has(#gym) .kstats{display:none}
+body[data-view]:not([data-view="today"]) .kstats{display:none}
 .kstats .kt{background:var(--kcard);border:0!important;outline:0;border-radius:16px;padding:10px 12px;box-shadow:var(--ksh);min-width:0;font-family:var(--body);text-transform:none;letter-spacing:0;text-align:left;display:block}
 .kstats .kt *{text-transform:none;letter-spacing:0;font-family:var(--body)}
 .kstats .kt b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2894,7 +2779,7 @@ body[data-view]:not([data-view="today"]) .kstats,body:has(#gym) .kstats{display:
 html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight-color:transparent}
 .kback{display:inline-flex;align-items:center;gap:6px;flex:none;height:40px;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:var(--kcard);color:var(--fg);box-shadow:var(--ksh);font-weight:700;font-size:13px;white-space:nowrap}
 .kback::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
-.kback[hidden],body[data-view]:not([data-view="today"]) .kback,body:has(#gym) .kback{display:none}
+.kback[hidden],body[data-view]:not([data-view="today"]) .kback{display:none}
 #datelabel.kfit{white-space:nowrap;text-wrap:nowrap}
 #calsheet .ch{gap:8px}
 #calsheet .ch h3{margin-right:auto}
@@ -2999,7 +2884,6 @@ html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight
 .ody-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ody-go.stop{background:var(--fg);color:var(--bg)}
 .ody-empty{font:500 13px/1.45 var(--body);color:var(--muted);margin:4px 2px}
-body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{display:none}
 @media (prefers-reduced-motion:reduce){.ody-fab,.ody-l{transition:none}}
 .ody-sh{top:0;bottom:var(--kb,0px);height:auto;max-height:none;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 12px);box-shadow:none}
 .ody-dim{background:var(--kcard,var(--card))}
@@ -3024,11 +2908,9 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 #session .undook p.w{color:var(--warn);font-weight:600}
 #session .undook .row{display:flex;gap:8px}
 #session .undook .row button{flex:1;min-height:44px;text-transform:none;letter-spacing:0}
-.livebar .ody-lv,#session #gym .gtop .ody-lv{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;box-shadow:none}
-#session #gym .gtop .ody-lv{width:44px;height:44px;min-height:44px;background:var(--soft)}
+.livebar .ody-lv{flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;box-shadow:none}
 .ody-lv .ody-orb{width:24px;height:24px}
 .ody-lv .ody-orb::after{background:var(--fg)}
-#session #gym .gtop .ody-lv .ody-orb::after{background:var(--soft)}
 .ody-rest{margin-left:auto;flex:none;font:700 13px var(--body);font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .ody-rest.end{background:var(--done-soft);color:var(--done)}
 .ody-rest+.ody-x{margin-left:6px}
@@ -3043,8 +2925,6 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 #session .ggo.nudge,#session .sr .ok.nudge{animation:kgnudge .9s ease-out 1}
 @keyframes kgnudge{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
 .kunsaved{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
-#session #gym .kunsaved{position:absolute;left:50%;transform:translateX(-50%);top:52px;z-index:2}
-#session #gym{position:relative}
 @media (prefers-reduced-motion:reduce){#session .ggo.nudge,#session .sr .ok.nudge{animation:none}}
 .kfullb{width:100%;min-height:46px;border-radius:999px;background:transparent;border:1.5px solid var(--hero-line,rgba(255,255,255,.4));color:var(--hero-fg,#fff);font-weight:600;font-size:16px}
 #session .kfullbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:var(--soft)}
@@ -4134,7 +4014,6 @@ function swapPanel(e,ei,anyDone){const cp=coachPick(e.swappedFrom||e.name,cur.da
         (ei<cur.exercises.length-1?(ei<cur.exercises.length-2&&!e.cg?'<button class="swopt" data-a="later1" data-e="'+ei+'"><span><b>Do the next one first</b><small>Swap places with '+esc(cur.exercises[ei+1].name)+', then come back</small></span></button>':'')+'<button class="swopt" data-a="later" data-e="'+ei+'"><span><b>Do it at the end</b><small>'+(COMPOUND.has(e.name)&&!e.cg?'You\'ll be more tired by then, so on strength days a free swap above is usually better':'Move it to the end and come back when it\'s free')+'</small></span></button>':'')+
         '<button class="ghost" data-a="swapx" data-e="'+ei+'">Cancel</button></div>'}
 function prCard(name,was,now){try{
-  if($('gym')&&gymPR(name))return;
   const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const o=$('prfx');if(o)o.remove();clearTimeout(window._prT);
   const a=String(Math.round(was)),b=String(Math.round(now)),L=Math.max(a.length,b.length),A=a.padStart(L,' '),B=b.padStart(L,' ');
@@ -5110,7 +4989,7 @@ function renderPreview(el){
    h+='<button type="button" class="plantg" id="planTg" aria-expanded="'+planOpen+'"><span><b>'+ex.slice(0,2).map(e=>esc(e.name)+' '+kt(e)).join(' · ')+'</b>'+(ex.length>2?'+ '+(ex.length-2)+' more · ':'')+(PL?esc(PL.note):w>=1?esc(PHN[PHASE(w)]||'')+' block':'the plan')+'</span><span aria-hidden="true">'+(planOpen?'▴':'▾')+'</span></button>';
    if(planOpen)h+='<div class="planl">'+ex.map(e=>{const ws=e.sets.filter(q=>q.t!=='W'),x=X[e.name]||{};return'<div><b>'+esc(e.name)+'</b><span>'+ws.length+'×'+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+' · '+kt(e)+(/^↑/.test(e.why)?' ↑':'')+'</span></div>'}).join('')+'</div>'+
      '<div class="plann">'+(rt!=null?'Stop about '+rt+' rep'+(rt>1?'s':'')+' short · ':'')+'Warm-up '+(cur.express?3:8)+' min · Cool-down 6 min · <button type="button" id="sessTg" aria-expanded="'+sessFull+'">'+(sessFull?'Hide the notes':'Why these weights?')+'</button></div>'}
-  if(!future)h+='<div class="modepick" role="group" aria-label="How you log your sets"><button type="button" data-logmode="list" aria-pressed="'+!gymOn+'">Normal<small>all at once</small></button><button type="button" data-logmode="gym" aria-pressed="'+gymOn+'">Gym mode<small>one at a time</small></button></div><button class="primary" id="startW">Start workout</button><button class="tired" id="expressW">Tired? Express · 25 min</button><div class="hlinks"><button id="quickW">Already done? Log as planned</button><button id="skipW">Skip</button></div>';
+  if(!future)h+='<button class="primary" id="startW">Start workout</button><button class="tired" id="expressW">Tired? Express · 25 min</button><div class="hlinks"><button id="quickW">Already done? Log as planned</button><button id="skipW">Skip</button></div>';
   else h+='<p class="msg" style="color:var(--hero-muted)">Opens on the day. Weights update after each session.</p>';
   h+='</section>'+(isToday&&!cur.practice&&stateOf(sel)!=='done'?rotNudge(ex.map(e=>e.name)):'')+'<section class="card" id="sessFull"'+(sessFull&&planOpen?'':' hidden')+'><h2>The session</h2>'+noteHtml()+'<div class="plist">';
   ex.forEach((e,ei0)=>{const ws=e.sets.filter(q=>q.t!=='W'),x=X[e.name];let wp=null;try{wp=wupPlan(ex,ei0)}catch(_){}
@@ -5120,7 +4999,7 @@ function renderPreview(el){
   el.innerHTML=h+'</section><p class="msg" id="smsg" role="status"></p>';
   $('planTg').onclick=()=>{planOpen=!planOpen;renderSession()};if($('sessTg'))$('sessTg').onclick=()=>{sessFull=!sessFull;renderSession()};
   if(!future){$('startW').onclick=startWorkout;
-document.querySelectorAll('#session [data-logmode]').forEach(b=>b.onclick=()=>{gymOn=b.dataset.logmode==='gym';try{localStorage.setItem('gym',gymOn?'1':'0')}catch(_){}document.querySelectorAll('#session [data-logmode]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.logmode==='gym')===gymOn)))});$('expressW').onclick=startExpress;$('quickW').onclick=quickLog;$('skipW').onclick=skip}
+$('expressW').onclick=startExpress;$('quickW').onclick=quickLog;$('skipW').onclick=skip}
 }
 function startExpress(){
   const main=cur.exercises.filter(e=>{const x=X[e.name]||{};return!x.bw&&!x.unit&&!(x.m||[]).some(m=>['Calves','Core','Grip','Shins','Shoulders'].includes(m))}).slice(0,2);
@@ -5143,8 +5022,7 @@ function renderLive(el){
     $('finW').onclick=()=>{mode='feedback';stopRest();renderFeedback()};
     $('toWork').onclick=()=>{cur.phase='work';cur.wuOpen=false;persist();renderSession();window.scrollTo({top:$('session').offsetTop-8,behavior:'smooth'})};
     updClock();return}
-  if(gymOn&&gymLive(el))return;
-  let h=(cur.practice?'<div class="note trim">Practice run. Nothing is saved, so tap around freely.</div>':'')+'<button type="button" class="gymtg" data-gym="on"><span>Gym mode<small>One exercise at a time, big numbers</small></span><span aria-hidden="true">›</span></button>'+'<div class="livebar" style="--p:'+(st.t?Math.round(st.d/st.t*100):0)+'%"><div class="lv num"><span><b id="lvt">0:00</b>time</span><span><b>'+st.d+'/'+st.t+'</b>sets</span><span><b>'+st.vol.toLocaleString()+'</b>kg volume</span><span id="svst" style="align-self:center">'+(saveState||'')+'</span></div><button id="finW">Finish</button></div>'+noteHtml()+warmHtml(true);
+  let h=(cur.practice?'<div class="note trim">Practice run. Nothing is saved, so tap around freely.</div>':'')+''+'<div class="livebar" style="--p:'+(st.t?Math.round(st.d/st.t*100):0)+'%"><div class="lv num"><span><b id="lvt">0:00</b>time</span><span><b>'+st.d+'/'+st.t+'</b>sets</span><span><b>'+st.vol.toLocaleString()+'</b>kg volume</span><span id="svst" style="align-self:center">'+(saveState||'')+'</span></div><button id="finW">Finish</button></div>'+noteHtml()+warmHtml(true);
   /* focus (29 Oct): the exercise you're on is open; finished ones fold to one line, the rest show name and target. Tap any line to open it. */
   const exDone=o=>{const w=o.sets.filter(s=>s.t!=='W');return w.length>0&&w.every(s=>s.done)};
   let fi=cur.focus;if(!(typeof fi==="number"&&fi>=0&&fi<cur.exercises.length)||(!cur.focusEdit&&exDone(cur.exercises[fi]))){fi=cur.exercises.findIndex(o=>!exDone(o));cur.focus=null;cur.focusEdit=false}
@@ -5191,109 +5069,6 @@ function renderLive(el){
   $('restAll').onclick=()=>{let left=0;cur.exercises.forEach(e=>{const xx=X[e.name]||{};e.sets.forEach(s=>{if(s.done)return;if((xx.bw||s.kg!=null)&&s.reps!=null){if(s.kg==null)s.kg=0;s.done=true}else left++})});if(left)toast(left+' set'+(left>1?'s':'')+' still blank: key them in or leave them');persist();renderSession()};
   updClock();
 }
-
-/* ---------- gym mode (his call, 9 Nov, from the mockup). Remembered on this phone. Warm-up step and supersets stay in the list view.
-   Everything reuses the list view's data-a handlers and input[data-cell] boxes, so saving, typo checks, rest, back-off sets, PRs and
-   reps-left work exactly the same. Boxes are never pre-filled (his rule); the target is shown as text only. */
-let gymOn=false;try{gymOn=localStorage.getItem('gym')==='1'}catch(_){}
-const GYM={cur:null,obj:null,ack:null,sel:null,ov:false,cue:false,pl:false};
-function gymSet(v){gymOn=v;try{localStorage.setItem('gym',v?'1':'0')}catch(_){}GYM.ov=false;GYM.sel=null;renderSession();try{window.scrollTo({top:0})}catch(_){}}
-const gymDone=o=>{const w=o.sets.filter(s=>s.t!=='W');return w.length>0&&w.every(s=>s.done)};
-function gymSetTxt(x,z,useT){const kg=useT?z.tkg:z.kg,rp=useT?z.treps:z.reps,u=x.unit==='s'?' s':x.unit==='m'?' m':'';
-  if(rp==null||rp==='')return'';return(x.bw?'':+kg?(x.add?'+':'')+r1(kg)+' × ':x.add?'BW × ':'')+rp+u}
-function gymTop(L,fi,label){const st=setsDone();
-  return'<div class="gtop"><button type="button" class="gx" data-gym="off" aria-label="Switch to list view">List view</button><button type="button" class="gw" data-gym="ov" aria-expanded="'+GYM.ov+'" aria-label="Session overview, exercise '+label+'"><span class="gt">'+esc(cur.title.replace(/ · Express$/,''))+' ·</span><b>'+label+'</b><span aria-hidden="true">▾</span></button><span class="gc"><b id="lvt">0:00</b></span></div>'+
-    '<div class="segs" style="--n:'+L.length+'" aria-hidden="true">'+L.map((o,i)=>{const w=o.sets.filter(z=>z.t!=='W'),d=w.filter(z=>z.done).length;return'<i class="'+(gymDone(o)?'d':i===fi?'n':'')+'" style="--p:'+(w.length?Math.round(d/w.length*100):0)+'%"></i>'}).join('')+'</div>'+
-    '<span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">'+st.d+' of '+st.t+' sets done</span>'}
-function gymPeek(L,from,lab){const nx=L.findIndex((o,i)=>i>from&&!gymDone(o));const n=nx>=0?nx:L.findIndex((o,i)=>i!==from&&!gymDone(o));if(n<0)return'';const o=L[n],x=X[o.name]||{},z=o.sets.find(q=>q.t!=='W'&&!q.done)||o.sets.find(q=>q.t!=='W');
-  return'<div class="gpeek"><div><small>'+(lab||'NEXT')+'</small><b>'+esc(o.name)+(z&&gymSetTxt(x,z,true)?' · '+esc(gymSetTxt(x,z,true)):'')+'</b></div><button type="button" data-gym="go" data-e="'+n+'" aria-label="Go to '+esc(o.name)+'">›</button></div>'}
-function gymMenu(e,ei,all,anyDone,nw,x){const nd0=e.sets.filter(z=>z.t==='D').length;
-  return'<div class="exmenu">'+(all?'':'<button data-a="ssopen" data-e="'+ei+'">Superset</button>')+(all?'':e.added&&!anyDone?'<button data-a="rmadd" data-e="'+ei+'">Remove</button>':'<button data-a="swapopen" data-e="'+ei+'">⇄ Machine taken? Swap</button>')+'<button data-a="add" data-e="'+ei+'">+ Set</button>'+(nw.length>1?'<button data-a="del" data-e="'+ei+'">− Set</button>':'')+(x.bw||x.unit||nd0>=2?'':'<button data-a="drop" data-e="'+ei+'">+ Drop set</button>')+(e.sets.some(z=>z.t==='D'&&!z.done)?'<button data-a="undrop" data-e="'+ei+'">− Drop</button>':'')+'</div>'}
-function gymSheet(L,fi){const st=setsDone(),mins=cur.startedAt?Math.max(0,Math.round((Date.now()-Date.parse(cur.startedAt))/60000)):0,nt=noteHtml();
-  return'<div class="gov" data-gym="ovx"><div class="gsheet" role="dialog" aria-modal="true" aria-label="Session overview"><div class="grab"></div><h2>'+esc(cur.title.replace(/ · Express$/,''))+'</h2><div class="meta">'+(cur.startedAt?'Started '+new Date(cur.startedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' · '+(mins<1?'just started':mins+' min in')+' · ':'')+st.d+'/'+st.t+' sets</div>'+
-    L.map((o,i)=>{const x=X[o.name]||{},w=o.sets.filter(z=>z.t!=='W'),d=w.filter(z=>z.done),dn=gymDone(o),last=d[d.length-1];
-      const sub=dn?d.map(z=>gymSetTxt(x,z)).join(', ')+(last&&last.rir!=null?' · '+(last.rir>=4?'4+':last.rir)+' left':''):(()=>{const z=o.sets.find(q=>q.t!=='W'&&!q.done);return(z&&gymSetTxt(x,z,true)?gymSetTxt(x,z,true):w.length+' sets')+(i===fi?' · now':'')})();
-      return'<button type="button" class="grow" data-gym="go" data-e="'+i+'"><span class="s'+(dn?' ok':i===fi?' now':'')+'">'+(dn?'✓':i+1)+'</span><span><b>'+esc(o.name)+'</b><small>'+esc(sub)+'</small></span><em>'+d.length+'/'+w.length+'</em></button>'}).join('')+
-    (nt?'<details><summary>Today\'s coaching notes</summary>'+nt+'</details>':'')+
-    '<button type="button" class="gfin" data-gym="fin">Finish workout</button><button type="button" class="gx2" data-gym="off">Switch to list view</button></div></div>'}
-function gymLive(el){const L=cur.exercises||[];if(!L.length)return false;
-  let fi=cur.focus;if(!(typeof fi==="number"&&fi>=0&&fi<L.length)||(!cur.focusEdit&&gymDone(L[fi]))){fi=L.findIndex(o=>!gymDone(o));cur.focus=null;cur.focusEdit=false}
-  /* supersets and the superset/add-exercise panels stay in the list view */
-  if(ssOpen>=0||addOpen)return false;if(fi>=0&&ssPartner(fi)>=0)return false;
-  let h='<div id="gym">';
-  /* just finished an exercise: stay on it for the reps-left tap until he moves on */
-  /* tracked by the exercise itself, not its position, so swaps and "do it later" reorders can't point it at the wrong one;
-     an exercise finished by swapping the rest of its sets away goes straight on to the swap */
-  const hi=GYM.obj?L.indexOf(GYM.obj):-1,held=hi>=0&&gymDone(GYM.obj)&&GYM.ack!==GYM.obj&&!GYM.obj.cutForSwap&&!(cur.focusEdit&&cur.focus===hi)?hi:-1;
-  if(held>=0||fi<0){const ei=held>=0?held:L.length-1;GYM.cur=ei;const e=L[ei],x=X[e.name]||{},w=e.sets.filter(z=>z.t!=='W'),nw=w.filter(z=>z.t!=='D'),last=nw[nw.length-1],more=L.some(o=>!gymDone(o));
-    const nx=L.findIndex((o,i)=>i>ei&&!gymDone(o)),n2=nx>=0?nx:L.findIndex(o=>!gymDone(o)),pri=gymPrInfo(e);
-    h+=gymTop(L,ei,(ei+1)+' of '+L.length)+'<span class="gbadge">✓ All '+w.length+' sets</span><div class="gh"><h1>'+esc(e.name)+'</h1></div>'+
-      '<div class="gchips">'+e.sets.map((z,si)=>z.t==='W'||!z.done?'':'<button type="button"'+(pri&&pri.set===z?' class="best"':'')+' data-gym="edit" data-e="'+ei+'" data-s="'+si+'" aria-label="Edit '+esc(gymSetTxt(x,z))+(pri&&pri.set===z?', new personal best':'')+'">'+(pri&&pri.set===z?'★ ':'')+(z.t==='D'?'drop ':'')+esc(gymSetTxt(x,z))+'</button>').join('')+'</div>'+
-      (pri?'<div class="prline">New best: est. 1-rep max '+Math.round(pri.now)+' kg<small>Up '+(Math.round(pri.now)-Math.round(pri.was)>=1?Math.round(pri.now)-Math.round(pri.was):r1(pri.now-pri.was))+' kg on your old best ('+(pri.add?'+':'')+r1(pri.old.kg)+' × '+pri.old.reps+', '+short(parse(pri.old.date))+')</small></div>':'')+
-      (last&&last.done?rirHtml(e,ei,last):'')+
-      (rest.on&&rest.end>Date.now()?'<p class="grest">Rest <b id="gymrt">'+fmtT((rest.end-Date.now())/1000)+'</b> · <button type="button" class="linkb" data-gym="rskip">skip</button></p>':'')+
-      (more&&n2>=0?'<button type="button" class="gnext" data-gym="next" data-e="'+n2+'">Next: '+esc(L[n2].name)+' ›</button><p class="ghint">or swipe left</p>':'<button type="button" class="gnext" data-gym="fin">Finish workout</button>');
-    h+=(GYM.ov?gymSheet(L,-1):'')+'</div>';el.innerHTML=h;updClock();return true}
-  GYM.cur=fi;GYM.obj=L[fi];const e=L[fi],x=X[e.name]||{lo:1,hi:12,rest:90,st:2.5,m:[]},work=e.sets.filter(s=>s.t!=='W'),nw=work.filter(z=>z.t!=='D'),anyDone=work.some(z=>z.done),all=gymDone(e),hist=history(e.name,cur.date)[0];
-  let si=GYM.sel!=null&&e.sets[GYM.sel]?GYM.sel:e.sets.findIndex(z=>!z.done);if(si<0)si=e.sets.length-1;const z=e.sets[si];
-  const resting=rest.on&&rest.end>Date.now()&&GYM.sel==null&&!z.done&&e.sets.some(q=>q.done);
-  const u=x.unit==='m'?' m':x.unit==='s'?' s':' reps';
-  let n=0;const lbl=e.sets.map(q=>q.t==='W'?'W':q.t==='D'?'D':String(++n));
-  h+=gymTop(L,fi,(fi+1)+' of '+L.length)+
-    (e.swappedFrom?'<div class="swnote">⇄ Swapped for '+esc(e.swappedFrom)+' today'+(anyDone?'':' · <button class="linkb" data-a="unswap" data-e="'+fi+'">Undo</button>')+'</div>':'')+
-    '<div class="gh"><h1>'+esc(e.name)+'</h1><button class="swapb exm" data-a="exmenu" data-e="'+fi+'" aria-expanded="'+(exMenu===fi)+'" aria-label="More for '+esc(e.name)+'">⋯</button></div>'+
-    (exMenu===fi?gymMenu(e,fi,all,anyDone,nw,x):'')+(swapOpen===fi&&!all?swapPanel(e,fi,anyDone):'')+
-    '<div class="gsub">'+(resting?'Resting between sets':nw.length+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+u+(x.per?' per '+x.per:'')+' · rest '+fmtT(x.rest))+'</div>';
-  if(resting){const done=e.sets.filter(q=>q.done),ld=done[done.length-1],ldi=e.sets.lastIndexOf(ld),left=Math.max(0,(rest.end-Date.now())/1000),C=703.7;
-    h+='<div class="glog"><span>'+(lbl[ldi]==='W'?'Warm-up':lbl[ldi]==='D'?'Drop set':'Set '+lbl[ldi])+' ✓ '+esc(gymSetTxt(x,ld))+'</span><button type="button" data-gym="edit" data-e="'+fi+'" data-s="'+ldi+'">Edit</button></div>'+
-      '<div class="gring" id="gymrest" role="timer" aria-label="Rest timer"><svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--soft)" stroke-width="14"/><circle id="gymarc" cx="125" cy="125" r="112" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-Math.min(1,left/rest.total))).toFixed(1)+'"/></svg><div class="t"><b id="gymrt">'+fmtT(left)+'</b><span>of '+fmtT(rest.total)+' rest</span></div></div>'+
-      '<div class="grb"><button type="button" data-gym="rminus">−15 s</button><button type="button" class="sk" data-gym="rskip">Skip rest</button><button type="button" data-gym="rplus">+15 s</button></div>'+
-      '<div class="gup"><small>UP NEXT</small><div>'+(lbl[si]==='W'?'Warm-up':lbl[si]==='D'?'Drop set':'Set '+lbl[si]+' of '+nw.length)+(gymSetTxt(x,z,true)?' · '+esc(gymSetTxt(x,z,true)):'')+'</div></div>'+
-      '<p class="ghint">Beeps when rest is up</p>'+gymPeek(L,fi,'THEN');
-  }else{
-    h+='<div class="gdots">'+e.sets.map((q,i)=>'<button type="button" class="'+(i===si?'now':q.done?'ok':'')+'" data-gym="edit" data-e="'+fi+'" data-s="'+i+'" aria-label="'+(lbl[i]==='W'?'Warm-up set':lbl[i]==='D'?'Drop set':'Set '+lbl[i])+(q.done?', done':'')+'">'+lbl[i]+(q.done?' ✓':'')+'</button>').join('')+'</div>';
-    const tt=gymSetTxt(x,z,true),[tk,tr]=tt?(x.bw?['',tt]:tt.includes(' × ')?tt.split(' × '):['',tt]):['',''],wid=/One weight for every set/.test(e.why)?'setstr':/Lighter week/.test(e.why)?'deload':/Instead of/.test(e.why)?'vary':/First time|Trim day|reps left on your last set/.test(e.why)?'rir':'prog',lt=lastTxt(hist,x);
-    const doneHere=e.sets.filter((q,i)=>q.done&&q.t!=='W'&&i<si),prevTxt=doneHere.length?(lbl[e.sets.indexOf(doneHere[doneHere.length-1])]==='D'?'Drop':'Set '+lbl[e.sets.indexOf(doneHere[doneHere.length-1])])+' today: '+gymSetTxt(x,doneHere[doneHere.length-1]):'';
-    h+='<div class="gtg"><div class="k">'+(z.done?'EDITING ':'')+(lbl[si]==='W'?'WARM-UP SET':lbl[si]==='D'?'DROP SET':'SET '+lbl[si]+' OF '+nw.length)+'</div>'+
-      (tt?'<div class="v">'+(tk?esc(tk.trim())+(/kg$|^BW$/.test(tk.trim())?'':' kg')+' <small>× '+esc(tr.trim())+'</small>':esc(tr))+'</div>':'<div class="v"><small>Your call: log what you do</small></div>')+
-      (z.t!=='W'&&!anyDone&&e.why?'<div class="why'+(/^↑/.test(e.why)?' up':'')+'">'+esc(e.why)+' '+evb(wid,'Why?')+'</div>':z.bo&&!z.done?'<div class="why">↓ About 10% lighter to stay in range</div>':'')+
-      ((prevTxt||lt)?'<div class="last">'+esc([prevTxt,lt].filter(Boolean).join(' · '))+'</div>':'')+'</div>';
-    h+='<div class="gin" style="--c:'+(x.bw?1:2)+'">'+(x.bw?'':'<label>'+(x.add?'+kg':'kg')+'<input type="text" inputmode="decimal" autocomplete="off" data-cell="kg" data-e="'+fi+'" data-s="'+si+'" value="'+(z.kg!=null?r1(z.kg):'')+'" placeholder="" aria-label="Weight in kg"></label>')+
-      '<label>'+(x.unit==='m'?'metres':x.unit==='s'?'seconds':'reps')+'<input type="text" inputmode="'+(x.unit?'decimal':'numeric')+'" autocomplete="off" data-cell="reps" data-e="'+fi+'" data-s="'+si+'" value="'+(z.reps!=null?z.reps:'')+'" placeholder="" aria-label="'+(x.unit==='m'?'Metres':x.unit==='s'?'Seconds':'Reps')+'"></label></div>';
-    h+=z.done?'<button type="button" class="ggo edit" data-gym="unsel">Done editing</button><div class="gacts"><button type="button" data-a="ok" data-e="'+fi+'" data-s="'+si+'">Untick this set</button></div>'
-      :'<button type="button" class="ggo" data-a="ok" data-e="'+fi+'" data-s="'+si+'">✓ '+(lbl[si]==='W'?'Warm-up done':'Set done')+'</button>';
-    h+='<div class="gacts">'+(all?'':'<button type="button" data-a="swapopen" data-e="'+fi+'" aria-expanded="'+(swapOpen===fi)+'">⇄ Taken?</button>')+(PLATED.test(e.name)&&!x.bw?'<button type="button" data-gym="pl" aria-pressed="'+GYM.pl+'">Plates</button>':'')+(x.cue?'<button type="button" data-gym="cue" aria-pressed="'+GYM.cue+'">Cue</button>':'')+'</div>';
-    h+='<div class="gextra">'+(!all?preFatHtml(e,fi):'')+(!anyDone&&!all?wupHtml(L,fi):'')+(GYM.cue&&x.cue?'<div class="cue">'+esc(x.cue)+'</div>':'')+(GYM.pl?platesHtml(e,fi):'')+techHtml(e)+(e.sets.some(q=>q.t==='D')?'<p class="dropn">Straight after your last set, no rest: strip about a quarter of the weight and go until 1–2 reps short. '+evb('dropset','Why?')+'</p>':'')+'</div>';
-    h+=gymPeek(L,fi);
-  }
-  h+=(GYM.ov?gymSheet(L,fi):'')+'</div>';
-  el.innerHTML=h;updClock();return true}
-/* the ring follows the rest timer; when rest ends the set screen comes back by itself */
-setInterval(()=>{const r=$('gymrt');if(!r)return;if(!rest.on){if($('gymrest')&&mode==='live')renderSession();else{const p=r.closest('.grest');if(p)p.remove()}return}
-  const left=Math.max(0,(rest.end-Date.now())/1000);r.textContent=fmtT(left);const a=$('gymarc');if(a)a.style.strokeDashoffset=(703.7*(1-Math.min(1,left/rest.total))).toFixed(1)},250);   /* 2 Dec 2026: a CSS transition fills the gaps between ticks */
-$('session').addEventListener('click',e=>{const b=e.target.closest('[data-gym]');if(!b||!cur||mode!=='live')return;const a=b.dataset.gym;
-  if(a==='ovx'&&e.target!==b)return;
-  if(a==='on'){gymSet(true);return}
-  if(a==='off'){gymSet(false);return}
-  if(a==='ov'){GYM.ov=!GYM.ov;renderSession();return}
-  if(a==='ovx'){GYM.ov=false;renderSession();return}
-  if(a==='fin'){GYM.ov=false;mode='feedback';stopRest();renderFeedback();return}
-  if(a==='go'||a==='next'){const i=+b.dataset.e,L=cur.exercises;if(!L[i])return;GYM.ack=GYM.obj;GYM.ov=false;GYM.sel=null;exMenu=-1;swapOpen=-1;cur.focus=i;cur.focusEdit=gymDone(L[i]);renderSession();try{window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})}catch(_){}return}
-  if(a==='edit'){const i=+b.dataset.e,si=+b.dataset.s;GYM.ack=GYM.obj;cur.focus=i;cur.focusEdit=gymDone(cur.exercises[i]);GYM.sel=si;renderSession();return}
-  if(a==='unsel'){GYM.sel=null;const L=cur.exercises;if(cur.focusEdit&&gymDone(L[cur.focus])){cur.focus=null;cur.focusEdit=false}renderSession();return}
-  if(a==='cue'){GYM.cue=!GYM.cue;renderSession();return}
-  if(a==='pl'){GYM.pl=!GYM.pl;renderSession();return}
-  if(a==='rminus'){rest.end-=15000;rest.total=Math.max(15,rest.total-15);restSave();return}
-  if(a==='rplus'){rest.end+=15000;rest.total+=15;restSave();return}
-  if(a==='rskip'){stopRest();renderSession();return}
-});
-/* a tick on a set he was editing goes back to the current set */
-$('session').addEventListener('click',e=>{const b=e.target.closest('button[data-a="ok"]');if(b&&$('gym'))GYM.sel=null},true);
-/* swipe left/right between exercises */
-{let sx=null,sy=null;$('session').addEventListener('touchstart',e=>{if(!$('gym')||e.touches.length!==1||e.target.closest('input,.gsheet'))return sx=null;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- $('session').addEventListener('touchend',e=>{if(sx==null||!$('gym')||!cur)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;
-  const L=cur.exercises,from=GYM.cur!=null?GYM.cur:0;let to=-1;if(dx<0){to=L.findIndex((o,i)=>i>from&&!gymDone(o));if(to<0)to=Math.min(L.length-1,from+1)}else to=Math.max(0,from-1);
-  if(to<0||to===from)return;GYM.ack=GYM.obj;GYM.sel=null;cur.focus=to;cur.focusEdit=gymDone(L[to]);renderSession()},{passive:true})}
 
 function exMini(e,ei,x,work,all,nw,isNext,pi){const u=x.unit==='s'?' s':x.unit==='m'?' m':'',dn=work.filter(z=>z.done),lab=pi>=0?'<span class="ssl">'+(pi===ei+1?'A1':'A2')+'</span>':'';
   let t;if(all)t=dn.map(z=>(z.t==='D'?'drop ':'')+(x.bw||!+z.kg?(x.add&&!x.bw?'BW×':'')+z.reps+u:r1(z.kg)+'×'+z.reps+u)).join(', ');
@@ -5408,21 +5183,10 @@ $('session').addEventListener('change',e=>{const ki=e.target.closest('input[data
 
 
 /* best PR set of an exercise today vs the best set before today (same e1RM rule as checkPR) */
-function gymPrInfo(e){const x=X[e.name]||{};if(x.unit||x.bw)return null;const d=e.sets.filter(z=>z.t!=='W'&&z.done&&z.pr&&+z.kg);if(!d.length)return null;
+function prInfoOf(e){const x=X[e.name]||{};if(x.unit||x.bw)return null;const d=e.sets.filter(z=>z.t!=='W'&&z.done&&z.pr&&+z.kg);if(!d.length)return null;
   const set=d.slice().sort((a,b)=>e1rm(b.kg,b.reps)-e1rm(a.kg,a.reps))[0];let old=null,was=0;
   history(e.name,cur.date).forEach(h=>h.sets.forEach(q=>{const v=e1rm(q.kg,q.reps);if(v>was){was=v;old={kg:q.kg,reps:q.reps,date:h.date}}}));
   if(!old)return null;return{set,now:e1rm(set.kg,set.reps),was,old,add:!!x.add}}
-function gymPR(name){const e=(cur.exercises||[]).find(o=>o.name===name);const p=e&&gymPrInfo(e);if(!p)return false;
-  const o=$('gympr');if(o)o.remove();clearTimeout(window._gprT);const kgT=(k)=>(p.add?'+':'')+r1(k)+' kg',up=Math.round(p.now)-Math.round(p.was);
-  const w=document.createElement('div');w.id='gympr';w.setAttribute('role','status');w.setAttribute('aria-live','polite');
-  w.innerHTML='<div class="burst" aria-hidden="true"></div><div class="k">NEW PERSONAL BEST</div><h2>PR</h2><div class="ex">'+esc(name)+'</div>'+
-    '<div class="v">'+kgT(p.set.kg)+' <small>× '+p.set.reps+'</small></div>'+
-    '<div class="cmp"><div><small>OLD BEST</small><b>'+(p.add?'+':'')+r1(p.old.kg)+' × '+p.old.reps+'</b></div><div class="new"><small>EST. 1-REP MAX</small><b>'+Math.round(p.was)+' → '+Math.round(p.now)+' kg</b></div></div>'+
-    (cur.practice?'':'<div class="xp">+25 XP</div>')+'<div class="tap">Tap to close</div>';
-  document.body.appendChild(w);const close=()=>{clearTimeout(window._gprT);w.classList.remove('on');setTimeout(()=>w.remove(),200)};w.onclick=close;
-  requestAnimationFrame(()=>w.classList.add('on'));try{navigator.vibrate&&navigator.vibrate([70,50,70,50,120])}catch(_){}
-  try{tick1(880,0.18);setTimeout(()=>tick1(1175,0.22),140)}catch(_){}
-  window._gprT=setTimeout(close,2400);if($('gym'))renderSession();return true}
 const ANIM={tick:null,tickT:0,date:null,xp0:null,lv0:null},RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const xpPct=g=>Math.max(3,Math.min(100,(g.xp-g.floor)/(g.next-g.floor)*100));
 window.addEventListener('resize',()=>navInd(true));
@@ -5537,7 +5301,7 @@ function finExtra(st,g1,pr){const dd=parse(cur.date),w=weekOf(dd),ph=PHN[PHASE(w
   const prev=sameBlockPrev(cur);
   const vc=prev?volCmp(cur,logs[prev]):'',m=vc.match(/([+-]?\d+)% vs/),vpc=m?+m[1]:(/same as/.test(vc)?0:null);
   const wt=pr?null:stvLift(cur.date);
-  const prs=(cur.prs||[]).map(p=>{const e=(cur.exercises||[]).find(o=>o.name===p.name),i=e?gymPrInfo(e):null;
+  const prs=(cur.prs||[]).map(p=>{const e=(cur.exercises||[]).find(o=>o.name===p.name),i=e?prInfoOf(e):null;
     return i?{name:p.name,set:(i.add?'+':'')+r1(i.set.kg)+' × '+i.set.reps,was:(i.add?'+':'')+r1(i.old.kg)+' × '+i.old.reps,up:Math.max(1,Math.round(i.now)-Math.round(i.was))}:{name:p.name,set:'est. 1-rep max '+p.e1+' kg',was:'',up:0}});
   const gh=pr?null:ghostOf(logs[cur.date]||cur),N=['','A personal best','Two personal bests','Three personal bests','Four personal bests','Five personal bests'];
   const np=prs.length,bits=[];if(np)bits.push(N[Math.min(np,5)]||np+' personal bests');
@@ -6685,7 +6449,7 @@ function odyCtx(){const L=[],t=today,ws=wkStart(t),w=weekOf(t);
 
 /* ---------- UI ---------- */
 const ODY_CHIPS=[['Lighter today','I feel weak today, make it lighter'],['Make it Express','Make today Express'],['My progress','How are my main lifts progressing over the last month?'],['Protein today','How much protein should I aim for today, and easy ways to get it?'],['Move to tomorrow','Move today\'s session to tomorrow']];
-function odyFab(){{const t=$('tellc');if(t)t.hidden=true}const f=$('odyFab');if(!f)return;const show=odyOn&&view==='today'&&!ODY.open&&!['live','feedback','night'].includes(mode)&&!$('gym');f.hidden=!show;if(show)odyTuck()}
+function odyFab(){{const t=$('tellc');if(t)t.hidden=true}const f=$('odyFab');if(!f)return;const show=odyOn&&view==='today'&&!ODY.open&&!['live','feedback','night'].includes(mode);f.hidden=!show;if(show)odyTuck()}
 /* never on top of a control on the session card: shrink to the orb, or step aside until he scrolls */
 function odyMove(){const f=$('odyFab');if(!f||f.hidden)return;f.classList.remove('gone');f.classList.add('tuck')}   /* while the page moves: just the orb, no flipping */
 function odyTuck(){const f=$('odyFab');if(!f||f.hidden)return;const l=f.querySelector('.ody-l'),q=f.getBoundingClientRect(),fw=66+(l?l.scrollWidth:0),dy=f.classList.contains('gone')?-8:0,els=[...document.querySelectorAll('#view-today button,#view-today a[href],#view-today input,#view-today select,#session .tomrow')].filter(b=>b!==f&&!f.contains(b));   /* 20 Nov: any button on Today, not just the session card's (it sat on the Recovery button) */
@@ -6843,7 +6607,7 @@ try{
   const fmtSet=(x,z)=>(x.bw||!(+z.kg)?'':r1(z.kg)+'×')+z.reps+(x.unit==='s'?' s':x.unit==='m'?' m':'');
   /* 1. what Odysseus sees mid-workout */
   const ctx0=odyCtx;odyCtx=function(){const base=ctx0.apply(this,arguments);if(!live())return base;
-    const L=cur.exercises||[],mins=cur.startedAt?Math.round((Date.now()-Date.parse(cur.startedAt))/60000):0,onIdx=typeof GYM==='object'&&$('gym')&&GYM.cur!=null?GYM.cur:L.findIndex(e=>W(e).some(z=>!z.done));
+    const L=cur.exercises||[],mins=cur.startedAt?Math.round((Date.now()-Date.parse(cur.startedAt))/60000):0,onIdx=L.findIndex(e=>W(e).some(z=>!z.done));
     const lines=['WORKOUT RUNNING NOW: '+cur.title+', started '+mins+' min ago'+(cur.phase==='warmup'?', still warming up':'')+(onIdx>=0&&L[onIdx]?', on '+L[onIdx].name:'')+'.'];
     L.forEach((e,i)=>{const x=X[e.name]||{},w=W(e),d=w.filter(z=>z.done),left=w.filter(z=>!z.done);
       lines.push((i+1)+'. '+e.name+(e.swappedFrom?' (swapped from '+e.swappedFrom+')':'')+(e.added?' (added)':'')+': done '+(d.length?d.map(z=>fmtSet(x,z)).join(', '):'none')+'; left '+left.length+(left.length?' × '+(x.bw?'BW':'target '+r1(tkg(e))+' kg')+' × '+left.map(z=>z.treps).join('/')+(x.unit==='s'?' s':''):'')+(x.rest?' · rest '+fmtT(x.rest):''))});
@@ -6885,10 +6649,10 @@ try{
         return{applied:true,changes:lines.map(l=>l[1])}}});
     return T};
   /* 3. the orb in the workout screen, and no floating pill on top of it */
-  function orb(){if(!live()||!odyOn)return;const lb=document.querySelector('#session .livebar'),gt=document.querySelector('#session #gym .gtop');
+  function orb(){if(!live()||!odyOn)return;const lb=document.querySelector('#session .livebar');
     const mk=()=>{const b=document.createElement('button');b.type='button';b.className='ody-lv';b.setAttribute('aria-label','Ask Ody');b.innerHTML='<span class="ody-orb" aria-hidden="true"></span>';b.onclick=e=>{e.stopPropagation();odyOpen()};return b};
     if(lb&&!lb.querySelector('.ody-lv')){const f=lb.querySelector('#finW');if(f)lb.insertBefore(mk(),f)}
-    if(gt&&!gt.querySelector('.ody-lv')){const c=gt.querySelector('.gc');if(c)gt.insertBefore(mk(),c)}}
+}
   const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);try{orb()}catch(e){}return r};
   /* 4. the rest timer, in the chat header while the chat is open */
   let rt=null;function restPill(){const hd=document.querySelector('#ody .ody-hd');if(!hd)return;let p=hd.querySelector('.ody-rest');
@@ -6938,23 +6702,19 @@ try{
   $('session').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const c=e.target.closest&&e.target.closest('input[data-cell]');if(!c||mode!=='live')return;
     const ei=c.dataset.e,si=c.dataset.s;e.preventDefault();
     if(c.dataset.cell==='kg'){const r=document.querySelector('#session input[data-cell="reps"][data-e="'+ei+'"][data-s="'+si+'"]');if(r){r.focus();return}}
-    c.blur();const ok=document.querySelector('#session #gym .ggo[data-a="ok"]')||document.querySelector('#session button[data-a="ok"][data-e="'+ei+'"][data-s="'+si+'"]');
+    c.blur();const ok=document.querySelector('#session button[data-a="ok"][data-e="'+ei+'"][data-s="'+si+'"]');
     if(ok){ok.classList.remove('nudge');void ok.offsetWidth;ok.classList.add('nudge');try{ok.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}}},true);
   /* closing the keyboard any other way (back gesture, tapping away) on a filled-in reps box points at the set button too */
   $('session').addEventListener('focusout',e=>{const c=e.target.closest&&e.target.closest('input[data-cell="reps"]');if(!c||mode!=='live'||!c.value.trim())return;
     const n=e.relatedTarget;if(n&&n.closest&&n.closest('input,textarea,select'))return;const ei=c.dataset.e,si=c.dataset.s;
     const k=document.querySelector('#session input[data-cell="kg"][data-e="'+ei+'"][data-s="'+si+'"]');if(k&&!k.value.trim())return;
     const x=cur&&cur.exercises&&cur.exercises[+ei],st=x&&x.sets&&x.sets[+si];if(st&&st.done)return;
-    setTimeout(()=>{const ok=document.querySelector('#session #gym .ggo[data-a="ok"]')||document.querySelector('#session button[data-a="ok"][data-e="'+ei+'"][data-s="'+si+'"]');
+    setTimeout(()=>{const ok=document.querySelector('#session button[data-a="ok"][data-e="'+ei+'"][data-s="'+si+'"]');
       if(ok&&!ok.classList.contains('nudge')){ok.classList.add('nudge');try{ok.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}}setTimeout(()=>ok&&ok.classList.remove('nudge'),1000)},60)});
-  /* 3. saving at the gym: a clear "not saved yet" marker in gym mode too, and a retry as soon as the signal is back */
-  function unsaved(){const off=typeof saveState==='string'&&/^Offline/.test(saveState),g=document.querySelector('#session #gym');let m=g&&g.querySelector('.kunsaved');
-    if(g&&off&&!m){m=document.createElement('span');m.className='kunsaved';m.setAttribute('role','status');g.appendChild(m)}if(m){if(off)m.textContent='Not saved yet · kept on this phone';else m.remove()}}
-  let rt=null;function retry(){if(!cur||!(mode==='live'||mode==='feedback')||typeof saveState!=='string'||!/^Offline/.test(saveState))return;try{persist(true).then(unsaved,unsaved)}catch(e){}}
+  let rt=null;function retry(){if(!cur||!(mode==='live'||mode==='feedback')||typeof saveState!=='string'||!/^Offline/.test(saveState))return;try{persist(true)}catch(e){}}
   addEventListener('online',()=>setTimeout(retry,800));
-  setInterval(()=>{retry();unsaved()},20000);
-  const ps=persist;persist=function(){const r=ps.apply(this,arguments);try{Promise.resolve(r).then(unsaved,unsaved);setTimeout(unsaved,1600)}catch(e){}return r};
-  const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);try{hints();unsaved()}catch(e){}return r};
+  setInterval(retry,20000);
+  const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);try{hints()}catch(e){}return r};
   try{if(cur)renderSession()}catch(e){}
 })();
 }catch(e){console.error(e)}
@@ -7095,7 +6855,7 @@ try{
 try{
 /* UX upgrade stage 1 (to-do item 23, from the Motion Demo he approved 18 Nov): the Today screen.
    - A morning check-in sheet ("Morning, Kishen. How do you feel?") before Start, once a day, using the app's own check-in.
-   - One big Start button; Normal/Gym, Express, Log as planned and Skip move into an "Other options" sheet.
+   - One big Start button; Express, Log as planned and Skip move into an "Other options" sheet.
    - Skip gets a 6-second Undo bar; a few notices show only once.
    Built on top of the existing screen: every option still runs the app's own buttons, so nothing about logging changes. */
 (function(){
@@ -7117,14 +6877,10 @@ try{
 .uxrow .ic{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:17px;flex:none}
 .uxrow .tx{flex:1;min-width:0}.uxrow small{display:block;color:var(--muted);font-size:13px}
 .uxlink{background:none;border:0;box-shadow:none;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:40px;align-self:center;text-transform:none;letter-spacing:0}
-.uxseg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:3px;gap:3px}
-.uxseg button{padding:10px 4px;border-radius:11px;font-weight:600;font-size:14.5px;color:var(--muted);background:transparent;border:0;box-shadow:none;min-height:44px;text-transform:none;letter-spacing:0;transition:background-color .2s,color .2s}
-.uxseg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.uxlab{font-size:13px;color:var(--muted);margin:0 0 -6px}
 #session .hero .uxunder{display:flex;justify-content:center;margin-top:-4px}
 #session .hero .uxunder button{background:none;border:0;box-shadow:none;color:rgba(255,255,255,.86);font-weight:600;min-height:44px;font-size:15px;padding:0 14px;text-transform:none;letter-spacing:0;width:auto;border-radius:999px;transition:color .15s ease,background-color .15s ease}
 #session .hero .uxunder button:active{background:rgba(255,255,255,.1);color:#fff}
-#session .hero.uxon .modepick,#session .hero.uxon #expressW,#session .hero.uxon #expressR,#session .hero.uxon .hlinks,#session .hero.uxon .kfullb{display:none!important}
+#session .hero.uxon #expressW,#session .hero.uxon #expressR,#session .hero.uxon .hlinks,#session .hero.uxon .kfullb{display:none!important}
 #session .hero .uxfeel{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;max-width:100%;white-space:nowrap;padding:0 6px 0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:500;min-height:36px;border:0;box-shadow:none;text-transform:none;letter-spacing:0;width:auto;transition:transform .12s ease-out,background-color .15s ease}
 #session .hero .uxfeel:active{transform:scale(.97);background:rgba(255,255,255,.2)}
 #session .hero .uxfeel b{font-weight:700}
@@ -7186,7 +6942,7 @@ body[data-view]:not([data-view="today"]) .wrap>.top{display:none!important}
   function openCI(){renderCI();sheet(CI,true)}
 
   /* other options sheet */
-  function renderOP(){const lift=!!$q('#session .hero #startW'),ex=$q('#session .hero #expressW')||$q('#session .hero #expressR'),gymOn=!!$q('#session [data-logmode="gym"][aria-pressed="true"]');
+  function renderOP(){const lift=!!$q('#session .hero #startW'),ex=$q('#session .hero #expressW')||$q('#session .hero #expressR');
     let h='<div class="hd"></div><h2 style="font-size:22px">Other options</h2><div>';
     if($q('#session .hero .kfullb'))h+='<button type="button" class="uxrow" data-uxo="full"><span class="ic" aria-hidden="true">↺</span><span class="tx">Back to the full session<small>'+esc(((cur&&cur.title)||'').replace(/ · Express$/,''))+'</small></span></button>';
     if(ex)h+='<button type="button" class="uxrow" data-uxo="express"><span class="ic" aria-hidden="true">⚡</span><span class="tx">'+esc(ex.textContent.replace(/^Tired\?\s*/,''))+'<small>Short on time or energy. Streak stays safe</small></span></button>';
@@ -7194,7 +6950,6 @@ body[data-view]:not([data-view="today"]) .wrap>.top{display:none!important}
     if($q('#session .hero #quickW')||$q('#session .hero #logR'))h+='<button type="button" class="uxrow" data-uxo="log"><span class="ic" aria-hidden="true">✓</span><span class="tx">Already done? Log as planned</span></button>';
     if($q('#session .hero #skipW')||$q('#session .hero #skipR0'))h+='<button type="button" class="uxrow" data-uxo="skip"><span class="ic" aria-hidden="true">⏭</span><span class="tx">Skip today</span></button>';
     h+='</div>';
-    if(lift&&$q('#session [data-logmode]'))h+='<p class="uxlab">Log your sets</p><div class="uxseg"><button type="button" data-uxm="list" aria-pressed="'+!gymOn+'">Normal · all at once</button><button type="button" data-uxm="gym" aria-pressed="'+gymOn+'">Gym · one at a time</button></div>';
     OP.innerHTML=h}
   OP.addEventListener('click',e=>{const o=e.target.closest('[data-uxo]');
     if(o){const a=o.dataset.uxo;sheet(OP,false);
@@ -7205,7 +6960,7 @@ body[data-view]:not([data-view="today"]) .wrap>.top{display:none!important}
       if(a==='log'){pick('#quickW')||pick('#logR');return}
       if(a==='skip'){const t=(cur&&cur.title||'Today').replace(/ · Express$/,'');if(pick('#skipW')||pick('#skipR0'))setTimeout(()=>snack(t+' skipped',()=>{const u=$('editW');if(u&&/Undo skip/.test(u.textContent))u.click()}),250);return}
       return}
-    const m=e.target.closest('[data-uxm]');if(m){const b=$q('#session [data-logmode="'+m.dataset.uxm+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();setTimeout(()=>{renderOP()},60)}});
+});
 
   /* undo bar */
   let snT=null;
@@ -7245,38 +7000,12 @@ body[data-view]:not([data-view="today"]) .wrap>.top{display:none!important}
 ;
 try{
 /* UX upgrade stage 2 (19 Nov 2026, from the Motion Demo he approved 18 Nov): the workout moves.
-   Gym (one-at-a-time) screen and the Normal list view; only motion: nothing about logging changes.
-   - Start: the workout settles in from the Today card.
-   - Set done → rest: the ring grows in, the logged set drops into place, haptic tap.
-   - Rest over → next set: the set screen slides in from the right.
-   - Next exercise: a longer slide, the name first, then the rest staggered.
-   - Last 5 s of rest: the Up next card lifts and counts down.
-   - Set done with a box empty: the boxes shake (the app's own hint still shows).
-   - Both boxes filled: the Set done button glows once.
+   Only motion: nothing about logging changes. (The one-at-a-time gym screen was removed 7 Dec 2026.)
    Normal view (his question, 19 Nov): the list settles in on Start, the rest bar slides up, a finished exercise
    folds into its done row and the next one opens with a slide, a tick with an empty box shakes that row.
    Reduced motion: none of it, just the screens. */
 (function(){
-  const css=`#session #gym.ux2-start{animation:ux2start .42s cubic-bezier(.23,1,.32,1) both}
-#session #gym.ux2-start>.gtop{animation:ux2down .42s cubic-bezier(.23,1,.32,1) both}
-#session #gym.ux2-set>:not(.gtop):not(.gov){animation:ux2side .34s cubic-bezier(.23,1,.32,1) both}
-#session #gym.ux2-ex>:not(.gtop):not(.gov){animation:ux2far .44s cubic-bezier(.23,1,.32,1) both}
-#session #gym.ux2-ex>:nth-child(n+3):not(.gov){animation-delay:.05s}#session #gym.ux2-ex>:nth-child(n+5):not(.gov){animation-delay:.1s}
-#session #gym.ux2-rest .glog{animation:ux2drop .34s cubic-bezier(.23,1,.32,1) both}
-#session #gym.ux2-rest .gring{animation:ux2ring .5s cubic-bezier(.23,1,.32,1) .04s both}
-#session #gym.ux2-rest .grb,#session #gym.ux2-rest .gup{animation:ux2up .4s cubic-bezier(.23,1,.32,1) .12s both}
-#session #gym .gup{position:relative;transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .35s cubic-bezier(.23,1,.32,1)}
-#session #gym .gup .ux2n{display:none;position:absolute;right:12px;top:calc(50% - 20px);width:40px;height:40px;border-radius:50%;place-items:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;color:var(--accent);background:conic-gradient(var(--accent) calc(var(--p,0)*1turn),var(--soft) 0)}
-#session #gym .gup .ux2n::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
-#session #gym .gup .ux2n b{position:relative}
-#session #gym .gup.soon{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(0,0,0,.45),inset 0 0 0 1.5px var(--accent)}
-#session #gym .gup.soon .ux2n{display:grid;animation:ux2pop .3s cubic-bezier(.23,1,.32,1) both}
-#session #gym .gin.ux2-shake{animation:ux2shake .32s ease-in-out}
-#session #gym .ggo{transition:transform .12s ease-out}
-#session #gym .ggo:active{transform:scale(.97)}
-#session #gym .ggo.ux2-glow{animation:ux2glow .9s ease-out 1}
-#session #gym .gdots .ok.ux2-pop{animation:ux2dot .36s cubic-bezier(.23,1,.32,1)}
-#session.ux2-lstart .exc,#session.ux2-lstart .exmini{animation:ux2up .4s cubic-bezier(.23,1,.32,1) both}
+  const css=`#session.ux2-lstart .exc,#session.ux2-lstart .exmini{animation:ux2up .4s cubic-bezier(.23,1,.32,1) both}
 #session.ux2-lstart .exmini:nth-of-type(n+2){animation-delay:.04s}#session.ux2-lstart .exmini:nth-of-type(n+3){animation-delay:.08s}#session.ux2-lstart .exmini:nth-of-type(n+4){animation-delay:.12s}
 #session .exmini.ux2-fold{animation:ux2fold .38s cubic-bezier(.23,1,.32,1) both}
 #session .exc.ux2-open{animation:ux2side .4s cubic-bezier(.23,1,.32,1) .08s both}
@@ -7284,65 +7013,28 @@ try{
 #restbar.ux2-rb{animation:ux2rb .38s cubic-bezier(.23,1,.32,1) both}
 @keyframes ux2fold{from{opacity:.4;transform:scaleY(1.6);transform-origin:top}}
 @keyframes ux2rb{from{transform:translateY(100%)}}
-@keyframes ux2start{from{opacity:0;transform:scale(.96) translateY(10px)}}
-@keyframes ux2down{from{opacity:0;transform:translateY(-10px)}}
 @keyframes ux2side{from{opacity:0;transform:translateX(26px)}}
-@keyframes ux2far{from{opacity:0;transform:translateX(56px)}}
-@keyframes ux2drop{from{opacity:0;transform:translateY(-12px)}}
-@keyframes ux2ring{from{opacity:0;transform:scale(.88)}}
 @keyframes ux2up{from{opacity:0;transform:translateY(12px)}}
-@keyframes ux2pop{from{opacity:0;transform:scale(.7)}}
-@keyframes ux2dot{40%{transform:scale(1.18)}}
 @keyframes ux2shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@keyframes ux2glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--st-go,#1ea381) 60%,transparent)}100%{box-shadow:0 0 0 16px transparent}}
-@media (prefers-reduced-motion:reduce){#session #gym *,#session #gym,#session .exc,#session .exmini,#session .sr,#restbar{animation:none!important;transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){#session .exc,#session .exmini,#session .sr,#restbar{animation:none!important;transition:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const RMq=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
   const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-  /* what the gym screen showed: which exercise, resting or not, how many sets ticked */
-  function look(){const g=document.getElementById('gym');if(!g||typeof cur!=='object'||!cur)return{mode:typeof mode!=='undefined'?mode:null,gym:false};
-    const L=cur.exercises||[],e=L[GYM.cur];return{mode,gym:true,ex:GYM.cur,obj:GYM.obj,rest:!!document.getElementById('gymrest'),done:e?e.sets.filter(z=>z.done).length:0}}
-  function play(kind){const g=document.getElementById('gym');if(!g||RMq())return;['ux2-start','ux2-set','ux2-ex','ux2-rest'].forEach(c=>g.classList.remove(c));void g.offsetWidth;g.classList.add('ux2-'+kind);
-    clearTimeout(play.t);play.t=setTimeout(()=>{const h=document.getElementById('gym');if(h){h.classList.remove('ux2-'+kind);if(!h.className)h.removeAttribute('class')}},700)}
   /* Normal view: which exercises are folded as done */
-  function lookL(){const el=document.getElementById('session');if(!el||document.getElementById('gym')||typeof mode==='undefined'||mode!=='live')return null;
+  function lookL(){const el=document.getElementById('session');if(!el||typeof mode==='undefined'||mode!=='live')return null;
     if(!el.querySelector('.exc,.exmini'))return null;return{done:new Set([...el.querySelectorAll('.exmini.done .exn')].map(n=>n.textContent))}}
   function lplay(a,b){if(RMq())return;const el=document.getElementById('session');
     if(!a){el.classList.remove('ux2-lstart');void el.offsetWidth;el.classList.add('ux2-lstart');clearTimeout(lplay.t);lplay.t=setTimeout(()=>{el.classList.remove('ux2-lstart');if(!el.className)el.removeAttribute('class')},700);return}
     const fresh=[...el.querySelectorAll('.exmini.done')].filter(m=>{const n=m.querySelector('.exn');return n&&!a.done.has(n.textContent)});
     if(fresh.length){fresh.forEach(m=>m.classList.add('ux2-fold'));const o=el.querySelector('.exc.focus');if(o)o.classList.add('ux2-open')}}
-  const rs=renderSession;renderSession=function(){const a=look(),al=lookL();
+  const rs=renderSession;renderSession=function(){const al=lookL();
     const r=rs.apply(this,arguments);
     try{const bl=lookL();if(bl)lplay(al,bl)}catch(e){}
-    try{const b=look();if(b.gym){
-      if(!a.gym)play('start');
-      else if(a.gym&&b.obj!==a.obj)play('ex');
-      else if(a.gym&&!a.rest&&b.rest)play('rest');
-      else if(a.gym&&a.rest&&!b.rest)play('set');   /* the app itself says "Rest over · next set" */
-      else if(a.gym&&b.done>a.done)play('set');
-      if(b.done>a.done){const d=document.querySelectorAll('#gym .gdots .ok');const last=d[d.length-1];if(last&&!RMq())last.classList.add('ux2-pop')}
-      upnext()}}catch(e){}
     return r};
-  /* the Up next card lifts and counts down in the last 5 s of rest */
-  function upnext(){const u=document.querySelector('#gym .gup');if(!u||typeof rest!=='object'||!rest.on)return;
-    if(!u.querySelector('.ux2n')){const n=document.createElement('span');n.className='ux2n';n.setAttribute('aria-hidden','true');n.innerHTML='<b></b>';u.appendChild(n)}
-    const left=(rest.end-Date.now())/1000,soon=left<=5&&left>0;u.classList.toggle('soon',soon);
-    if(soon){const n=u.querySelector('.ux2n');n.style.setProperty('--p',String(Math.max(0,Math.min(1,left/5))));n.querySelector('b').textContent=String(Math.ceil(left))}}
-  setInterval(()=>{if(document.getElementById('gymrest'))upnext()},200);
-  {const rb=document.getElementById('restbar');if(rb&&window.MutationObserver){let was=rb.hidden;new MutationObserver(()=>{if(was&&!rb.hidden&&!RMq()){rb.classList.remove('ux2-rb');void rb.offsetWidth;rb.classList.add('ux2-rb')}was=rb.hidden}).observe(rb,{attributes:true,attributeFilter:['hidden']})}}
   /* Normal view: a tick with an empty box shakes that row */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#session .sr button.ok[data-a="ok"]');if(!b||document.getElementById('gym'))return;const row=b.closest('.sr');if(!row||row.classList.contains('done'))return;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#session .sr button.ok[data-a="ok"]');if(!b)return;const row=b.closest('.sr');if(!row||row.classList.contains('done'))return;
     const empty=[...row.querySelectorAll('input.cell')].some(i=>!String(i.value).trim());
     if(empty&&!RMq()){setTimeout(()=>{const r2=document.querySelector('#session .sr button.ok[data-e="'+b.dataset.e+'"][data-s="'+b.dataset.s+'"]');const rw=r2&&r2.closest('.sr');if(!rw)return;rw.classList.remove('ux2-shake');void rw.offsetWidth;rw.classList.add('ux2-shake')},0);buzz([20,40,20])}},true);
-  /* Set done with an empty box: shake the boxes (the app still says which one) */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gym .ggo[data-a="ok"]');if(!b)return;const gi=document.querySelector('#gym .gin');if(!gi)return;
-    const empty=[...gi.querySelectorAll('input')].some(i=>!String(i.value).trim());
-    if(empty&&!RMq()){setTimeout(()=>{const g2=document.querySelector('#gym .gin');if(!g2)return;g2.classList.remove('ux2-shake');void g2.offsetWidth;g2.classList.add('ux2-shake')},0);buzz([20,40,20])}},true);
-  /* both boxes filled: the Set done button glows once */
-  document.addEventListener('focusout',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#gym .gin'))return;
-    setTimeout(()=>{const gi=document.querySelector('#gym .gin'),go=document.querySelector('#gym .ggo[data-a="ok"]');if(!gi||!go||RMq())return;
-      const all=[...gi.querySelectorAll('input')].every(i=>String(i.value).trim());if(all&&!gi.contains(document.activeElement)){go.classList.remove('ux2-glow');void go.offsetWidth;go.classList.add('ux2-glow')}},60)},true);
-  window.UX2={play};
 })();
 }catch(e){console.error(e)}
 ;

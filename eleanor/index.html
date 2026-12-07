@@ -4053,7 +4053,6 @@ function swapPanel(e,ei,anyDone){const cp=coachPick(e.swappedFrom||e.name,cur.da
         (ei<cur.exercises.length-1?(ei<cur.exercises.length-2&&!e.cg?'<button class="swopt" data-a="later1" data-e="'+ei+'"><span><b>Do the next one first</b><small>Swap places with '+esc(cur.exercises[ei+1].name)+', then come back</small></span></button>':'')+'<button class="swopt" data-a="later" data-e="'+ei+'"><span><b>Do it at the end</b><small>'+(COMPOUND.has(e.name)&&!e.cg?'You\'ll be more tired by then, so on strength days a free swap above is usually better':'Move it to the end and come back when it\'s free')+'</small></span></button>':'')+
         '<button class="ghost" data-a="swapx" data-e="'+ei+'">Cancel</button></div>'}
 function prCard(name,was,now){try{
-  if($('gym')&&gymPR(name))return;
   const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   const o=$('prfx');if(o)o.remove();clearTimeout(window._prT);
   const a=String(Math.round(was)),b=String(Math.round(now)),L=Math.max(a.length,b.length),A=a.padStart(L,' '),B=b.padStart(L,' ');
