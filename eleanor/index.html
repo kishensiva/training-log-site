@@ -7006,6 +7006,32 @@ try{
   const _rg=renderGame;renderGame=function(){const r=_rg.apply(this,arguments);eBadges();return r};
   try{eBadges()}catch(e){}
 })();
+/* Race-week clock on Today (Eleanor's app, 8 Dec 2026, Kishen's idea): days, hours, minutes and seconds to race day, ticking live.
+   Shows only in the last 7 days before RACE_START and disappears when the race starts. The tile "days to race" stays as it is.
+   RACE_START is the start of race day (midnight, her phone's time); set an exact heat time there when it is known. */
+(function(){
+  if(window.__uxNoRaceClock||typeof RACE==='undefined')return;
+  const RACE_START='00:00', SHOW_DAYS=7;
+  const start=()=>{const d=parse(RACE),[h,m]=RACE_START.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m,0,0).getTime()};
+  const st=document.createElement('style');
+  st.textContent='#racecd{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--pk-sh,0 1px 2px rgba(0,0,0,.06));border:0}'
+   +'#racecd .rk{font-size:13px;font-weight:650;color:var(--muted);margin:0 0 8px}'
+   +'#racecd .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}'
+   +'#racecd .rc b{display:block;font-family:var(--display);font-size:34px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:800}'
+   +'#racecd .rc small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}'
+   +'body:has(.livebar) #racecd{display:none}';
+  document.head.appendChild(st);
+  const el=document.createElement('section');el.className='card';el.id='racecd';el.hidden=true;el.setAttribute('role','timer');
+  el.innerHTML='<p class="rk">Race day in</p><div class="rg"><div class="rc"><b data-u="d">0</b><small>days</small></div><div class="rc"><b data-u="h">00</b><small>hours</small></div><div class="rc"><b data-u="m">00</b><small>min</small></div><div class="rc"><b data-u="s">00</b><small>sec</small></div></div>';
+  const host=document.getElementById('achv');if(!host||!host.parentNode)return;host.parentNode.insertBefore(el,host);
+  const pad=n=>String(n).padStart(2,'0'),q=u=>el.querySelector('[data-u="'+u+'"]');
+  function tick(){const ms=start()-Date.now();
+    if(ms<=0||ms>SHOW_DAYS*864e5){el.hidden=true;return}
+    const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+    q('d').textContent=d;q('h').textContent=pad(h);q('m').textContent=pad(m);q('s').textContent=pad(x);
+    el.setAttribute('aria-label',d+' days '+h+' hours '+m+' minutes to race day');el.hidden=false}
+  tick();setInterval(()=>{if(!document.hidden)tick()},1000);document.addEventListener('visibilitychange',tick);
+})();
 }catch(e){console.error(e)}
 ;
 const APP_NAME='eleanor',APP_VER='e39';
