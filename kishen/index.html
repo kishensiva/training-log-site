@@ -13,7 +13,7 @@
   /* 19 Nov: Eleanor's app too, in her pink, with her AI Kishen's words and no Garmin to wait for */
   const APP = window.WEB_APP; if (APP !== 'kishen' && APP !== 'eleanor') return;
   const ELLE = APP === 'eleanor', LIGHT = ELLE && (() => { try { return !matchMedia('(prefers-color-scheme: dark)').matches } catch (e) { return false } })();
-  const NAME = ELLE ? 'Eleanor' : 'Kishen', WORDS = ELLE ? ['Waking up Kishen…', 'Planning your Hyrox day…', 'Let’s go, babe.'] : ['Waking up your trainer…', 'Initialising your day…', 'Get ready.'];
+  const NAME = ELLE ? 'Eleanor' : 'Kishen', WORDS = ELLE ? ['Waking up Kishen…', 'Planning your day…', 'Let’s go, babe.'] : ['Waking up your trainer…', 'Initialising your day…', 'Get ready.'];
   const INK = LIGHT ? '#2b1020' : '#fff', MUTE = LIGHT ? 'rgba(70,25,50,.55)' : 'rgba(235,235,245,.6)', SPARK = LIGHT ? '194,38,127' : '255,255,255', BLEND = LIGHT ? 'source-over' : 'lighter';
   const STAGE = LIGHT ? 'radial-gradient(110% 60% at 50% 32%,#ffe3f0 0%,#fff6fa 60%,#fff0f6 100%)' : 'radial-gradient(110% 60% at 50% 32%,var(--kbg,' + (ELLE ? '#2a0f22' : '#141417') + ') 0%,' + (ELLE ? '#120f14' : '#0c0c0e') + ' 58%,#070707 100%)';
   const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
@@ -3702,7 +3702,7 @@ function renderLongevity(){const el=$('c-long');if(!el)return;const T=[];
   const rh=rds.map(d=>{const a=((logs[d]||{}).readiness||{}).restingHR,b=(GD[d]||{}).restingHR;return{d,v:typeof a==='number'?a:b}}).filter(x=>typeof x.v==='number'),r7=rh.slice(-7),avg=a=>a.reduce((x,y)=>x+y.v,0)/a.length;
   T.push(['Resting HR',r7.length?Math.round(avg(r7))+' bpm':'—',r7.length?'7-day average'+(rh.length>=14?(Math.round(avg(r7)-avg(rh.slice(0,7)))===0?' · steady since you started':' · '+(avg(r7)<avg(rh.slice(0,7))?'down ':'up ')+Math.abs(Math.round(avg(r7)-avg(rh.slice(0,7))))+' since you started'):''):'Fills from your Garmin boxes','ok','']);
   const wx=tests.filter(t=>t.waist!=null),w0=wx[0],w1=latest(wx);
-  T.push(['Waist',w1?w1.waist+' cm':'—',w1?'at the navel · under 90 cm is the healthy range for Asian men':'Measured at each 4-week check-in',w1&&w1.waist>=90?'warn':'ok',w1&&w0&&w1!==w0?((w1.waist-w0.waist>=0?'+':'')+r1(w1.waist-w0.waist)+' cm since '+(w0.after?'week '+w0.after:'the start')):'']);
+  T.push(['Waist',w1?w1.waist+' cm':'—',w1?'at the navel · under 90 cm is the healthy range for Asian men':'Measured at each '+CHK_LBL+' check-in',w1&&w1.waist>=90?'warn':'ok',w1&&w0&&w1!==w0?((w1.waist-w0.waist>=0?'+':'')+r1(w1.waist-w0.waist)+' cm since '+(w0.after?'week '+w0.after:'the start')):'']);
   let pl=0,dn=0;for(let i=1;i<=28;i++){const dd=addDays(today,-i);if(weekOf(dd)<1)continue;const pp=effPlan(dd);if(pp.type==='rest'||pp.optional)continue;pl++;const st=stateOf(dd);if(st==='done'||st==='partial'||st==='recovery')dn++}   /* a recovery day he or the coach chose is following the plan, not a miss (19 Nov) */
   T.push(['Consistency',pl?Math.round(dn/pl*100)+'%':'—',pl?dn+' of '+pl+' days on plan, last 4 weeks (recovery days count)':'Starts counting Monday',pl&&dn/pl<0.75?'warn':'ok',pl?(dn/pl>=0.9?'Elite':dn/pl>=0.75?'On target':'Below the 90% target'):'']);
   el.innerHTML=T.map(([n,v,s,c,f])=>'<div class="lt"><small>'+n+'</small><b class="num">'+esc(String(v))+'</b><span>'+esc(s)+'</span>'+(f?'<em class="'+c+'">'+esc(f)+'</em>':'')+'</div>').join('')}
@@ -3746,18 +3746,18 @@ function recoveryNote(){if(!cur||cur.type!=='lift'||iso(sel)!==iso(today)||weekO
   const hot=ms.map(m=>recoveryOf(m)).filter(r=>r.state==='worked'||r.state==='recovering');
   if(!hot.length)return'';return'Recovery check: '+hot.map(r=>r.m+' '+(r.state==='worked'?'still worked ('+r.hrs+' h since '+r.sets+' hard sets)':'still recovering')).join(', ')+'. Keep the reps in reserve honest on those today.'}
 const WTL=()=>typeof WT_GOAL!=='undefined'&&WT_GOAL==='loss'; /* set by the app: a fat-loss goal changes the trend wording */
-function wtTrend(){if(wts.length<4)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs 4 weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
-  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'weekly':'monthly')+' trend needs weigh-ins spread over 3 weeks.</p>';
+function wtTrend(){const need=WTL()?3:4;if(wts.length<need)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'':'monthly ')+'trend needs '+need+' weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
+  const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'':'monthly ')+'trend needs weigh-ins spread over 3 weeks.</p>';
   const mt=mean(t),my=mean(wts.map(w=>w.kg)),sl=wts.reduce((a,w,i)=>a+(t[i]-mt)*(w.kg-my),0)/t.reduce((a,v)=>a+(v-mt)*(v-mt),0),mo=Math.round(sl*30.4*10)/10;
   if(WTL()){const wk=Math.round(sl*7*100)/100,v=wk<-0.5?'faster than I would aim for: a slower fall keeps more muscle':wk<=-0.25?'right in the range for losing fat and keeping muscle':wk<=-0.1?'a gentle fall; waist and strength tell the rest of the story':'not falling yet; check your waist and your lifts too, weight swings of 1 kg are mostly water';
     return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(wk>0?'+':wk<0?'\u2212':'')+Math.abs(wk)+' kg a week</b>, '+v+' (aim for 0.25 to 0.5 a week; fitted to all '+wts.length+' weigh-ins).</p>'}
   const verdict=mo>=0.25&&mo<=0.5?'right in the goal range':mo>0.5?'faster than the goal range':mo>=0?'a little under the goal range':'falling, below the goal range';
   return'<p class="cstat" style="margin-top:6px">Trend: <b>'+(mo>0?'+':'')+mo+' kg a month</b>, '+verdict+' of +0.25 to +0.5 (fitted to all '+wts.length+' weigh-ins).</p>'}
 function renderWeight(){const el=$('c-wt');if(!el)return;
-  if(!wts.length){el.innerHTML='<p class="empty">'+(WTL()?'Log a weigh-in once a week, on waking, to see your trend.':'Log a morning weigh-in once or twice a week to see your trend.')+'</p>';return}
+  if(!wts.length){el.innerHTML='<p class="empty">'+(WTL()?'Log a weigh-in every two weeks, on waking, to see your trend.':'Log a morning weigh-in once or twice a week to see your trend.')+'</p>';return}
   const l=latest(wts),f=wts[0],cut=iso(addDays(today,-6)),wk=wts.filter(w=>w.date>=cut),avg=wk.length?r1(wk.reduce((a,w)=>a+w.kg,0)/wk.length):null,diff=r1(l.kg-f.kg);
   el.innerHTML='<div class="big"><b class="num">'+l.kg+' kg</b><span>'+(l.approx?'about ':'')+vo2Label(l.date)+(wts.length>1?' · '+(diff===0?'same as ':(diff>=0?'+':'')+diff+' kg since ')+vo2Label(f.date):'')+(avg!=null&&wk.length>1?' · 7-day avg '+avg:'')+'</span></div>'+
-    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():WTL()?'<p class="msg" style="margin:0">One weigh-in a week is enough. The trend appears after four.</p>':'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
+    (wts.length>1?lineChart(wts.map(w=>({x:vo2Label(w.date),d:w.date,y:w.kg})),{label:'Body weight',span:2,unit:' kg'})+wtTrend():WTL()?'<p class="msg" style="margin:0">One weigh-in every two weeks is enough. The trend appears after three.</p>':'<p class="msg" style="margin:0">Your goal is more leg and calf muscle, so a slow climb of 0.25–0.5 kg a month with rising strength is the good kind of gain.</p>')}
 function rewardFor(lv){return rewards&&rewards.levels&&rewards.levels[lv]?String(rewards.levels[lv]):''}
 /* ---------- Stats tab (28 Nov 2026, Kishen's call, both apps): real numbers instead of XP, levels and badges.
    Everything is worked out from the saved days (logs), so all past training counts. Distance only counts when it was recorded. ---------- */
@@ -4050,7 +4050,7 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
     if(coach.rest!==true&&coach.key&&coach.key!==base.key&&SESS_KEYS.includes(coach.key))return planOfKey(coach.key,d)}
   return base}
 function weekOutcome(w){const c=weekCounts(weekSun(w));return c.done>=weekGoal(weekSun(w))?'win':c.done>=3?'hold':'lose'}
-function mvFree(d){const k=iso(d),l=logs[k];if(weekOf(d)<1||(MV_LOCK&&k>=MV_LOCK)||dayDiff(d,today)<0)return false;if(MV_LOCK_CLASS&&l&&l.class)return false;if(l&&MV_DONE.includes(l.status))return false;if(cur&&cur.date===k&&cur.status==='in_progress')return false;return mvKey(d)!=null}
+function mvFree(d){const k=iso(d),l=logs[k];if(weekOf(d)<1||(MV_LOCK&&k>=MV_LOCK)||(typeof MV_BLOCK==='function'&&MV_BLOCK(d))||dayDiff(d,today)<0)return false;if(MV_LOCK_CLASS&&l&&l.class)return false;if(l&&MV_DONE.includes(l.status))return false;if(cur&&cur.date===k&&cur.status==='in_progress')return false;return mvKey(d)!=null}
 function mvWarn(s,d){const ws=addDays(wkStart(s),-1),K=[...Array(9)].map((_,i)=>{const x=addDays(ws,i);return{x,k:mvKey(x)||'S'}});
   const a=K.findIndex(o=>iso(o.x)===iso(s)),b=K.findIndex(o=>iso(o.x)===iso(d));if(a<0||b<0)return[];const t=K[a].k;K[a].k=K[b].k;K[b].k=t;
   const out=[];for(let i=0;i<8;i++){const p=K[i],q=K[i+1];if(!(MV_HEAVY.has(p.k)&&MV_HEAVY.has(q.k)))continue;if(![a,b].some(j=>j===i||j===i+1))continue;
@@ -4116,7 +4116,7 @@ function calWeekHtml(){const ws=wkStart(CAL.anchor),w=weekOf(ws),we=addDays(ws,6
   const mvb=CAL.mv?'<div class="mvbar" role="status"><b>'+(CAL.mv.src?'Move '+esc(mvTitle(mvKey(parse(CAL.mv.src)),parse(CAL.mv.src)))+' to which day?':'Tap the session to move')+'</b><button type="button" class="ghost" data-mv="x">Cancel</button></div>':'';
   const canMv=!CAL.mv&&db&&[...Array(7)].some((_,i)=>mvCanSrc(addDays(ws,i))),canRs=!CAL.mv&&db&&mvResetOk(ws);
   const foot=(canMv||canRs)?'<div class="mvfoot">'+(canMv?'<button type="button" data-mv="start">Move a session</button>':'')+(canRs?'<button type="button" class="ghost" data-mv="reset">Put this week back</button>':'')+'</div>':'';
-  return nav+mvb+'<div class="cwk">'+rows+'</div>'+(CAL.mv&&CAL.mv.dst?mvConfirmHtml():'')+'<p class="cwsum">'+(n?dn+' of '+n+' sessions done'+(light(w)?' · lighter week':''):'No sessions this week')+((()=>{for(let i=0;i<7;i++){const x=addDays(ws,i);if(isCheckDay(x))return' · 4-week check-in on '+x.toLocaleDateString('en-GB',{weekday:'long'})}return''})())+(RACE&&w>=1&&w<=RACE_WEEKS?' · '+Math.max(0,dayDiff(parse(RACE),today))+' days to race day':'')+'</p>'+foot}
+  return nav+mvb+'<div class="cwk">'+rows+'</div>'+(CAL.mv&&CAL.mv.dst?mvConfirmHtml():'')+'<p class="cwsum">'+(n?dn+' of '+n+' sessions done'+(light(w)?' · lighter week':''):'No sessions this week')+((()=>{for(let i=0;i<7;i++){const x=addDays(ws,i);if(isCheckDay(x))return' · '+CHK_LBL+' check-in on '+x.toLocaleDateString('en-GB',{weekday:'long'})}return''})())+(RACE&&w>=1&&w<=RACE_WEEKS?' · '+Math.max(0,dayDiff(parse(RACE),today))+' days to race day':'')+'</p>'+foot}
 function renderReview(){
   const el=$('view-review');let L=logs,rep=blockRep,T=targets||RV_DEFAULT_T,w1,w2,isS=rvMode==='sample';
   if(isS){const s=sampleData();L=s.L;rep=s.rep;T=s.prev;w1=1;w2=4}
@@ -4162,7 +4162,7 @@ function mvConfirmHtml(){const m=CAL.mv,s=parse(m.src),d=parse(m.dst),ks=mvKey(s
   return'<div class="mvok" id="mvok"><h4 tabindex="-1">'+esc(ts)+' to '+esc(mvLbl(d))+'?</h4>'+
     (kd==='S'?'<p>'+esc(mvLbl(s))+' becomes a rest day.</p>':'<p>'+esc(td)+' moves to '+esc(mvLbl(s))+'.</p>')+
     (W.length?'<p class="w">Back to back: '+esc(W.join('; '))+'. Your plan keeps '+MV_APART+' apart so your legs recover.</p>':'')+
-    (chk?'<p class="n">The 4-week check-in stays on '+esc(mvLbl(chk))+'.</p>':'')+
+    (chk?'<p class="n">The '+CHK_LBL+' check-in stays on '+esc(mvLbl(chk))+'.</p>':'')+
     '<p class="n">Same exercises and weights. Your coach '+MV_COACH+'</p>'+
     '<div class="row"><button type="button" class="primary" data-mv="go">'+(W.length?'Move anyway':'Move it')+'</button><button type="button" data-mv="back">Pick another day</button></div></div>'}
 function winData(status,g0,g1){
@@ -4399,6 +4399,7 @@ const setsFor=(n,w)=>{setPhase(phaseW==null?w:phaseW);const b=X0[n]||X[n]||{s:3}
 const HEIGHT_M=1.67;
 const WT_GOAL='loss'; /* 7 Dec 2026, his call: fat loss, mainly lower-belly fat, with muscle kept; steers the weight trend wording */
 const bmiOf=kg=>kg>0?Math.round(kg/(HEIGHT_M*HEIGHT_M)*10)/10:null;
+const CHK_LBL='4-week'; /* what his check-in is called in shared text */
 const chkAfter=w=>w<4?0:(w%4===0?w:Math.floor(w/4)*4); /* which 4-week block a check-in belongs to */
 /* first check-in moved from Wed 11 Nov to Tue 24 Nov, end of November (his call, 9 Nov 21:04); it still counts as 'after-4'. 8 Dec dropped (his call, 9 Nov 21:09): next is Tue 5 Jan */
 const CHECK_SKIP=new Set(['2026-11-11','2026-12-08']),CHECK_ADD=new Set(['2026-11-24']);
