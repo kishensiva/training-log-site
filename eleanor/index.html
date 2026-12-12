@@ -2677,6 +2677,11 @@ html:has(.livebar):has(#restbar:not([hidden])){scroll-padding-bottom:250px}
 .cycadd label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .cycadd input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);padding:0 10px;font-size:15px}
 .cycadd button{grid-column:1/-1}
+.cycwhen{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.cycwhen .chip{min-height:44px}
+.cycpick{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.cycpick input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);padding:0 10px;font-size:15px}
+.cyclist .cycrow .linkb{min-height:44px;padding:0 4px}
+.cyaddb{width:100%;margin-top:10px;min-height:44px}
+.cycadd .ghost{min-height:44px}.cycadd .cyrm{color:var(--miss)}
 .rchart{width:100%;height:auto;display:block;margin:2px 0 6px}
 .rrow2{gap:12px}
 .rrow2>div{flex:1;min-width:0}
@@ -5657,25 +5662,52 @@ function renderRace(){const el=$('c-race');if(!el)return;const dl=Math.round((pa
   el.innerHTML=rows.join('')+racePlan()+'<p class="msg" style="margin:8px 0 0">Race: Sat 12 Dec.</p>'}
 /* Progress → Cycle: log period start and end, how she feels, and see the next one coming */
 const FEELS=[['cramps','Cramps','r'],['low','Low energy','w'],['bloat','Bloated','w'],['head','Headache','w'],['strong','Feeling strong','g']];
-function renderCycle(){const el=$('c-cyc');if(!el)return;const c=cycData(),open=c.periods.find(p=>p.start&&!p.end&&dayDiff(today,parse(p.start))<=10),cd=cycDay(today),nx=nextPeriod(),cy=cycOf(today),L=cycLen(),P=perLen(),ft=feelToday(),b=$('cycbadge');
+/* period tracker (13 Dec 2026, Kishen: she couldn't backdate her start): start/end as Today, Yesterday or a picked date;
+   Edit or Remove any logged period; Undo after every change; a start re-logged within 10 days of an open one moves it */
+let cycAsk=null,cycEdit=null;
+function renderCycle(){const el=$('c-cyc');if(!el)return;const c=cycData(),open=c.periods.find(p=>p.start&&!p.end&&dayDiff(today,parse(p.start))<=10),cd=cycDay(today),nx=nextPeriod(),cy=cycOf(today),L=cycLen(),P=perLen(),ft=feelToday(),b=$('cycbadge'),T=iso(today);
   if(b)b.textContent=cd?'Day '+cd:'';
   const now=cy&&cy.k==='p'?(cy.t.split(' · ')[0]+' · day '+cy.day):cy&&cy.k==='l'?'Week before your period':'Your strong weeks';
   let h='<div class="cycnow"><b>'+esc(now)+'</b><small>'+(nx?'Next period expected '+DN[parse(nx.start).getDay()]+' '+short(parse(nx.start))+' ('+Math.max(0,dayDiff(parse(nx.start),today))+' days)':'')+'</small></div>';
-  h+='<div class="cycbtns">'+(open?'<button class="primary" data-cy="end">Period ended today</button>':'<button class="primary" data-cy="start">Period started today</button>')+'</div>';
+  const kind=open?'end':'start',ask=cycAsk===kind;
+  h+='<div class="cycbtns"><button class="primary" data-cy="'+kind+'" aria-expanded="'+ask+'">'+(open?'Period ended':'Period started')+'</button>';
+  if(ask){const mn=open?open.start:'';h+='<div class="cycwhen" role="group" aria-label="When?"><button type="button" class="chip" data-cyd="today">Today</button>'+(!open||iso(addDays(today,-1))>=open.start?'<button type="button" class="chip" data-cyd="yesterday">Yesterday</button>':'')+
+    '<label class="cycpick"><span>Another day</span><input type="date" id="cyPick" max="'+T+'"'+(mn?' min="'+mn+'"':'')+' value="'+T+'"></label><button type="button" class="chip" data-cyd="pick">Save</button></div>'}
+  h+='</div>';
   h+='<h3 class="sub">How do you feel today?</h3><div class="chips">'+FEELS.map(([k,t,cl])=>'<button type="button" class="chip '+cl+'" data-cyf="'+k+'" aria-pressed="'+ft.includes(k)+'">'+t+'</button>').join('')+'</div>';
-  h+='<h3 class="sub">Your periods</h3><div class="cyclist">'+(c.periods.length?c.periods.map((p,i)=>({p,i})).sort((a,b)=>a.p.start<b.p.start?1:-1).map(({p,i})=>'<div class="cycrow"><span>'+short(parse(p.start))+' – '+(p.end?short(parse(p.end))+' · '+(dayDiff(parse(p.end),parse(p.start))+1)+' days':dayDiff(today,parse(p.start))<=10?'ongoing':'end not logged')+'</span><button class="linkb" data-cydel="'+i+'" aria-label="Remove this period">Remove</button></div>').join(''):'<p class="msg" style="margin:0">Nothing logged yet. Until you do, the dates you gave stand in: 23–27 Oct, 18–22 Nov, 14–18 Dec.</p>')+'</div>';
-  h+='<details class="how"><summary>Add or fix dates</summary><div class="cycadd"><label>Start<input type="date" id="cyS" max="'+iso(today)+'"></label><label>End<input type="date" id="cyE" max="'+iso(today)+'"></label><button type="button" data-cy="add">Save dates</button></div></details>';
+  const ed=(st,en,isNew)=>'<div class="cycadd"><label>Start<input type="date" id="cyES" max="'+T+'" value="'+(st||'')+'"></label><label>End (if it\'s over)<input type="date" id="cyEE" max="'+T+'" value="'+(en||'')+'"></label>'+
+    '<button type="button" class="primary" data-cysave="1">Save</button>'+(isNew?'':'<button type="button" class="ghost cyrm" data-cyrm="1">Remove this period</button>')+'<button type="button" class="ghost" data-cycancel="1">Cancel</button></div>';
+  h+='<h3 class="sub">Your periods</h3><div class="cyclist">'+(c.periods.length?c.periods.slice().sort((a,b)=>a.start<b.start?1:-1).map(p=>'<div class="cycrow"><span>'+short(parse(p.start))+' – '+(p.end?short(parse(p.end))+' · '+(dayDiff(parse(p.end),parse(p.start))+1)+' days':dayDiff(today,parse(p.start))<=10?'ongoing':'end not logged')+'</span>'+
+      (cycEdit===p.start?'':'<button type="button" class="linkb" data-cyedit="'+p.start+'" aria-label="Edit the period from '+short(parse(p.start))+'">Edit</button>')+'</div>'+(cycEdit===p.start?ed(p.start,p.end,false):'')).join(''):'<p class="msg" style="margin:0">Nothing logged yet. Until you do, the dates you gave stand in: 23–27 Oct, 18–22 Nov, 14–18 Dec.</p>')+'</div>';
+  h+=cycEdit==='new'?'<h3 class="sub">Add a past period</h3>'+ed('','',true):'<button type="button" class="ghost cyaddb" data-cyadd="1">Add a past period</button>';
   h+='<p class="msg" style="margin:8px 0 0">Average cycle '+L+' days · period '+P+' days'+(cycStarts().length>=2?' (from your dates)':' (from what you told us)')+'. Predicted dates are estimates only. Your plan adjusts once you log your period.</p>';
   el.innerHTML=h}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cy],[data-cyf],[data-cydel]');if(!b||!b.closest('#cyccard'))return;
-  cyc=JSON.parse(JSON.stringify(cycData()));cyc.days=cyc.days||{};const t=iso(today);
-  if(b.dataset.cy==='start'){cyc.periods.forEach(p=>{if(p.start&&!p.end)p.end=iso(addDays(parse(p.start),perLen()-1))});if(!cyc.periods.some(p=>p.start===t))cyc.periods.push({start:t});toast('Logged. Your plan adjusts around it')}
-  else if(b.dataset.cy==='end'){const o=cyc.periods.find(p=>p.start&&!p.end);if(o)o.end=t<o.start?o.start:t;toast('Logged')}
-  else if(b.dataset.cy==='add'){const a=$('cyS').value,z=$('cyE').value;if(!a){toast('Pick the start date first');return}if(z&&z<a){toast('The end date is before the start');return}
-    const ex=cyc.periods.find(p=>p.start===a);if(ex){if(z)ex.end=z}else cyc.periods.push(z?{start:a,end:z}:{start:a});toast('Saved')}
-  else if(b.dataset.cydel!=null){cyc.periods.splice(+b.dataset.cydel,1)}
-  else if(b.dataset.cyf){const k=b.dataset.cyf,a=cyc.days[t]||[];cyc.days[t]=a.includes(k)?a.filter(x=>x!==k):a.concat([k]);if(!cyc.days[t].length)delete cyc.days[t]}
-  cycSave();renderCycle();if(mode==='preview'){loadSession();renderSession()}renderTop()});
+/* a period's days for overlap checks: open ones count to their expected end (or today) */
+function cycSpan(p){return[p.start,p.end||iso(addDays(parse(p.start),Math.max(perLen(),dayDiff(today,parse(p.start))+1)-1))]}
+function cycClash(st,en,skip){const e2=en||st;return cycData().periods.find(p=>p!==skip&&p.start&&(()=>{const[a,z]=cycSpan(p);return st<=z&&e2>=a})())}
+function cycApply(fn,msg){const prev=JSON.parse(JSON.stringify(cycData()));cyc=JSON.parse(JSON.stringify(prev));cyc.days=cyc.days||{};
+  const err=fn(cyc);if(err){cyc=prev;toast(err);return false}
+  cycAsk=null;cycEdit=null;cycSave();cycRefresh();toast(msg,{undo:()=>{cyc=prev;cycSave();cycRefresh();toast('Undone')}});return true}
+function cycRefresh(){renderCycle();try{if(mode==='preview'){loadSession();renderSession()}renderTop()}catch(e){}}
+function cycLogStart(d){return cycApply(c=>{const near=c.periods.find(p=>p.start&&!p.end&&Math.abs(dayDiff(parse(d),parse(p.start)))<=10);
+    if(near){near.start=d;return}
+    const hit=c.periods.find(p=>p.start&&p.end&&d>=p.start&&d<=p.end);if(hit)return'That day is inside your period from '+short(parse(hit.start))+'. Tap Edit on it instead';
+    c.periods.forEach(p=>{if(p.start&&!p.end&&p.start<d)p.end=iso(addDays(parse(p.start),Math.min(perLen(),dayDiff(parse(d),parse(p.start)))-1))});
+    c.periods.push({start:d})},'Logged: started '+short(parse(d))+'. Your plan adjusts around it')}
+function cycLogEnd(d){return cycApply(c=>{const o=c.periods.filter(p=>p.start&&!p.end).sort((a,b)=>a.start<b.start?1:-1)[0];if(!o)return'No open period to end';if(d<o.start)return'That\'s before it started ('+short(parse(o.start))+')';o.end=d},'Logged: ended '+short(parse(d)))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cy],[data-cyd],[data-cyf],[data-cyedit],[data-cyadd],[data-cysave],[data-cyrm],[data-cycancel]');if(!b||!b.closest('#cyccard'))return;const T=iso(today),D=b.dataset;
+  if(D.cy){cycAsk=cycAsk===D.cy?null:D.cy;cycEdit=null;renderCycle();return}
+  if(D.cyd){const d=D.cyd==='today'?T:D.cyd==='yesterday'?iso(addDays(today,-1)):(($('cyPick')||{}).value||'');if(!d){toast('Pick a date first');return}if(d>T){toast('That date is in the future');return}
+    (cycData().periods.find(p=>p.start&&!p.end&&dayDiff(today,parse(p.start))<=10)?cycLogEnd:cycLogStart)(d);return}
+  if(D.cyedit){cycEdit=D.cyedit;cycAsk=null;renderCycle();return}
+  if(D.cyadd){cycEdit='new';cycAsk=null;renderCycle();return}
+  if(D.cycancel){cycEdit=null;renderCycle();return}
+  if(D.cyrm){const k=cycEdit;cycApply(c=>{c.periods=c.periods.filter(p=>p.start!==k)},'Removed the period from '+short(parse(k)));return}
+  if(D.cysave){const st=($('cyES')||{}).value||'',en=($('cyEE')||{}).value||'',k=cycEdit;
+    if(!st){toast('Pick the start date first');return}if(st>T||(en&&en>T)){toast('That date is in the future');return}if(en&&en<st){toast('The end date is before the start');return}
+    cycApply(c=>{const me=k==='new'?null:c.periods.find(p=>p.start===k);const cl=cycClash(st,en,me);if(cl)return'Those dates overlap your period from '+short(parse(cl.start))+'. Edit that one instead';
+      if(me){me.start=st;if(en)me.end=en;else delete me.end}else c.periods.push(en?{start:st,end:en}:{start:st})},k==='new'?'Added the period from '+short(parse(st)):'Saved');return}
+  if(D.cyf){cyc=JSON.parse(JSON.stringify(cycData()));cyc.days=cyc.days||{};const k=D.cyf,a=cyc.days[T]||[];cyc.days[T]=a.includes(k)?a.filter(x=>x!==k):a.concat([k]);if(!cyc.days[T].length)delete cyc.days[T];cycSave();cycRefresh()}});
 /* race times: one small line per leg, faster is higher */
 function raceSeries(names){const out=[];Object.keys(logs).sort().forEach(d=>{let best=0;(logs[d].exercises||[]).forEach(e=>{if(names.includes(e.name))(e.sets||[]).forEach(z=>{if(z.done&&z.reps>0)best=best?Math.min(best,+z.reps):+z.reps})});if(best)out.push({d,t:best})});return out}
 function raceChart(sr){if(sr.length<2)return'';const W=300,H=70,lo=Math.min(...sr.map(p=>p.t)),hi=Math.max(...sr.map(p=>p.t)),sp=Math.max(5,hi-lo),x=i=>12+i*(W-24)/(sr.length-1),y=t=>8+(t-lo)/sp*(H-32);
