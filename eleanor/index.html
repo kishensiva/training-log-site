@@ -4743,6 +4743,8 @@ function feelToday(){return((cycData().days||{})[iso(today)])||[]}
    (12 Dec 23:58, Kishen: 4 days + 3 free): rest, or she taps an extra: Run, Easy cardio, Arms & shoulders, Core, Flexibility.
    Restart weeks 14 and 21 Dec: 2 sets, moderate. Holidays 18-22 Dec and 27 Dec-3 Jan: nothing planned.
    Build from 4 Jan: 3 sets. Her cycle still trims a set the week before her period and goes by feel during it. ---------- */
+/* 13 Dec 2026: same core move as his app */
+if(!X['Hanging knee raise'])X['Hanging knee raise']={s:3,lo:8,hi:12,rest:45,m:['Core'],st:0,seed:0,bw:1,cue:'Captain\'s chair or hanging from a bar, shoulders down. Raise your knees to hip height without swinging, lower slowly'};
 const FL_FROM='2026-12-13',FL_BUILD='2027-01-04';
 const HOLIDAYS=[['2026-12-18','2026-12-22','Kuching'],['2026-12-27','2027-01-03','Year-end break']];
 const isHoliday=d=>{const k=iso(d);return HOLIDAYS.find(([a,b])=>k>=a&&k<=b)||null};
@@ -5285,6 +5287,7 @@ $('session').addEventListener('click',e=>{
   if(a==='later'){ssUnlink(cur.exercises[ei]);const m=cur.exercises.splice(ei,1)[0];m.later=true;cur.exercises.push(m);swapOpen=-1;persist();renderSession();toast(m.name+' moved to the end');return}
   if(a==='swapto'){doSwap(ei,b.dataset.n);return}
   if(a==='addexopen'){addOpen=!addOpen;addQ='';if(!addOpen)ssPend=null;renderSession();if(addOpen)setTimeout(()=>{const c=$('addexcard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+  if(a==='addbrowse'){addQ=b.dataset.v;const q=document.querySelector('#session [data-addq]');if(q)q.value=addQ;renderAddList();return}
   if(a==='addexto'){addExercise(b.dataset.n);return}
   /* chips update in place: re-drawing the list here used to fold the 'add your own' box shut */
   if(a==='addunit'){addC.unit=b.dataset.v;document.querySelectorAll('#session [data-a="addunit"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===addC.unit)));return}
@@ -5508,7 +5511,7 @@ let ssOpen=-1,ssQ='',ssPend=null;
 function cgMembers(ei){const e=cur.exercises[ei];if(!e||!e.cg)return[];return cur.exercises.map((o,i)=>o.cg===e.cg?i:-1).filter(i=>i>=0)}
 function cgL(ei){const m=cgMembers(ei);return m.length>1?'<span class="ssl">'+(m.indexOf(ei)+1)+'</span>':''}
 /* superset hand-off: glide the page to the partner's next set, slide its card in, and flag where you're going */
-const ADDMUS=['Quads','Hamstrings','Glutes','Calves','Back','Chest','Shoulders','Biceps','Triceps','Core','Grip'];
+const ADDMUS=['Quads','Hamstrings','Glutes','Calves','Back','Chest','Shoulders','Biceps','Triceps','Core','Grip'];const ADDBROWSE=true; /* 13 Dec 2026: browse the whole list by muscle, like his */
 $('session').addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-adddet]'))addDet=d.open},true);
 $('session').addEventListener('input',e=>{const q=e.target.closest('input[data-addq]');if(q){addQ=q.value;renderAddList();return}
   const sq=e.target.closest('input[data-ssq]');if(sq){ssQ=sq.value;const l=$('sslist');if(l)l.innerHTML=ssListInner(+sq.dataset.e);return}
