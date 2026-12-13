@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '0383f62136', seen: '0383f62136', away: 0 };
+  const U = window.__upd = { mine: 'ff40ddaf18', seen: 'ff40ddaf18', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3400,6 +3400,11 @@ function gFlags(r,day){const f=[],d=day||iso(sel);if(!r)return f;
   return f}
 function verdictOf(r){if(r&&['go','trim','recover'].includes(r.override))return r.override; /* his own call (Kishen's app, 19 Nov) beats the numbers */
   if(!r||(!r.quick&&r.sleep==null&&r.tr==null&&!r.legs&&!r.stress&&!GK.some(k=>typeof r[k]==='number')))return null;
+  /* 14 Dec 2026 (his ask): just after midnight Garmin syncs the new day with only yesterday's stress (maybe resting HR,
+     Body Battery). That alone makes no call: wait for the night (sleep, HRV, Training Readiness) or for something he says himself */
+  {const au=r.auto||[],own=r.quick||r.legs||r.drinks||(r.stress&&!au.includes('stress'))||(r.sleep!=null&&!au.includes('sleep')),
+     night=typeof r.sleepScore==='number'||typeof r.hrv==='number'||r.tr!=null||(r.sleep!=null&&au.includes('sleep'));
+   if(!own&&!night)return null}
   const g=gFlags(r);
   if(r.quick==='wrecked'||g.some(x=>x[0]==='recover')||g.length>=3)return'recover';
   return g.length?'trim':'go'}
