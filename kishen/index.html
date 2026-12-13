@@ -89,7 +89,7 @@ html.kin-on,html.kin-on body{overflow:hidden!important;scrollbar-width:none}html
     }
     function finish(fade) {
       if (done) return; done = true; clearInterval(ti);
-      const bye = () => { el.remove(); st.remove(); document.documentElement.classList.remove('kin-on'); window.__introOn = false; try { window.dispatchEvent(new Event('introdone')) } catch (e) {} };
+      const bye = () => { el.remove(); st.remove(); document.documentElement.classList.remove('kin-on'); try { const pg = document.querySelector('.wrap'); if (pg) pg.style.removeProperty('transform-origin') } catch (e) {} window.__introOn = false; try { window.dispatchEvent(new Event('introdone')) } catch (e) {} };
       if (fade) { const a = anim(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); if (a) a.onfinish = bye; else bye() } else bye();
     }
     el.addEventListener('click', () => finish(true));
@@ -2949,6 +2949,8 @@ html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight
 .cwn i.str{background:linear-gradient(135deg,var(--n-str),var(--n-str2));color:#fff}
 .cwn i.del{background:linear-gradient(135deg,var(--n-del),var(--n-del2));color:#06261e}
 .ody-orb{background:none!important;box-shadow:inset 0 0 0 3px var(--fg)!important}.ody-orb::after{display:none!important}   /* 13 Dec 2026: plain ring, like the logo (his call) */
+html.cal-open .nav{z-index:46}   /* 13 Dec 2026: the tab bar stays reachable under the calendar */
+#calsheet .in{position:relative;padding-top:24px}#calsheet .in::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line,rgba(127,127,127,.35))}   /* grab handle: swipe down to close */
 </style>
 
 <div class="wrap" role="main">
@@ -3105,7 +3107,7 @@ html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight
   </div>
 </div>
 
-<script>
+<script>window.__hist=window.history</script><script>
 /* ---------- Per-person settings: what makes this Kishen's app. Shared functions (shared/core.js) read these. ---------- */
 /* plan keys a coach/today swap or a moved day may use (effPlan) */
 const SESS_KEYS=['A','C','U','B','L','G','F','M','Z'];
@@ -3842,10 +3844,25 @@ function mvResetOk(ws){const A=mvWeekApp(ws);return A.length&&A.every(x=>{const 
 function calStatus(i,d){if(CST[i.st])return[i.st,CST[i.st]];if(i.today&&i.p.type!=='rest')return['today','Today'];if(i.p.type==='rest'||i.p.optional)return['',''];return['',dayDiff(d,today)>0?'Planned':'']}
 function renderCal(){const o=$('calsheet');if(!o)return;o.querySelectorAll('.calseg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.calm===CAL.mode)));
   o.querySelector('#calbody').innerHTML=CAL.mode==='week'?calWeekHtml():calMonthHtml()}
-function openCal(){const op=document.activeElement,old=$('calsheet');if(old)old.remove();CAL.anchor=new Date(sel);CAL.pick=null;CAL.mv=null;
+function openCal(){const op=document.activeElement,old=$('calsheet');let keep=false;if(old){if(old._drop)keep=old._drop();else old.remove()}CAL.anchor=new Date(sel);CAL.pick=null;CAL.mv=null;
   const w=document.createElement('div');w.id='calsheet';w.className='evsheet calsheet';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','calh');
   w.innerHTML='<div class="in"><div class="ch"><h3 id="calh" tabindex="-1">Calendar view</h3><button type="button" class="ghost" id="calX" style="min-height:40px;padding:2px 14px">Close</button></div><div class="calseg" role="tablist" aria-label="View"><button type="button" role="tab" data-calm="week">Week</button><button type="button" role="tab" data-calm="month">Month</button></div><div id="calbody" style="display:flex;flex-direction:column;gap:10px"></div></div>';
-  document.body.appendChild(w);const close=()=>{w.remove();try{op&&op.focus()}catch(_){}};w._close=close;
+  document.body.appendChild(w);
+  /* 13 Dec 2026 (Kishen): leaving the calendar shouldn't need the Close button at the top. The tab bar stays visible under the
+     sheet (tap Today or any tab; Calendar again just closes it), a swipe down closes it, and the phone's back gesture closes it. */
+  const nav=document.getElementById('nav'),nh=nav?nav.getBoundingClientRect().height:0;if(nh){w.style.bottom=nh+'px';document.documentElement.classList.add('cal-open')}
+  let gone=false,pushed=keep;if(!keep)try{(window.__hist||window.history).pushState({calsheet:1},'');pushed=true}catch(_){}
+  const onPop=()=>{pushed=false;close()};window.addEventListener('popstate',onPop);
+  const onTab=e=>{const b=e.target.closest('button');if(!b||!nav.contains(b))return;close();if(b.id==='tab-cal'){e.preventDefault();e.stopImmediatePropagation()}};
+  if(nav)nav.addEventListener('click',onTab,true);
+  const close=()=>{if(gone)return;gone=true;window.removeEventListener('popstate',onPop);if(nav)nav.removeEventListener('click',onTab,true);document.documentElement.classList.remove('cal-open');
+    w.remove();if(pushed){pushed=false;try{(window.__hist||window.history).back()}catch(_){}}try{op&&op.focus({preventScroll:true})}catch(_){}};w._close=close;
+  w._drop=()=>{gone=true;window.removeEventListener('popstate',onPop);if(nav)nav.removeEventListener('click',onTab,true);document.documentElement.classList.remove('cal-open');w.remove();return pushed};   /* reopened: hand the history entry on */
+  {const inn=w.querySelector('.in');let y0=null,dy=0,t0=0;
+   inn.addEventListener('touchstart',e=>{if(inn.scrollTop>0||e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();inn.style.transition='none'},{passive:true});
+   inn.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||inn.scrollTop>0){inn.style.transform='';return}inn.style.transform='translateY('+dy+'px)'},{passive:true});
+   inn.addEventListener('touchend',()=>{if(y0==null)return;const fast=dy>40&&Date.now()-t0<250;y0=null;inn.style.transition='transform .22s cubic-bezier(.16,1,.3,1)';
+     if(dy>110||fast){inn.style.transform='translateY(100%)';setTimeout(close,180)}else inn.style.transform=''},{passive:true})}
   w.addEventListener('keydown',evTrap);w.addEventListener('click',e=>{if(e.target===w){close();return}
     const m=e.target.closest('[data-calm]');if(m){CAL.mode=m.dataset.calm;CAL.pick=null;CAL.mv=null;renderCal();return}
     const n=e.target.closest('[data-calnav]');if(n){const k=+n.dataset.calnav;CAL.anchor=CAL.mode==='week'?addDays(CAL.anchor,7*k):new Date(CAL.anchor.getFullYear(),CAL.anchor.getMonth()+k,1);CAL.pick=null;CAL.mv=null;renderCal();return}
