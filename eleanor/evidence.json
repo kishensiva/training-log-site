@@ -51,6 +51,55 @@
    ]
   },
   {
+   "title": "Your blocks",
+   "items": [
+    {
+     "id": "phases",
+     "title": "Hypertrophy, strength and deload blocks",
+     "rule": "From 4 January your weeks run in a 7-week cycle: 4 weeks hypertrophy, 2 weeks strength, 1 deload week, then it repeats. Hypertrophy: 8–12 reps on the big lifts, 10–15 on arms and shoulders, 1–2 reps left. Strength: incline and machine presses, shoulder presses, pulldown, rows, leg press, hip thrust and Romanian deadlift go to 6–8 reps with 2–3 minutes rest; arm and shoulder isolation stays at 10–15. When the rep range changes, the app works out your new weight from your best recent set.",
+     "finding": "Muscle grows about equally across a wide range of loads when sets are taken close to failure, so most of your weeks are in the hypertrophy range that builds the shape in your arms, shoulders and back (Schoenfeld 2017). Heavier sets build more strength than moderate ones with the same number of sets (Schoenfeld 2016), and planned changes in load build more strength than a fixed plan, with no difference in muscle size (Moesgaard 2022). Keeping strength up while eating less helps keep the muscle you have, so the weight you lose is mostly fat (Longland 2016).",
+     "sources": [
+      {
+       "cite": "Schoenfeld, Grgic, Ogborn & Krieger 2017, J Strength Cond Res 31:3508 (meta-analysis)",
+       "q": "Schoenfeld 2017 strength and hypertrophy adaptations between low- vs high-load resistance training meta-analysis"
+      },
+      {
+       "cite": "Schoenfeld, Contreras, Vigotsky & Peterson 2016, J Sports Sci Med 15:715",
+       "q": "Schoenfeld differential effects heavy versus moderate loads strength hypertrophy resistance-trained men"
+      },
+      {
+       "cite": "Moesgaard et al. 2022, Sports Med 52:1647 (meta-analysis)",
+       "q": "Moesgaard effects of periodization strength muscle hypertrophy volume-equated meta-analysis"
+      },
+      {
+       "cite": "Longland et al. 2016, Am J Clin Nutr 103:738",
+       "q": "Longland 2016 higher compared with lower dietary protein during an energy deficit combined with intense exercise lean body mass gain"
+      }
+     ],
+     "grade": "moderate",
+     "note": "Blocks help strength more than size. The 4-2-1 split, with most weeks in hypertrophy for her goal, is Kishen's choice (13 Dec 2026); the evidence supports the idea, not these exact lengths."
+    },
+    {
+     "id": "deload",
+     "title": "Deload weeks",
+     "rule": "Every 7th week is a deload: same exercises, half the sets (rounded up), about 10% lighter, and 3–4 reps left on every set. Finishers are short and easy, and the Saturday run is 25 min easy. You keep training; it's never a week off. Deload sessions don't count as your last proper session when the app sets your next weights.",
+     "finding": "An international panel of strength and physique coaches defined a deload as a planned period of less training to shed fatigue and prepare for the next block, usually every 4–8 weeks (Bell 2023). In trained adults, a full week off mid-program didn't add muscle and came with smaller lower-body strength gains than training straight through (Coleman 2024), which is why a deload reduces the training rather than stopping it.",
+     "sources": [
+      {
+       "cite": "Bell et al. 2023, Sports Med Open 9:87 (Delphi consensus)",
+       "q": "Bell integrating deloading strength physique sports training Delphi consensus"
+      },
+      {
+       "cite": "Coleman et al. 2024, PeerJ 12:e16777",
+       "q": "Coleman 2024 gaining more from doing less deload resistance training"
+      }
+     ],
+     "grade": "limited",
+     "note": "Half the sets and 10% lighter is the coach's call; the evidence says reduce, don't stop. Training while eating less builds up fatigue, so hers come at the 7-week mark."
+    }
+   ]
+  },
+  {
    "title": "Your cycle",
    "items": [
     {
