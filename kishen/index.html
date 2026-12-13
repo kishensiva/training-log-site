@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '06a5da8f88', seen: '06a5da8f88', away: 0 };
+  const U = window.__upd = { mine: '1e7f9f5dd4', seen: '1e7f9f5dd4', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -2984,6 +2984,36 @@ html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight
 .ody-orb{background:none!important;box-shadow:inset 0 0 0 3px var(--fg)!important}.ody-orb::after{display:none!important}   /* 13 Dec 2026: plain ring, like the logo (his call) */
 html.cal-open .nav{z-index:46}   /* 13 Dec 2026: the tab bar stays reachable under the calendar */
 #calsheet .in{position:relative;padding-top:24px}#calsheet .in::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line,rgba(127,127,127,.35))}   /* grab handle: swipe down to close */
+/* Today, option C (13 Dec 2026): key lift on the session card, other exercises as tags, one slim line on top */
+.hero .klift{margin:12px 0 0;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.06)}
+.hero .klift .kk{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--pc,#b07cff)}
+.hero .klift .kname{font-size:22px;font-weight:700;margin-top:4px;line-height:1.2}
+.hero .klift p{margin:6px 0 0;font-size:14px;color:var(--hero-muted,#a3a8b3)}
+.hero .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.hero .kst small{display:block;font-size:11px;color:var(--hero-muted,#a3a8b3)}
+.hero .kst b{display:block;font-family:var(--display,'Barlow Condensed'),sans-serif;font-weight:800;font-size:26px;line-height:1.1;white-space:nowrap}
+.hero .kst b.up{color:#5cf2c4}.hero .kst b.dn{color:#ff6a3d}
+.hero .kspark{display:block;width:100%;height:34px;margin-top:6px;overflow:visible}
+.hero .kspark polyline{fill:none;stroke:var(--pc,#b07cff);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hero .kspark circle{fill:var(--pc,#b07cff)}
+.hero .kchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.hero .kchip{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 10px;font-size:12.5px;line-height:1.2}
+#kstats,#xpc.pk{display:block!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+#kstats[hidden],#xpc.pk[hidden]{display:none!important}
+.tdline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft,#141519);border-radius:16px;padding:10px 14px;font-size:14px}
+.tdline .tdv{padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px}
+.tdv-go{background:rgba(0,217,165,.16);color:#00a37c}.tdv-trim{background:rgba(255,170,0,.16);color:#b77400}.tdv-recover{background:rgba(255,59,92,.14);color:#d61f44}
+@media (prefers-color-scheme:dark){.tdv-go{color:#5cf2c4}.tdv-trim{color:#ffc24d}.tdv-recover{color:#ff6a7f}}
+.tdline .tdw{margin-left:auto;color:var(--muted)}
+.hero .kst b.ktr{font-size:21px;line-height:1.35;border:0;padding:0;background:none}
+/* Today C: the day's session comes first, right under the week strip; the briefing and the check-in follow it */
+#view-today>*{order:6}
+#view-today>#strip,#view-today>.calbtn{order:0}
+#view-today>#achv,#view-today>#patchn{order:1}
+#view-today>#session{order:2}
+#view-today>#gbrief,#view-today>#ebrief{order:3}
+#view-today>#ready{order:4}
+body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view="today"]) #xpc.pk{display:none!important}
 </style>
 
 <div class="wrap" role="main">
@@ -4461,6 +4491,33 @@ function renderInsights(){const el=$('c-ins'),I=insItems();
   if(pp&&mode==='preview'&&dayDiff(sel,today)===0){t.innerHTML='<div class="note insnote"><span><b>Your coach suggests:</b> '+esc(pp.title||TECH[pp.technique][0])+'. It only starts if you say yes.</span><button type="button" class="linkb" id="insMore" style="align-self:flex-start">See the suggestion</button></div>';$('insMore').onclick=()=>{setPT('coach');setView('prog');setTimeout(()=>{try{$('propcard').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80)};return}const top=I.find(i=>i.kind==='risk'||i.kind==='watch');
   t.innerHTML=top&&mode==='preview'&&dayDiff(sel,today)===0?'<div class="note '+(top.kind==='risk'?'recover':'trim')+' insnote"><span><b>Coach is watching:</b> '+esc(top.title)+(top.action?'. '+esc(top.action):'')+'</span><button type="button" class="linkb" id="insMore" style="align-self:flex-start">See the watchlist</button></div>':'';
   const m=$('insMore');if(m)m.onclick=()=>{setPT('coach');setView('prog');setTimeout(()=>{try{$('inscard').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80)}}
+/* Today, option C (13 Dec 2026): the session card leads with one key lift, the first weighted lift in today's plan with
+   history (the plan puts the main lift first): last time and best (kg × reps, the set with the highest estimated 1RM), and the
+   trend of each session's best set. The other exercises follow as tags. Top tiles become one slim line (tdLine). */
+function kBest(sets){const K=s=>+kgOf(s)||0,R=s=>+repsOf(s)||0;return(sets||[]).reduce((a,s)=>e1rm(K(s),R(s))>e1rm(K(a),R(a))?s:a,{kg:0,reps:0})}
+function kSet(s){return(Math.round((+kgOf(s)||0)*100)/100)+' &times; '+(+repsOf(s)||0)}
+function keyLift(ex,date){
+  const W=(ex||[]).filter(e=>{const x=X[e.name]||{};return!x.bw&&!x.add&&!x.unit&&!(x.m||[]).some(m=>['Core','Grip','Calves','Shins'].includes(m))});
+  const H=n=>history(n,date).filter(h=>h.sets.some(s=>+kgOf(s)>0&&+repsOf(s)>0));   /* sessions with a real weight logged */
+  const e=W.find(e=>H(e.name).length)||W[0];   /* the first weighted lift with history; none yet: the first one, as a baseline */
+  if(!e)return null;const hs=H(e.name).slice(0,8);if(!hs.length)return{name:e.name,nw:true};
+  const ord=hs.slice().reverse(),pts=ord.map(h=>{const b=kBest(h.sets);return e1rm(+kgOf(b)||0,+repsOf(b)||0)}),n=pts.length;
+  let trend='&rarr; Steady',dir=0;
+  if(n>=2&&pts[n-1]>pts[n-2]+0.05){let i=n-1;while(i>0&&pts[i]>=pts[i-1]-0.05)i--;const wk=Math.max(1,Math.round((parse(ord[n-1].date)-parse(ord[i].date))/(7*864e5)));trend='&uarr; '+wk+' wk';dir=1}
+  else if(n>=2&&pts[n-1]<pts[n-2]-0.05){trend='&darr; Dip';dir=-1}
+  return{name:e.name,last:kBest(hs[0].sets),best:kBest(hs.flatMap(h=>h.sets)),trend,dir,pts}}
+function keyLiftHtml(ex,date){const k=keyLift(ex,date);if(!k)return'';
+  const others=(ex||[]).filter(e=>e.name!==k.name),chips=others.length?'<div class="kchips">'+others.map(e=>'<span class="kchip">'+esc(e.name)+'</span>').join('')+'</div>':'';
+  if(k.nw)return'<div class="klift knew"><div class="kk">Key lift</div><div class="kname">'+esc(k.name)+'</div><p>New lift: today sets your baseline.</p></div>'+chips;
+  const lo=Math.min(...k.pts),hi=Math.max(...k.pts),sp=hi-lo||1,P=k.pts.length>1?k.pts.map((v,i)=>[i/(k.pts.length-1)*300,46-(v-lo)/sp*36]):[[0,28],[300,28]],L=P[P.length-1];
+  return'<div class="klift"><div class="kk">Key lift</div><div class="kname">'+esc(k.name)+'</div><div class="kgrid">'+
+    '<div class="kst"><small>Last time</small><b class="num">'+kSet(k.last)+'</b></div><div class="kst"><small>Best</small><b class="num">'+kSet(k.best)+'</b></div>'+
+    '<div class="kst"><small>Trend</small><b class="ktr '+(k.dir>0?'up':k.dir<0?'dn':'')+'">'+k.trend+'</b></div></div>'+
+    '<svg class="kspark" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/><circle cx="'+L[0].toFixed(1)+'" cy="'+L[1].toFixed(1)+'" r="5"/></svg></div>'+chips}
+function tdLine(){try{const r=((logs[iso(sel)]||{}).readiness)||{},v=verdictOf(r),wc=weekCounts(today),wg=weekGoal(today),bits=[];
+  if(typeof r.sleepScore==='number')bits.push('Sleep '+r.sleepScore);if(typeof r.hrv==='number')bits.push('HRV '+r.hrv);
+  return'<div class="tdline" id="tdline">'+(v?'<span class="tdv tdv-'+v+'">'+({go:'Go',trim:'Trim',recover:'Recovery'})[v]+'</span>':'')+
+    (bits.length?'<span class="tdb">'+bits.join(' · ')+'</span>':'')+'<span class="tdw num">'+Math.min(wc.done,wg)+' of '+wg+' this week</span></div>'}catch(e){return''}}
 /* this app's wording for shared functions (src/shared/core.js uses TXT.<name>) */
 const TXT={
   weekCounts:'L',
@@ -5098,7 +5155,7 @@ function renderPreview(el){
   const mins=Math.round(ex.reduce((a,e)=>{const x=X[e.name]||{rest:90};return a+e.sets.length*((x.rest||60)+40)},0)/300)*5+8+(lightDay?35:0);
   const mus=[...new Set(ex.flatMap(e=>(X[e.name]||{m:[]}).m))].filter(m=>!['Grip','Core','Shins','Shoulders'].includes(m)).slice(0,3);
   const yst=stateOf(addDays(sel,-1)),missedY=isToday&&(yst==='missed'||yst==='skipped'),rd=(logs[iso(sel)]||{}).readiness||{};
-  const PL=phaseLook(cur);let h=phaseOpen(PL)+'<h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+ex.length+' exercises</span><span>~'+mins+' min</span>'+(mus.length?'<span>'+mus.join(' · ')+'</span>':'')+'</div>';
+  const PL=phaseLook(cur);let h=phaseOpen(PL)+'<h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+ex.length+' exercises</span><span>~'+mins+' min</span>'+(mus.length?'<span>'+mus.join(' · ')+'</span>':'')+'</div>'+(cur.practice?'':keyLiftHtml(ex,iso(sel)));
   if(stateOf(sel)==='missed')h+='<div class="hb">Not logged. Did it happen? Log it below, or tap Skip so the coach can move it.</div>';
   else if(missedY)h+='<div class="hb">Yesterday got away. Don\'t miss twice: Express counts and keeps your streak.</div>';
   if(rd.quick==='tired'&&!cur.practice)h+='<div class="hb">Tired today. Express is the smart call: 25 minutes, streak safe.</div>';
@@ -5106,7 +5163,7 @@ function renderPreview(el){
   {const kt=e=>{const ws=e.sets.filter(q=>q.t!=='W'),x=X[e.name]||{};return x.bw||(x.add&&!+kgOf(ws[0]))?'BW':!+kgOf(ws[0])?'New':(x.add?'+':'')+kgOf(ws[0])+' kg'},lg0=cur.practice?{}:(logs[iso(sel)]||{}),rt=w>=1?rirT(w):null;
    if(coachNoteFits()&&!cur.practice)h+='<div class="hb">'+(cur.overRest!==undefined?'Your coach suggested rest today: '+esc(coach.note)+' Your call: full session.':esc(coach.note))+'</div>';
    if(lg0.readiness&&lg0.readiness.verdict==='trim')h+='<div class="hb">Trimmed from your check-in: one less set, no weight increases.</div>';
-   h+='<button type="button" class="plantg" id="planTg" aria-expanded="'+planOpen+'"><span><b>'+ex.slice(0,2).map(e=>esc(e.name)+' '+kt(e)).join(' · ')+'</b>'+(ex.length>2?'+ '+(ex.length-2)+' more · ':'')+(PL?esc(PL.note):w>=1?esc(PHN[PHASE(w)]||'')+' block':'the plan')+'</span><span aria-hidden="true">'+(planOpen?'▴':'▾')+'</span></button>';
+   h+='<button type="button" class="plantg" id="planTg" aria-expanded="'+planOpen+'"><span><b>Full plan</b> '+(PL?esc(PL.note):w>=1?esc(PHN[PHASE(w)]||'')+' block':'sets, reps and weights')+'</span><span aria-hidden="true">'+(planOpen?'▴':'▾')+'</span></button>';
    if(planOpen)h+='<div class="planl">'+ex.map(e=>{const ws=e.sets.filter(q=>q.t!=='W'),x=X[e.name]||{};return'<div><b>'+esc(e.name)+'</b><span>'+ws.length+'×'+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+' · '+kt(e)+(/^↑/.test(e.why)?' ↑':'')+'</span></div>'}).join('')+'</div>'+
      '<div class="plann">'+(rt!=null?'Stop about '+rt+' rep'+(rt>1?'s':'')+' short · ':'')+'Warm-up '+(cur.express?3:8)+' min · Cool-down 6 min · <button type="button" id="sessTg" aria-expanded="'+sessFull+'">'+(sessFull?'Hide the notes':'Why these weights?')+'</button></div>'}
   if(!future)h+='<button class="primary" id="startW">Start workout</button><button class="tired" id="expressW">Tired? Express · 25 min</button><div class="hlinks"><button id="quickW">Already done? Log as planned</button><button id="skipW">Skip</button></div>';
@@ -6153,6 +6210,7 @@ try{
   function slide(el,dir,dist,delay){if(!el||RM()||!el.animate)return;try{el.animate([{opacity:0,transform:'translateX('+(dir*dist)+'px)'},{opacity:1,transform:'none'}],{duration:280,delay:delay||0,easing:'cubic-bezier(.165,.84,.44,1)',fill:'backwards'})}catch(e){}}
   function kStats(){try{let el=$('kstats');if(!el){el=document.createElement('section');el.id='kstats';el.className='kstats';el.setAttribute('aria-label','Level, streak and this week');const x=$('xpc');x.parentNode.insertBefore(el,x)}
     const g=game(),span=g.next-g.floor,pct=Math.max(3,Math.min(100,(g.xp-g.floor)/span*100)),Q=g.quests||[],md=Q.find(q=>/must/i.test(String(q[0]))),dn=Q.filter(q=>q[1]>=q[2]).length;
+    el.innerHTML=tdLine();el.hidden=(mode==='live'||mode==='feedback');return;   /* Today C (13 Dec 2026): one slim line, not three tiles */
     el.innerHTML=stWeekTile()+
       '<div class="kt"><b><span class="num">'+g.streak+'</span> <span aria-hidden="true">🔥</span></b><small>day streak'+(g.freezes?' · '+g.freezes+' ❄':'')+'</small></div>'+
       (md?'<div class="kt"><b class="num">'+Math.min(md[1],md[2])+' <i>of '+md[2]+'</i></b><small>must-dos this week</small></div>':'<div class="kt"><b class="num">'+dn+' <i>of '+Q.length+'</i></b><small>quests this week</small></div>');
