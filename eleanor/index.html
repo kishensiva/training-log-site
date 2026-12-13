@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff6fa"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f14"><style>html{touch-action:manipulation}html{background:#fff6fa}@media (prefers-color-scheme: dark){html{background:#120f14}}</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ody"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>/* 29 Nov 2026: no zoom at all, it is an app: iPhone ignores user-scalable=no, so pinch gestures are stopped here too */["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script><script>window.WEB_APP="eleanor";window.WEB_TITLE="Ody";window.SB_URL="https://ytjufveigsdullzlwqlh.supabase.co";window.SB_KEY="sb_publishable_Bo8w_rjk-nQpxSXgE1ctWA_xCvFa6pq";</script><script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#050505"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#050505"><style>html{touch-action:manipulation}html{background:#050505}@media (prefers-color-scheme: dark){html{background:#050505}}</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ody"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>/* 29 Nov 2026: no zoom at all, it is an app: iPhone ignores user-scalable=no, so pinch gestures are stopped here too */["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script><script>window.WEB_APP="eleanor";window.WEB_TITLE="Ody";window.SB_URL="https://ytjufveigsdullzlwqlh.supabase.co";window.SB_KEY="sb_publishable_Bo8w_rjk-nQpxSXgE1ctWA_xCvFa6pq";</script><script>
 /* Self-update (13 Dec 2026): a publish reaches the phone without closing the app. The page knows its own version
    (filled in by tools/build.py) and asks for version.json when it opens, when it comes back on screen, and every
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '29c9d0dc1d', seen: '29c9d0dc1d', away: 0 };
+  const U = window.__upd = { mine: '194e36a4db', seen: '194e36a4db', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -45,10 +45,10 @@
 (function () {
   /* 19 Nov: Eleanor's app too, in her pink, with her AI Kishen's words and no Garmin to wait for */
   const APP = window.WEB_APP; if (APP !== 'kishen' && APP !== 'eleanor') return;
-  const ELLE = APP === 'eleanor', LIGHT = ELLE && (() => { try { return !matchMedia('(prefers-color-scheme: dark)').matches } catch (e) { return false } })();
+  const ELLE = APP === 'eleanor', LIGHT = ELLE && document.documentElement.getAttribute('data-theme') !== 'dark' && (() => { try { return !matchMedia('(prefers-color-scheme: dark)').matches } catch (e) { return false } })();   /* her app is always black now (13 Dec 2026) */
   const NAME = ELLE ? 'Eleanor' : 'Kishen', WORDS = ELLE ? ['Waking up Kishen…', 'Planning your day…', 'Let’s go, babe.'] : ['Waking up your trainer…', 'Initialising your day…', 'Get ready.'];
   const INK = LIGHT ? '#2b1020' : '#fff', MUTE = LIGHT ? 'rgba(70,25,50,.55)' : 'rgba(235,235,245,.6)', SPARK = LIGHT ? '194,38,127' : '255,255,255', BLEND = LIGHT ? 'source-over' : 'lighter';
-  const STAGE = LIGHT ? 'radial-gradient(110% 60% at 50% 32%,#ffe3f0 0%,#fff6fa 60%,#fff0f6 100%)' : 'radial-gradient(110% 60% at 50% 32%,var(--kbg,' + (ELLE ? '#2a0f22' : '#141417') + ') 0%,' + (ELLE ? '#120f14' : '#0c0c0e') + ' 58%,#070707 100%)';
+  const STAGE = LIGHT ? 'radial-gradient(110% 60% at 50% 32%,#ffe3f0 0%,#fff6fa 60%,#fff0f6 100%)' : 'radial-gradient(110% 60% at 50% 32%,var(--kbg,' + (ELLE ? '#2a0718' : '#141417') + ') 0%,' + (ELLE ? '#050505' : '#0c0c0e') + ' 58%,#070707 100%)';
   const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
   const animOn = () => LS.get('introAnim') !== '0';
   const reduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } })();
@@ -1459,6 +1459,7 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
 })();
 
 </script></head><body><title>Ody</title>
+<script>window.__hist=window.history</script><script>/* 13 Dec 2026 (Kishen): Elle's app is hot pink and black, always, whatever her phone's light/dark setting */try{document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Big+Shoulders+Display:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#080b11;--card:#11161f;--fg:#eef1f6;--muted:#8e99ac;--line:#222a39;--soft:#192030;--accent:#6f93ff;--accent-soft:#162142;--done:#3dd598;--done-soft:#0e2a20;--warn:#f5c542;--warn-soft:#2c2410;--miss:#ff5c6a;--miss-soft:#35161b;--plate-r:#ff4a57;--plate-b:#5584ff;--plate-y:#f5c542;--plate-g:#35c584;--plate-w:#dfe4ec;--display:"Big Shoulders Display","Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
@@ -2747,8 +2748,8 @@ html:has(.livebar):has(#restbar:not([hidden])){scroll-padding-bottom:250px}
 .kt.c{color:var(--accent)}
 .kt.i{color:var(--muted)}
 :root,:root[data-theme="light"]{--bg:#fff6fa;--card:#ffffff;--fg:#24121f;--muted:#75606d;--line:#f0dde7;--soft:#fbe9f1;--accent:#c2267f;--accent-soft:#ffe3f0;--accent-fill:#d12a8a;--done:#d12a8a;--done-soft:#ffe3f0;--gold:#c2267f;--gold-soft:#ffe3f0;--hero:#c2267f;--volt:#ff8cc4;--pk-sh:0 1px 2px rgba(60,20,40,.05),0 8px 18px -10px rgba(160,40,110,.18);--pk-ring:#f0dde7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f14;--card:#211b24;--fg:#ffffff;--muted:#ab9dad;--line:#352a3b;--soft:#2a2230;--accent:#ff86c2;--accent-soft:#3a1c2e;--accent-fill:#d12a8a;--done:#e0389a;--done-soft:#3a1c2e;--gold:#ff8cc4;--gold-soft:#3a1c2e;--hero:#c2267f;--volt:#ff8cc4;--pk-sh:none;--pk-ring:#40334a}}
-:root[data-theme="dark"]{--bg:#120f14;--card:#211b24;--fg:#ffffff;--muted:#ab9dad;--line:#352a3b;--soft:#2a2230;--accent:#ff86c2;--accent-soft:#3a1c2e;--accent-fill:#d12a8a;--done:#e0389a;--done-soft:#3a1c2e;--gold:#ff8cc4;--gold-soft:#3a1c2e;--hero:#c2267f;--volt:#ff8cc4;--pk-sh:none;--pk-ring:#40334a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050505;--card:#151517;--fg:#ffffff;--muted:#a7a7ae;--line:#2a2a2e;--soft:#1e1e21;--accent:#ff2d95;--accent-soft:#3d0c24;--accent-fill:#ff1493;--done:#ff1493;--done-soft:#3d0c24;--gold:#ff2d95;--gold-soft:#3d0c24;--hero:#ff1493;--volt:#ff4fae;--pk-sh:none;--pk-ring:#2e2e33}}
+:root[data-theme="dark"]{--bg:#050505;--card:#151517;--fg:#ffffff;--muted:#a7a7ae;--line:#2a2a2e;--soft:#1e1e21;--accent:#ff2d95;--accent-soft:#3d0c24;--accent-fill:#ff1493;--done:#ff1493;--done-soft:#3d0c24;--gold:#ff2d95;--gold-soft:#3d0c24;--hero:#ff1493;--volt:#ff4fae;--pk-sh:none;--pk-ring:#2e2e33}
 #openCal{display:none!important}
 body[data-view]:not([data-view="today"]) .wrap>.top,body[data-view]:not([data-view="today"]) #xpc{display:none!important}
 .top .t{cursor:pointer}
@@ -3112,6 +3113,13 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 .calsheet{--c-free:#8a909b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .calsheet{--c-free:#6b7280}}
 :root[data-theme="dark"] .calsheet{--c-free:#6b7280}
+:root[data-theme="dark"] .ope2 b{color:#4fd1ff}:root[data-theme="dark"] .ope3 b,:root[data-theme="dark"] .opwk{color:#5cf2c4}
+:root[data-theme="dark"] .tdv-go{color:#5cf2c4}:root[data-theme="dark"] .tdv-trim{color:#ffc24d}:root[data-theme="dark"] .tdv-recover{color:#ff6a7f}
+/* hot pink and black (13 Dec 2026): hot pink leads on black */
+#strip .day.sel .dot{background:var(--accent-fill)!important;color:#fff!important;border-color:var(--accent-fill)!important;box-shadow:0 0 14px rgba(255,20,147,.45)}
+#session .hero .primary{background:var(--accent-fill)!important;color:#fff!important;box-shadow:0 10px 26px -10px rgba(255,20,147,.7)}
+.nav button[aria-current="page"]{color:var(--accent)!important}.nav button[aria-current="page"] svg{stroke:var(--accent)!important}
+.opbar i{background:var(--accent-fill)}
 </style>
 
 <div class="wrap" role="main">
@@ -3265,7 +3273,7 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
     <form class="ody-in" id="odyForm" autocomplete="off"><textarea id="odyIn" rows="1" placeholder="Ask or tell Kishen…" aria-label="Message to Kishen" maxlength="1500" autocapitalize="sentences" spellcheck="true"></textarea><button type="submit" class="ody-go" id="odyGo" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </div>
 </div>
-<script>window.__hist=window.history</script><script>
+<script>
 /* ---------- Per-person settings: what makes this Eleanor's app. Shared functions (shared/core.js) read these. ---------- */
 /* plan keys a coach/today swap or a moved day may use (effPlan) */
 const SESS_KEYS=['A','B','C','R','L','Z','G','K','M','W','H']; /* A/B/C upper days, R run, L lower (from 13 Dec 2026); W/H Hyrox history */

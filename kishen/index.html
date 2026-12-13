@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '3fbd5db15e', seen: '3fbd5db15e', away: 0 };
+  const U = window.__upd = { mine: '53f57654b7', seen: '53f57654b7', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -45,10 +45,10 @@
 (function () {
   /* 19 Nov: Eleanor's app too, in her pink, with her AI Kishen's words and no Garmin to wait for */
   const APP = window.WEB_APP; if (APP !== 'kishen' && APP !== 'eleanor') return;
-  const ELLE = APP === 'eleanor', LIGHT = ELLE && (() => { try { return !matchMedia('(prefers-color-scheme: dark)').matches } catch (e) { return false } })();
+  const ELLE = APP === 'eleanor', LIGHT = ELLE && document.documentElement.getAttribute('data-theme') !== 'dark' && (() => { try { return !matchMedia('(prefers-color-scheme: dark)').matches } catch (e) { return false } })();   /* her app is always black now (13 Dec 2026) */
   const NAME = ELLE ? 'Eleanor' : 'Kishen', WORDS = ELLE ? ['Waking up Kishen…', 'Planning your day…', 'Let’s go, babe.'] : ['Waking up your trainer…', 'Initialising your day…', 'Get ready.'];
   const INK = LIGHT ? '#2b1020' : '#fff', MUTE = LIGHT ? 'rgba(70,25,50,.55)' : 'rgba(235,235,245,.6)', SPARK = LIGHT ? '194,38,127' : '255,255,255', BLEND = LIGHT ? 'source-over' : 'lighter';
-  const STAGE = LIGHT ? 'radial-gradient(110% 60% at 50% 32%,#ffe3f0 0%,#fff6fa 60%,#fff0f6 100%)' : 'radial-gradient(110% 60% at 50% 32%,var(--kbg,' + (ELLE ? '#2a0f22' : '#141417') + ') 0%,' + (ELLE ? '#120f14' : '#0c0c0e') + ' 58%,#070707 100%)';
+  const STAGE = LIGHT ? 'radial-gradient(110% 60% at 50% 32%,#ffe3f0 0%,#fff6fa 60%,#fff0f6 100%)' : 'radial-gradient(110% 60% at 50% 32%,var(--kbg,' + (ELLE ? '#2a0718' : '#141417') + ') 0%,' + (ELLE ? '#050505' : '#0c0c0e') + ' 58%,#070707 100%)';
   const LS = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
   const animOn = () => LS.get('introAnim') !== '0';
   const reduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } })();
@@ -3051,6 +3051,8 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 .calsheet{--c-free:#8a909b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .calsheet{--c-free:#6b7280}}
 :root[data-theme="dark"] .calsheet{--c-free:#6b7280}
+:root[data-theme="dark"] .ope2 b{color:#4fd1ff}:root[data-theme="dark"] .ope3 b,:root[data-theme="dark"] .opwk{color:#5cf2c4}
+:root[data-theme="dark"] .tdv-go{color:#5cf2c4}:root[data-theme="dark"] .tdv-trim{color:#ffc24d}:root[data-theme="dark"] .tdv-recover{color:#ff6a7f}
 </style>
 
 <div class="wrap" role="main">
