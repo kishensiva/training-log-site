@@ -1,4 +1,37 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff6fa"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#120f14"><style>html{touch-action:manipulation}html{background:#fff6fa}@media (prefers-color-scheme: dark){html{background:#120f14}}</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ody"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>/* 29 Nov 2026: no zoom at all, it is an app: iPhone ignores user-scalable=no, so pinch gestures are stopped here too */["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});</script><script>window.WEB_APP="eleanor";window.WEB_TITLE="Ody";window.SB_URL="https://ytjufveigsdullzlwqlh.supabase.co";window.SB_KEY="sb_publishable_Bo8w_rjk-nQpxSXgE1ctWA_xCvFa6pq";</script><script>
+/* Self-update (13 Dec 2026): a publish reaches the phone without closing the app. The page knows its own version
+   (filled in by tools/build.py) and asks for version.json when it opens, when it comes back on screen, and every
+   30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
+   comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
+(function () {
+  const U = window.__upd = { mine: '6e88c444b2', seen: '6e88c444b2', away: 0 };
+  /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
+  const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
+  const newer = () => U.seen !== U.mine && !tried();
+  const safe = () => {
+    try { if (typeof mode !== 'undefined' && (mode === 'live' || mode === 'feedback')) return false } catch (e) {}
+    const a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit)$/.test(a.type)))) return false;
+    return true;
+  };
+  const go = () => {
+    if (U.going) return; U.going = 1;
+    try { sessionStorage.setItem('introAt', String(Date.now())); sessionStorage.setItem('updTry', JSON.stringify({ v: U.seen, from: U.mine, at: Date.now() })) } catch (e) {}   /* no opening animation for an update */
+    try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) } catch (e) {}
+    location.reload();
+  };
+  U.check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null).then(j => { if (j && j.v) U.seen = j.v; return newer() }).catch(() => newer());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { U.away = Date.now(); if (newer() && safe()) go(); return }
+    const t0 = Date.now();
+    (newer() ? Promise.resolve(true) : U.check()).then(n => { if (n && safe() && Date.now() - t0 < 3000) go() });   /* late answer: wait for the next background */
+  });
+  setTimeout(() => U.check(), 5000);
+  setInterval(() => { if (!document.hidden) U.check() }, 30 * 60e3);
+})();
+
+</script><script>
 /* Opening intro (19 Nov 2026, Kishen's design: dots drift in and connect while the app loads, Apple-Wallet-style
    lettering, then today's session card slides up into place). Kishen's web app, and Eleanor's from 19 Nov (her pink, her AI Kishen's words).
    - Fresh opens only: a page load (the phone closes the app overnight, so the morning open counts), not switching back
