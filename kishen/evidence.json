@@ -1,5 +1,5 @@
 {
- "version": "2026-10-20",
+ "version": "2026-12-13",
  "note": "Reference library for the Training Log and its coach. Findings are group averages from published studies; your own logs decide how they apply to you. Grades: strong = several meta-analyses agree; moderate = a meta-analysis with uncertainty, or good trials; limited = small or observational studies; coach = no direct study, a practical rule.",
  "grades": {
   "strong": "Strong: several meta-analyses agree",
@@ -51,6 +51,10 @@
       {
        "cite": "Zhang et al. 2021, Front Physiol 12:651112",
        "q": "Zhang 2021 auto-regulation fixed-loading maximum strength meta-analysis"
+      },
+      {
+       "cite": "Refalo et al. 2024, J Sports Sci 42:85",
+       "q": "Refalo 2024 similar muscle hypertrophy eight weeks failure repetitions-in-reserve"
       }
      ],
      "grade": "strong"
@@ -203,6 +207,23 @@
      ],
      "grade": "moderate",
      "note": "Depth is always 'what you can control': never chase range through pain, especially with your hamstrings and back."
+    },
+    {
+     "id": "partials",
+     "title": "Partial reps in the stretch",
+     "grade": "moderate",
+     "rule": "When the last reps of a set won't go through the full range, finish with 3–5 partial reps in the stretched half (the bottom of a squat, press or curl) instead of stopping. Full range stays the default.",
+     "finding": "A meta-analysis of 23 studies found full range only trivially better than partial range overall, but partials done at long muscle lengths grew as much or more than full range (Wolf 2023). A 2025 trial in trained lifters found lengthened partials gave similar growth and strength to full reps (Wolf 2025).",
+     "sources": [
+      {
+       "cite": "Wolf et al. 2023, Int J Strength Cond (meta-analysis)",
+       "q": "Wolf partial vs full range of motion resistance training meta-analysis 2023"
+      },
+      {
+       "cite": "Wolf et al. 2025, PeerJ 13:e18904",
+       "q": "lengthened partial repetitions similar muscular adaptations full range of motion trained individuals"
+      }
+     ]
     }
    ]
   },
@@ -627,6 +648,23 @@
       }
      ],
      "grade": "moderate"
+    },
+    {
+     "id": "tendon",
+     "title": "Sore tendons: train around them",
+     "grade": "moderate",
+     "rule": "With a sore tendon (your biceps, from heavy pull-ups) the coach keeps you training but takes the heavy load off it: no weighted pull-ups or chin-ups and no heavy curls; neutral-grip pulldowns and chest-supported rows at moderate weight, 2–3 reps in reserve. Pain during a set may reach 3 out of 10 and must settle by the next morning; if not, the load drops. Not better in about 6 weeks, or getting worse: see a physio.",
+     "finding": "In a randomised trial, people with tendon pain who kept training under a pain-monitoring model (pain allowed up to 5/10, no worse the next day) did as well as those who rested from the painful activity (Silbernagel 2007). For the biceps tendon specifically there are few trials; an international expert consensus recommends exercise, load changes and education (McDevitt 2022).",
+     "sources": [
+      {
+       "cite": "Silbernagel et al. 2007, Am J Sports Med 35:897 (RCT)",
+       "q": "Silbernagel continued sports activity pain-monitoring model Achilles tendinopathy randomized"
+      },
+      {
+       "cite": "McDevitt et al. 2022, Int J Sports Phys Ther 17:677 (Delphi consensus)",
+       "q": "physical therapy interventions management biceps tendinopathy international Delphi study"
+      }
+     ]
     }
    ]
   },
@@ -656,6 +694,51 @@
      "sources": [],
      "grade": "coach",
      "note": "The weaker hand sets the number so a left-right gap gets closed, not hidden."
+    },
+    {
+     "id": "strlife",
+     "title": "Strength training and a longer life",
+     "grade": "strong",
+     "rule": "At least 30–60 minutes of lifting a week, on top of cardio, is the longevity floor the coach protects, even in busy or light weeks.",
+     "finding": "Across cohort studies, 30–60 minutes a week of muscle-strengthening was linked to 10–20% lower risk of death from any cause, heart disease and cancer; combined with aerobic exercise, the risk of death from any cause was 40% lower (Momma 2022). Observational: it shows a link, not proof of cause.",
+     "sources": [
+      {
+       "cite": "Momma et al. 2022, Br J Sports Med 56:755 (meta-analysis)",
+       "q": "Momma muscle-strengthening activities lower risk mortality non-communicable diseases meta-analysis"
+      }
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Daily steps",
+     "grade": "strong",
+     "rule": "Aim for 8,000–10,000 steps a day, from the Garmin count. On rest and free days with few steps, the coach suggests an easy walk.",
+     "finding": "In 15 cohorts (47,471 adults), more daily steps meant lower risk of death, levelling off at about 8,000–10,000 steps a day for adults under 60 (Paluch 2022). Observational.",
+     "sources": [
+      {
+       "cite": "Paluch et al. 2022, Lancet Public Health 7:e219 (meta-analysis)",
+       "q": "Paluch daily steps all-cause mortality meta-analysis 15 international cohorts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "title": "Food",
+   "items": [
+    {
+     "id": "protein",
+     "title": "Protein",
+     "grade": "strong",
+     "rule": "About 1.6 g of protein per kg of body weight a day, spread over meals. More than that adds little muscle.",
+     "finding": "In 49 trials (1,863 people), protein supplements added to muscle and strength gains from lifting, and the benefit levelled off at about 1.6 g/kg/day of total protein (Morton 2018).",
+     "sources": [
+      {
+       "cite": "Morton et al. 2018, Br J Sports Med 52:376 (meta-analysis)",
+       "q": "Morton protein supplementation resistance training gains muscle mass strength meta-analysis"
+      }
+     ]
     }
    ]
   }

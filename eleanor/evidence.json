@@ -1,5 +1,5 @@
 {
- "version": "eleanor-1",
+ "version": "2026-12-13",
  "note": "Eleanor's evidence library: the rules her plan and her coach follow, and the research behind them.",
  "grades": {
   "strong": "Strong: several meta-analyses agree",
@@ -168,6 +168,10 @@
       {
        "cite": "Morán-Navarro et al. 2017, Eur J Appl Physiol",
        "q": "Moran-Navarro 2017 time course of recovery resistance training leading or not to failure"
+      },
+      {
+       "cite": "Refalo et al. 2024, J Sports Sci 42:85",
+       "q": "Refalo 2024 similar muscle hypertrophy eight weeks failure repetitions-in-reserve"
       }
      ],
      "grade": "strong"
@@ -278,6 +282,23 @@
      ],
      "grade": "moderate",
      "note": "Training stations on tired legs for the race is the coach's call, built on what HYROX demands (see 'What HYROX demands')."
+    },
+    {
+     "id": "partials",
+     "title": "Partial reps in the stretch",
+     "grade": "moderate",
+     "rule": "When the last reps of a set won't go through the full range, finish with 3–5 partial reps in the stretched half (the bottom of a squat, press or curl) instead of stopping. Full range stays the default.",
+     "finding": "A meta-analysis of 23 studies found full range only trivially better than partial range overall, but partials done at long muscle lengths grew as much or more than full range (Wolf 2023). A 2025 trial in trained lifters found lengthened partials gave similar growth and strength to full reps (Wolf 2025).",
+     "sources": [
+      {
+       "cite": "Wolf et al. 2023, Int J Strength Cond (meta-analysis)",
+       "q": "Wolf partial vs full range of motion resistance training meta-analysis 2023"
+      },
+      {
+       "cite": "Wolf et al. 2025, PeerJ 13:e18904",
+       "q": "lengthened partial repetitions similar muscular adaptations full range of motion trained individuals"
+      }
+     ]
     }
    ]
   },
@@ -357,6 +378,87 @@
       }
      ],
      "grade": "moderate"
+    }
+   ]
+  },
+  {
+   "id": "fatloss",
+   "title": "Fat loss",
+   "items": [
+    {
+     "id": "protein",
+     "title": "Protein",
+     "grade": "strong",
+     "rule": "About 1.6 g of protein per kg of body weight a day, spread over meals. More than that adds little muscle.",
+     "finding": "In 49 trials (1,863 people), protein supplements added to muscle and strength gains from lifting, and the benefit levelled off at about 1.6 g/kg/day of total protein (Morton 2018).",
+     "sources": [
+      {
+       "cite": "Morton et al. 2018, Br J Sports Med 52:376 (meta-analysis)",
+       "q": "Morton protein supplementation resistance training gains muscle mass strength meta-analysis"
+      }
+     ]
+    },
+    {
+     "id": "deficit",
+     "title": "Keep lifting while you lose fat",
+     "grade": "moderate",
+     "rule": "While you're eating less to lose fat, the coach keeps your sets up (about 10 or more hard sets a week per muscle) rather than cutting volume, and flags it if the weight drops faster than about 0.5–1% a week.",
+     "finding": "Lifting in an energy deficit still built strength, but lean-mass gains shrank as the deficit grew, with about 500 kcal a day enough to stop them (Murphy 2022). In a review of dieting athletes, programmes with 10 or more weekly sets per muscle lost little or no lean mass, women especially (Roth 2022).",
+     "sources": [
+      {
+       "cite": "Murphy & Koehler 2022, Scand J Med Sci Sports 32:125 (meta-analysis)",
+       "q": "energy deficiency impairs resistance training gains lean mass not strength meta-analysis"
+      },
+      {
+       "cite": "Roth et al. 2022, Eur J Appl Physiol 122:1129 (review)",
+       "q": "lean mass sparing resistance-trained athletes caloric restriction training volume"
+      }
+     ]
+    },
+    {
+     "id": "spot",
+     "title": "No spot reduction",
+     "grade": "moderate",
+     "rule": "Arm and ab exercises shape and strengthen those muscles; the fat over them comes off with overall fat loss, not from training that spot. The coach never promises otherwise.",
+     "finding": "A meta-analysis of 13 studies (1,158 people) found training one area had no effect on the fat over it (Ramírez-Campillo 2022).",
+     "sources": [
+      {
+       "cite": "Ramírez-Campillo et al. 2022, Human Movement 23 (meta-analysis)",
+       "q": "exercise-induced localized fat reduction spot reduction systematic review meta-analysis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "title": "Health for life",
+   "items": [
+    {
+     "id": "strlife",
+     "title": "Strength training and a longer life",
+     "grade": "strong",
+     "rule": "At least 30–60 minutes of lifting a week, on top of cardio, is the longevity floor the coach protects, even in busy or light weeks.",
+     "finding": "Across cohort studies, 30–60 minutes a week of muscle-strengthening was linked to 10–20% lower risk of death from any cause, heart disease and cancer; combined with aerobic exercise, the risk of death from any cause was 40% lower (Momma 2022). Observational: it shows a link, not proof of cause.",
+     "sources": [
+      {
+       "cite": "Momma et al. 2022, Br J Sports Med 56:755 (meta-analysis)",
+       "q": "Momma muscle-strengthening activities lower risk mortality non-communicable diseases meta-analysis"
+      }
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Daily steps",
+     "grade": "strong",
+     "rule": "Aim for 8,000–10,000 steps a day, from the Garmin count. On rest and free days with few steps, the coach suggests an easy walk.",
+     "finding": "In 15 cohorts (47,471 adults), more daily steps meant lower risk of death, levelling off at about 8,000–10,000 steps a day for adults under 60 (Paluch 2022). Observational.",
+     "sources": [
+      {
+       "cite": "Paluch et al. 2022, Lancet Public Health 7:e219 (meta-analysis)",
+       "q": "Paluch daily steps all-cause mortality meta-analysis 15 international cohorts"
+      }
+     ]
     }
    ]
   }
