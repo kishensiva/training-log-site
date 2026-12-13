@@ -2752,6 +2752,11 @@ body[data-view]:not([data-view="today"]) .wrap>.top,body[data-view]:not([data-vi
 .xpc.pk .pkt{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--pk-sh);min-width:0}
 .xpc.pk .pkt b{display:block;font-size:22px;font-weight:800;line-height:1.15;white-space:nowrap}
 .xpc.pk .pkt b i{font-style:normal;color:var(--accent)}
+@media (max-width:300px){#datelabel{font-size:clamp(20px,8.4vw,28px)!important;white-space:nowrap}}
+
+/* 13 Dec 2026 text-size check: at larger phone text the tile numbers shrink instead of cutting off */
+@media (max-width:340px){.xpc.pk .pkt b{font-size:clamp(15px,5.4vw,20px)!important;text-overflow:clip!important;overflow:visible!important}.xpc.pk .pkt{padding:10px 8px!important}}
+
 .xpc.pk .pkt small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.3}
 .xpc.pk .xpbar{height:4px;border-radius:2px;background:var(--pk-ring);margin-top:6px;overflow:hidden}
 .xpc.pk .xpbar i{display:block;height:100%;border-radius:2px;background:var(--accent-fill)}

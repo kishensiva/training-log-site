@@ -2726,6 +2726,11 @@ body[data-view]:not([data-view="today"]) .kstats{display:none}
 .kstats .kt *{text-transform:none;letter-spacing:0;font-family:var(--body)}
 .kstats .kt b{display:block;font-size:20px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kstats .kt b i{font-style:normal;color:var(--gold)}
+@media (max-width:300px){#datelabel{font-size:clamp(20px,8.4vw,28px)!important;white-space:nowrap}}
+
+/* 13 Dec 2026 text-size check: at larger phone text the tile numbers shrink instead of cutting off */
+@media (max-width:340px){.kstats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.kstats .kt b{font-size:clamp(15px,5.4vw,20px)!important;text-overflow:clip!important;overflow:visible!important}.kstats .kt{padding:10px 8px!important}}
+
 .kstats .kt small{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.3}
 .kstats .kbar{height:4px;border-radius:2px;background:var(--kring);margin-top:6px;overflow:hidden}
 .kstats .kbar i{display:block;height:100%;border-radius:2px;background:var(--gold)}
