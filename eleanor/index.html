@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'b85b8e9ea7', seen: 'b85b8e9ea7', away: 0 };
+  const U = window.__upd = { mine: '4569a6a639', seen: '4569a6a639', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3120,16 +3120,23 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 #session .hero .primary{background:var(--accent-fill)!important;color:#fff!important;box-shadow:0 10px 26px -10px rgba(255,20,147,.7)}
 .nav button[aria-current="page"]{color:var(--accent)!important}.nav button[aria-current="page"] svg{stroke:var(--accent)!important}
 .opbar i{background:var(--accent-fill)}
-/* quote + horoscope card: hot pink with black text, the horoscope in a black box, so it stands out on the black page */
-.fun{background:#ff1493 linear-gradient(150deg,#ff1493 0%,#ff3fa4 100%);color:#050505;box-shadow:0 14px 34px -16px rgba(255,20,147,.75)}
-.fun::before{color:rgba(5,5,5,.16)}
-.fun .fq{color:#050505}
-.fun .fby{color:#2b0016}
+/* quote + horoscope card (13 Dec 2026, less pink): charcoal with a hot pink edge and quote marks, white quote; the horoscope
+   sits in a black box with an electric lime heading */
+.fun{background:var(--card);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,20,147,.55),0 12px 30px -18px rgba(255,20,147,.6)}
+.fun::before{color:rgba(255,20,147,.55)}
+.fun .fq{color:#fff}
+.fun .fby{color:#ff4fae}
 .fun .fz{background:#050505}
-.fun .fz .fs{background:#ff1493;color:#050505}
-.fun .fz b{color:#ff4fae}
-.fun .fz p{color:#f2f2f4}
+.fun .fz .fs{background:var(--done);color:#050505}
+.fun .fz b{color:var(--done)}
+.fun .fz p{color:#e9e9ec}
 .fun .fsrc{color:#a7a7ae}.fun .fsrc a{color:#ff4fae}
+.note{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent-fill)}
+.fun .fz .fs{font-family:system-ui,sans-serif;font-weight:700}
+/* the Go call: charcoal with electric lime, not another block of pink */
+.verdict.go{background:var(--soft)!important;box-shadow:inset 0 0 0 1.5px rgba(212,255,42,.45)}
+.verdict.go b{color:var(--done)!important}.verdict.go span{color:var(--fg)!important}
+.verdict.go .evb,.verdict.go button{color:var(--fg)!important;border-color:var(--line)!important}
 /* check-in: the picked pill is hot pink (not orange/green/red); the coach's notes are charcoal with a hot pink edge */
 .chip[aria-pressed="true"],.chip.g[aria-pressed="true"],.chip.w[aria-pressed="true"],.chip.r[aria-pressed="true"]{background:var(--accent-fill)!important;border-color:var(--accent-fill)!important;color:#fff!important}
 .note.trim,.note.recover,.insnote{background:var(--soft)!important;color:var(--fg)!important;box-shadow:inset 3px 0 0 var(--accent-fill)}
@@ -5431,7 +5438,7 @@ function renderFun(){const el=$('funToday');if(!el)return;let p=null;try{p=funPi
   const q=p.q,z=p.z,by=[q.who,q.film].filter(Boolean).map(esc).join(' · ');
   let h='<div class="fq'+(String(q.t).length>60?' lg':'')+'">'+esc(q.t)+'</div>'+(by?'<div class="fby">'+by+'</div>':'');
   if(z){const u=/^https:\/\//.test(String(z.url||''))?String(z.url):'';
-    h+='<div class="fhr"></div><div class="fz"><span class="fs" aria-hidden="true">♒</span><div><b>Aquarius today</b><p>'+esc(z.t)+'</p><span class="fsrc">Summarised from '+esc(z.site)+(z.dated?' · reading dated '+esc(z.dated):'')+(u?' · <a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Read the full reading</a>':'')+'</span></div></div>'}
+    h+='<div class="fhr"></div><div class="fz"><span class="fs" aria-hidden="true">♒︎</span><div><b>Aquarius today</b><p>'+esc(z.t)+'</p><span class="fsrc">Summarised from '+esc(z.site)+(z.dated?' · reading dated '+esc(z.dated):'')+(u?' · <a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Read the full reading</a>':'')+'</span></div></div>'}
   el.innerHTML=h;el.hidden=false}
 function pkSession(){try{const vt=$('view-today'),el=$('session');if(!vt||!el)return;
   const prev=mode==='preview'&&!(cur&&cur.status==='in_progress');vt.classList.toggle('pk-prev',prev);if(!prev)return;
