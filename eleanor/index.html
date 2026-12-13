@@ -4130,9 +4130,32 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
   if(l&&l.status==='moved')return{...base,type:'rest',optional:false,moved:true,title:'Moved: '+(l.movedTo?'to '+l.movedTo:'see coach'),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
   if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
-  if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest')return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
+  if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest'&&!(l&&l.readiness&&l.readiness.override==='go'))return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
     if(coach.rest!==true&&coach.key&&coach.key!==base.key&&SESS_KEYS.includes(coach.key)&&!base.free)return planOfKey(coach.key,d)}   /* 13 Dec 2026: on a free day the coach's key is a recommendation (freeRec), not a switch */
   return base}
+/* 13 Dec 2026 (Kishen): one truth for the day. When he (or Elle) moves or switches a session, picks a free-day option, or makes
+   his own Go/Trim/Recovery call, the app saves what each of the next 7 days really is to plan/<date> (user: true), and the
+   server's morning notification uses that instead of coach/today. If the morning notification is already on the phone and
+   today's session has changed since, the app replaces it quietly with the real plan. */
+function dayPush(d){const k=iso(d),p=effPlan(d),l=logs[k]||{},r=l.readiness||{};
+  if(p.type!=='rest'&&!p.optional&&r.override==='recover')return{rest:true,title:'Recovery day today',body:'Your call: easy walk and mobility. '+p.title+' moves later in the week.'};
+  if(p.free)return{rest:true,title:'Free day today',body:'Rest, or pick something in the app.'};
+  if(p.type==='rest')return{rest:true,title:'Rest day today',body:p.moved&&l.movedTo?'Your session moved to '+l.movedTo+'. Easy walk and mobility.':'Easy walk and mobility. Recovery counts.'};
+  const ex=(p.ex||[]).map(e=>e.name),body=ex.length?ex.slice(0,2).join(' · ')+(ex.length>2?' · +'+(ex.length-2)+' more':''):p.run?(p.run.mins?p.run.mins+' min · ':'')+(p.run.name||p.title):'Tap to start.';
+  return{rest:false,title:'Today: '+p.title,body:(l.movedFrom?'Moved from '+l.movedFrom+'. ':'')+(r.override==='go'&&coach&&coach.date===k&&coach.rest===true?'Your call over the coach\'s rest day. ':'')+body}}
+function planUser(d){const l=logs[iso(d)];return!!(l&&(l.status==='moved'||(l.hostKey&&(l.movedBy||l.freePick||l.pinned))||(l.readiness&&['go','trim','recover'].includes(l.readiness.override))))}
+function planSync(){if(!db||typeof today==='undefined')return;let memo={};try{memo=JSON.parse(localStorage.getItem('planSync')||'{}')}catch(e){}
+  const t0=iso(today);Object.keys(memo).forEach(k=>{if(k<t0)delete memo[k]});
+  for(let i=0;i<7;i++){const d=addDays(today,i),k=iso(d),u=planUser(d);let snap;try{snap=u?{date:k,user:true,...dayPush(d)}:{date:k,user:false}}catch(e){continue}
+    const s=JSON.stringify(snap);if(i===0)pushRefresh(dayPush(d));if(memo[k]===s)continue;if(!u&&!memo[k]){memo[k]=s;continue}
+    memo[k]=s;try{db.doc('plan/'+k).set({...snap,at:new Date().toISOString()}).catch(()=>{delete memo[k]})}catch(e){}}
+  try{localStorage.setItem('planSync',JSON.stringify(memo))}catch(e){}}
+function pushRefresh(t){try{if(typeof Notification==='undefined'||Notification.permission!=='granted'||!navigator.serviceWorker||!navigator.serviceWorker.getRegistration)return;
+  const norm=x=>String(x||'').replace(/\s*·\s*Express\s*$/i,'').trim().toLowerCase();
+  navigator.serviceWorker.getRegistration().then(reg=>{if(!reg||!reg.getNotifications)return;return reg.getNotifications({tag:'morning'}).then(ns=>{
+    if(!ns.length||ns.every(n=>norm(n.title)===norm(t.title)))return;ns.forEach(n=>{try{n.close()}catch(e){}});
+    return reg.showNotification(t.title,{body:t.body,icon:'icon-192.png',tag:'morning',renotify:false,silent:true,data:{url:'./'}})})}).catch(()=>{})}catch(e){}}
+RENDER_EXTRA.push(()=>{clearTimeout(window.__psT);window.__psT=setTimeout(()=>{try{planSync()}catch(e){}},300)});
 function weekOutcome(w){const c=weekCounts(weekSun(w));return c.done>=weekGoal(weekSun(w))?'win':c.done>=3?'hold':'lose'}
 function mvFree(d){const k=iso(d),l=logs[k];if(weekOf(d)<1||(MV_LOCK&&k>=MV_LOCK)||(typeof MV_BLOCK==='function'&&MV_BLOCK(d))||dayDiff(d,today)<0)return false;if(MV_LOCK_CLASS&&l&&l.class)return false;if(l&&MV_DONE.includes(l.status))return false;if(cur&&cur.date===k&&cur.status==='in_progress')return false;return mvKey(d)!=null}
 function mvWarn(s,d){const ws=addDays(wkStart(s),-1),K=[...Array(9)].map((_,i)=>{const x=addDays(ws,i);return{x,k:mvKey(x)||'S'}});
@@ -5018,7 +5041,8 @@ function suggest(name,sets,w,trim){
 function buildSession(d){
   const p=effPlan(d),w=weekOf(d),lg=logs[iso(d)]||{},v=lg.readiness&&lg.readiness.verdict;
   const s={date:iso(d),week:w,key:p.key,title:p.title,type:p.type,status:'open',plan:p};
-  if(coach&&coach.date===iso(d)&&coach.title){s.title=coach.title;if(/Express\s*$/.test(coach.title))s.express=true}
+  if(coach&&coach.date===iso(d)&&coach.title&&(coach.rest===true?p.type==='rest'&&!p.moved:p.type!=='rest'&&p.key===(coach.key||planFor(d).key))){s.title=coach.title;if(/Express\s*$/.test(coach.title))s.express=true}   /* 13 Dec 2026: only when it's the coach's session that's showing */
+  if(coach&&coach.date===iso(d)&&coach.rest===true&&p.type!=='rest'&&lg.readiness&&lg.readiness.override==='go')s.overRest=String(coach.note||'').slice(0,200);
   if(v==='recover'&&p.type!=='rest'){s.type='rest';s.recoverOf=p.title;s.title='Recovery: mobility + walk';s.checks=['Mobility routine, 10 min','Easy walk, 20–30 min'];return s}
   if(p.type==='lift'){
     const trim=v==='trim';let exList=p.ex;
