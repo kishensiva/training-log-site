@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '0d8e7a444a', seen: '0d8e7a444a', away: 0 };
+  const U = window.__upd = { mine: '0383f62136', seen: '0383f62136', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1847,6 +1847,10 @@ h3{font-weight:800}
 .rotb button{min-height:40px;font-size:14px;padding:4px 12px}
 .note.rotn{display:flex;flex-direction:column;gap:8px;background:var(--warn-soft)}
 .note.rotn b{color:var(--warn)}
+/* Home (13 Dec): her theme, not the amber warning look; lime label, the why on its own line */
+#view-today .note.rotn{background:rgba(255,255,255,.06)}
+#view-today .note.rotn b{color:var(--done)}
+.rotc small{display:block;font-size:13px;opacity:.8;margin-top:2px}
 .evb{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;flex:none}
 .evb::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}
 .evrow{display:flex;flex-wrap:wrap;gap:6px}
@@ -3282,7 +3286,7 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
   <div id="view-badges" hidden style="display:flex;flex-direction:column;gap:12px"></div>
 </div>
 <nav class="nav" id="nav" aria-label="Sections"><div class="in">
-  <button id="tab-today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Today</button>
+  <button id="tab-today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Home</button>
   <button id="tab-prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
   <button type="button" id="tab-ody" class="ody-tab" aria-label="Ask Ody" aria-haspopup="dialog"><span class="orbw"><span class="ody-orb" aria-hidden="true"></span></span>Ody</button>
   <button type="button" id="tab-cal" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
@@ -3339,7 +3343,7 @@ const rvStartLine=(c,w1,w2)=>c.early+' of '+c.startsN+' sessions started by 7:15
 const SAVE_OFF={st:'Not saved yet · kept on phone',msg:'Couldn\'t save to the cloud yet. Your sets are kept on this phone; it tries again by itself when the signal is back.',red:true};
 /* switches: coach swap ideas on the session, the "Parked last night" card, the taller review chart for 7-session weeks,
    cardio preview rows ('dose-under' or 'dose-right'), extra redraws on every refresh */
-const ROT_NUDGE=false,PARKED_CARD=true,RV_BIG_WEEKS=false,PREVIEW_ROWS='dose-right',RENDER_EXTRA=[renderCal,renderPatch,renderAchv];
+const ROT_NUDGE=true,PARKED_CARD=true,RV_BIG_WEEKS=false,PREVIEW_ROWS='dose-right',RENDER_EXTRA=[renderCal,renderPatch,renderAchv];
 /* calendar month: the week column (number and phase letter), the recovery moon, the colour key */
 const calWeekMark=w=>{const ph=PHL[PHASE[w]];return(w>=1&&PHASE[w]?'W'+w:'')+(w>=1&&ph?'<i class="'+ph[1]+'">'+ph[0]+'</i>':'')},RECOVERY_MOON=true,
   CAL_LEGEND='<div class="cleg"><span><i style="background:var(--c-str)"></i>Upper</span><span><i style="background:var(--c-eng)"></i>Lower</span><span><i style="background:var(--c-run)"></i>Run</span><span><i style="background:var(--c-free)"></i>Free day</span><span>✓ done</span><span>~ part done</span><span><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> recovery</span><span>✕ missed</span><span>H/S/D hypertrophy, strength, deload</span></div>';
@@ -4328,8 +4332,10 @@ function addonHtml(){if(!cur||cur.key!=='C'||cur.express)return'';const A=addonL
   return'<section class="card wu" id="addoncard"><div class="head"><h2>'+(trio?'After the cardio · core · 5 min':'After the cardio · core + grip · 15 min')+'</h2><span class="badge '+(n>=A.length?'done':'open')+'" id="addonbadge">'+n+'/'+A.length+'</span></div><p class="msg" style="margin:0">'+(trio?'Three core moves, about 5 minutes. Key in your best side plank so your coach can track it.':'Moved here from the lifting days so those finish by 8:00. Key in your best set for the timed and grip work so your coach can track it.')+'</p>'+A.map((x,i)=>tickRow(x,'addon-'+i,'data-chk',c['addon-'+i])+(x[3]?adlHtml(i,x[3]):'')).join('')+'</section>'}
 function rvHalf(x){return(Math.floor(x)||(x%1?'':'0'))+(x%1?'½':'')}
 function renderAll(full){RENDER_EXTRA.forEach(f=>{try{f()}catch(e){}});renderTop();renderGame();if(full||!readyBusy)renderReady();if(full)renderSession();renderReqs();try{renderInsights()}catch(e){}if(view==='prog')renderProgress()}
-function rotNudge(names){if(!ROT_NUDGE)return'';if(!names||!names.length)return'';const i=rotIdeas().find(o=>names.includes(o.cur));if(!i)return'';
-  return'<div class="note rotn rotc"><span><b>Coach idea</b> · swap '+esc(i.cur)+' for '+esc(i.to)+'<small>'+esc(i.why)+'</small></span>'+rotBtns(i,'Not now')+'</div>'}
+/* Home (13 Dec 2026, his call: "Home is where we are the most"): the coach's swap recommendations for the session on
+   screen, today or an upcoming day, up to two, each with Swap it in / Not now. Both apps. */
+function rotNudge(names){if(!ROT_NUDGE)return'';if(!names||!names.length)return'';const I=rotIdeas().filter(o=>names.includes(o.cur)).slice(0,2);if(!I.length)return'';
+  return I.map(i=>'<div class="note rotn rotc"><span><b>Coach recommends</b> · swap '+esc(i.cur)+' for '+esc(i.to)+'<small>'+esc(i.why)+'</small></span>'+rotBtns(i,'Not now')+'</div>').join('')}
 function parkedHtml(){if(!PARKED_CARD)return'';let p=null;try{p=JSON.parse(localStorage.getItem('parked')||'null')}catch(e){}if(!p||!p.text)return'';
   if(!(p.date===iso(addDays(today,-1))&&new Date().getHours()<14))return'';
   return'<section class="card"><div class="head"><h2>Parked last night</h2><button type="button" class="linkbtn" id="parkClear">Clear</button></div><p class="parked">'+esc(p.text)+'</p></section>'}
@@ -4711,6 +4717,24 @@ function opWire(el){const P=opCalc(),f=el.querySelector('#opform');
   el.querySelectorAll('.opclaim').forEach(b=>b.onclick=()=>{const it=P.items[+b.dataset.i];if(!it||P.bal<+it.pts)return;const cl=[...P.claims,{name:it.name,pts:+it.pts,date:iso(today),at:new Date().toISOString()}];
     opSave(P.items,cl);toast('Enjoy it: '+it.name,{undo:()=>opSave(P.items,P.claims)})});
   el.querySelectorAll('.opdel').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=P.items[i];if(!it)return;opSave(P.items.filter((_,j)=>j!==i),P.claims);toast('Removed '+it.name,{undo:()=>opSave(P.items,P.claims)})})}
+/* ---------- Stall rule (13 Dec 2026, his call; both apps). A lift whose best set (estimated 1RM) hasn't improved in 3
+   sessions of the same kind of block gets one nudge: half a step where the machine moves in 5 kg steps or more, otherwise
+   one extra set at the same weight. At 6 sessions it also points to the swap idea under Progress → Coach → Fresh exercises
+   (rotIdeas already offers one after 3 sessions with no gain). Left alone: deload weeks, trim days, lifts the normal rules already move up, and a freshly raised rep
+   range (target reps above what was done last time). ---------- */
+function stallStr(w){try{const p=typeof PHASE==='function'?PHASE(w):(PHASE||{})[w];return /^str/i.test(String(p||''))}catch(e){return false}}
+function stallCount(name){const x=X[name]||{},cw=weekOf(sel),st=stallStr(cw);
+  const hs=history(name,iso(sel)).filter(h=>{const w=weekOf(parse(h.date));return!light(w)&&stallStr(w)===st&&h.sets.some(s=>+kgOf(s)>0&&+repsOf(s)>0)}).slice(0,10).reverse();
+  if(hs.length<4)return{n:0,hs};const v=hs.map(h=>Math.max(...h.sets.map(s=>e1rm(+kgOf(s)||0,+repsOf(s)||0))));
+  let best=v[0],imp=0;for(let i=1;i<v.length;i++)if(v[i]>best*1.005){best=v[i];imp=i}
+  return{n:v.length-1-imp,hs}}
+function stallAdj(name,r,sets,w,trim){try{const x=X[name];if(!r||!x||x.bw||x.unit||x.add||trim||light(w))return r;
+  const {n,hs}=stallCount(name);if(n<3)return r;const h=hs[hs.length-1],lastKg=Math.max(...h.sets.map(s=>+kgOf(s)||0)),lastReps=Math.max(...h.sets.map(s=>+repsOf(s)||0));
+  if(+r.kg>lastKg||+r.kg<lastKg||Math.max(...r.reps)>lastReps+1)return r;   /* the normal rules already moved it, or the range changed */
+  const st=x.st||2.5,tail=n>=6?'. Time for a change: a swap idea is waiting in Progress → Coach → Fresh exercises':'';
+  if(st>=5){r.kg=r1(lastKg+st/2);r.reps=r.reps.map(()=>x.lo);r.why='Stuck for '+n+' sessions, so a smaller step: +'+r1(st/2)+' kg, back to '+x.lo+' reps'+tail}
+  else{r.reps=r.reps.concat([r.reps[r.reps.length-1]]);r.why='Stuck for '+n+' sessions, so one extra set at the same weight to push past it'+tail}
+  r.stall=n;return r}catch(e){return r}}
 /* this app's wording for shared functions (src/shared/core.js uses TXT.<name>) */
 const TXT={
   weekCounts:'L', /* must-dos: Upper A, Upper B and Lower + core */
@@ -5221,7 +5245,8 @@ const VTXT={go:'Train as planned.',trim:'One less set on each lift, no weight in
 
 function parseTime(raw){raw=String(raw).trim().replace(',','.');if(!raw)return NaN;const m=raw.match(/^(\d+)[:.](\d{1,2})$/);
   if(m){const sec=m[2].length===1?+m[2]*10:+m[2];return sec<60?(+m[1])*60+sec:NaN}const v=parseFloat(raw);if(!isFinite(v))return NaN;return v<30?Math.round(v*60):Math.round(v)}
-function suggest(name,sets,w,trim){
+function suggest(name,sets,w,trim){return stallAdj(name,suggestE(name,sets,w,trim),sets,w,trim)}
+function suggestE(name,sets,w,trim){
   flSetPhase(w);
   /* deload weeks don't count as the last proper session (like his) */
   const HH=history(name,iso(sel)),HN=HH.filter(z=>!light(weekOf(parse(z.date)))),x=X[name],h=(HN.length?HN:HH)[0];
@@ -5442,7 +5467,7 @@ function renderFun(){const el=$('funToday');if(!el)return;let p=null;try{p=funPi
   el.innerHTML=h;el.hidden=false}
 function pkSession(){try{const vt=$('view-today'),el=$('session');if(!vt||!el)return;
   const prev=mode==='preview'&&!(cur&&cur.status==='in_progress');vt.classList.toggle('pk-prev',prev);if(!prev)return;
-  const hero=el.querySelector(':scope > .hero'),card=hero&&hero.nextElementSibling;
+  const hero=el.querySelector(':scope > .hero');let card=hero&&hero.nextElementSibling;while(card&&card.classList.contains('rotn'))card=card.nextElementSibling;  /* Home: skip the Coach recommends card */
   if(!hero||!card||!card.classList.contains('card')||hero.querySelector('.pksum'))return;
   const h2=card.querySelector('h2');if(!h2||!/session/i.test(h2.textContent))return;
   const k=iso(sel),ex=(cur&&cur.exercises)||[];let t='See the full session',sub='Warm-up, every exercise and the cool-down';
@@ -5503,7 +5528,7 @@ function renderPreview(el){
   if(rd.quick==='tired'&&!cur.practice)h+='<div class="hb">Tired today. Express is the smart call: 25 minutes, streak safe.</div>';
   if(!future)h+='<button class="primary" id="startW">Start workout</button><button class="tired" id="expressW">Tired? Express · 25 min</button><div class="hlinks"><button id="quickW">Already done? Log as planned</button><button id="skipW">Skip</button></div>';
   else h+='<p class="msg" style="color:var(--hero-muted)">Opens on the day. Weights update after each session.</p>';
-  h+='</section><section class="card"><h2>The session</h2>'+noteHtml()+(isToday&&!cur.practice&&stateOf(sel)!=='done'?rotNudge(ex.map(e=>e.name)):'')+'<div class="plist">';
+  h+='</section>'+(iso(sel)>=iso(today)&&!cur.practice&&stateOf(sel)!=='done'?rotNudge(ex.map(e=>e.name)):'')+'<section class="card"><h2>The session</h2>'+noteHtml()+'<div class="plist">';
   ex.forEach(e=>{const ws=e.sets.filter(q=>q.t!=='W'),x=X[e.name];
     h+='<div class="pl"><div class="l"><b>'+esc(e.name)+kindTag(e.name)+'</b><small>'+(e.tg?(ws.length>1?ws.length+' × ':'')+esc(e.tg):x.unit==='t'?ws.length+' × '+(x.lbl||''):ws.length+'×'+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+(x.per?' per '+x.per:''))+' · '+esc(e.why)+'</small></div><span class="num" style="white-space:nowrap;font-weight:600">'+(x.unit==='t'&&x.bw?'':x.bw||(x.add&&!+kgOf(ws[0]))?'BW':!+kgOf(ws[0])?'':(x.add?'+':'')+kgOf(ws[0])+' kg')+'</span></div>'});
   const wl=warmList(),ml=mobList(cur.key);
