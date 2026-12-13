@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'a4834d1e68', seen: 'a4834d1e68', away: 0 };
+  const U = window.__upd = { mine: '29c9d0dc1d', seen: '29c9d0dc1d', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -2564,9 +2564,9 @@ h3.sub{font-family:var(--body);font-weight:600;font-size:13px;letter-spacing:0;t
 .winfx .wt .kin>span{transform:none;animation:none}}
 .calbtn{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:-6px;padding:0 4px;border:0;background:none;color:var(--fg);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .calbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.calsheet{--c-str:#2a78d6;--c-run:#1baf7a;--c-eng:#6250d6;--c-sim:#eb6834}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .calsheet{--c-str:#3987e5;--c-run:#199e70;--c-eng:#9085e9;--c-sim:#d95926}}
-:root[data-theme="dark"] .calsheet{--c-str:#3987e5;--c-run:#199e70;--c-eng:#9085e9;--c-sim:#d95926}
+.calsheet{--c-str:#6250d6;--c-run:#1baf7a;--c-eng:#2a78d6;--c-sim:#eb6834}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .calsheet{--c-str:#9085e9;--c-run:#199e70;--c-eng:#3987e5;--c-sim:#d95926}}
+:root[data-theme="dark"] .calsheet{--c-str:#9085e9;--c-run:#199e70;--c-eng:#3987e5;--c-sim:#d95926}
 .cc.race{border-color:var(--gold,#d4ff2a);background:color-mix(in srgb,var(--gold,#d4ff2a) 22%,var(--card))}
 .calsheet .in{max-height:92vh}
 .calsheet .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -3108,6 +3108,10 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 .opwg>div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px}
 .opwg small{display:block;font-size:11px;color:#a3a8b3}.opwg b{display:block;font-size:18px;margin-top:4px;color:#f4f5f7}.opwg b i{font-style:normal;font-size:12px;color:#c3c7d0}
 .opwg .lk b{letter-spacing:2px;color:#6a6e78}
+/* Calendar colours, one set for both apps (13 Dec 2026): Upper purple, Lower/Legs blue, Cardio/Run green, free days grey */
+.calsheet{--c-free:#8a909b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .calsheet{--c-free:#6b7280}}
+:root[data-theme="dark"] .calsheet{--c-free:#6b7280}
 </style>
 
 <div class="wrap" role="main">
@@ -3295,7 +3299,7 @@ const SAVE_OFF={st:'Not saved yet · kept on phone',msg:'Couldn\'t save to the c
 const ROT_NUDGE=false,PARKED_CARD=true,RV_BIG_WEEKS=false,PREVIEW_ROWS='dose-right',RENDER_EXTRA=[renderCal,renderPatch,renderAchv];
 /* calendar month: the week column (number and phase letter), the recovery moon, the colour key */
 const calWeekMark=w=>{const ph=PHL[PHASE[w]];return(w>=1&&PHASE[w]?'W'+w:'')+(w>=1&&ph?'<i class="'+ph[1]+'">'+ph[0]+'</i>':'')},RECOVERY_MOON=true,
-  CAL_LEGEND='<div class="cleg"><span><i style="background:var(--c-str)"></i>Upper</span><span><i style="background:var(--c-eng)"></i>Lower</span><span><i style="background:var(--c-run)"></i>Run</span><span>✓ done</span><span>~ part done</span><span><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> recovery</span><span>✕ missed</span><span>H/S/D hypertrophy, strength, deload</span></div>';
+  CAL_LEGEND='<div class="cleg"><span><i style="background:var(--c-str)"></i>Upper</span><span><i style="background:var(--c-eng)"></i>Lower</span><span><i style="background:var(--c-run)"></i>Run</span><span><i style="background:var(--c-free)"></i>Free day</span><span>✓ done</span><span>~ part done</span><span><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> recovery</span><span>✕ missed</span><span>H/S/D hypertrophy, strength, deload</span></div>';
 /* moving a session: what the plan keeps apart, and what the coach does with a move */
 const MV_APART='the two upper days',MV_COACH='sees the move and plans around it.';
 /* DONE screen: the picture per lifting day (_ = any other), the first real day after practice, the finish-screen extras */
@@ -3994,7 +3998,13 @@ function mvWeekApp(ws){return[...Array(7)].map((_,i)=>addDays(ws,i)).filter(x=>{
 function mvResetOk(ws){const A=mvWeekApp(ws);return A.length&&A.every(x=>{const l=logs[iso(x)];return!MV_DONE.includes(l.status)&&dayDiff(x,today)>=0})}
 function calStatus(i,d){if(CST[i.st])return[i.st,CST[i.st]];if(i.today&&i.p.type!=='rest')return['today','Today'];if(i.p.type==='rest'||i.p.optional)return['',''];return['',dayDiff(d,today)>0?'Planned':'']}
 function renderCal(){const o=$('calsheet');if(!o)return;o.querySelectorAll('.calseg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.calm===CAL.mode)));
-  o.querySelector('#calbody').innerHTML=CAL.mode==='week'?calWeekHtml():calMonthHtml()}
+  o.querySelector('#calbody').innerHTML=CAL.mode==='week'?calWeekHtml():calMonthHtml();calFit();requestAnimationFrame(calFit)}
+/* 13 Dec 2026: every Month label fits its box (his phone is at 125% text size): the text shrinks to 8px at the smallest,
+   then drops the A/B, then the first three letters. The day's full name stays in the button's label for screen readers. */
+function calFit(){try{document.querySelectorAll('#calsheet .cc .tg').forEach(t=>{const full=t.dataset.full||(t.dataset.full=t.textContent);t.textContent=full;t.style.fontSize='';if(!t.clientWidth)return;
+  const fit=()=>{let fs=parseFloat(getComputedStyle(t).fontSize)||11,i=0;while(t.scrollWidth>t.clientWidth+0.5&&fs>8&&i++<14){fs-=0.5;t.style.fontSize=fs+'px'}return t.scrollWidth<=t.clientWidth+0.5};
+  if(fit())return;const w=full.split(' ')[0];t.textContent=w;t.style.fontSize='';if(fit())return;t.textContent=w.slice(0,3);t.style.fontSize='';fit()})}catch(e){}}
+try{addEventListener('resize',()=>{if(document.getElementById('calsheet'))calFit()})}catch(e){}
 function openCal(){const op=document.activeElement,old=$('calsheet');let keep=false;if(old){if(old._drop)keep=old._drop();else old.remove()}CAL.anchor=new Date(sel);CAL.pick=null;CAL.mv=null;
   const w=document.createElement('div');w.id='calsheet';w.className='evsheet calsheet';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','calh');
   w.innerHTML='<div class="in"><div class="ch"><h3 id="calh" tabindex="-1">Calendar view</h3><button type="button" class="ghost" id="calX" style="min-height:40px;padding:2px 14px">Close</button></div><div class="calseg" role="tablist" aria-label="View"><button type="button" role="tab" data-calm="week">Week</button><button type="button" role="tab" data-calm="month">Month</button></div><div id="calbody" style="display:flex;flex-direction:column;gap:10px"></div></div>';
@@ -6137,7 +6147,7 @@ const MV_DONE=['done','partial','in_progress','recovery','skipped'],MV_F=['hostK
 const mvLbl=d=>DN[d.getDay()]+' '+short(d);
 const mvCanSrc=d=>!!db&&mvFree(d)&&mvKey(d)!=='S';
 function calInfo(d){const p=effPlan(d),st=stateOf(d),l=logs[iso(d)],w=weekOf(d),k=p.key;
-  const ty=p.race?'race':p.type==='rest'?'rest':k==='A'||k==='B'||k==='C'||k==='G'||k==='K'?'str':k==='L'?'eng':k==='R'||p.type==='cardio'?'run':k==='W'?'eng':k==='H'?'sim':'rest';
+  const ty=p.race?'race':p.type==='rest'?(p.optional?'opt':'rest'):k==='A'||k==='B'||k==='C'||k==='G'||k==='K'?'str':k==='L'?'eng':k==='R'||p.type==='cardio'?'run':k==='W'?'eng':k==='H'?'sim':'rest';
   let tag=p.race?'Race':p.holiday?'Away':p.type==='rest'?'':p.fl&&k==='A'?'Upper A':p.fl&&k==='B'?'Upper B':p.fl&&k==='R'?'Run':k==='L'?'Lower':['Z','G','K','M'].includes(k)?'Extra':p.free?'Free':k==='A'?'Str A':k==='B'?'Str B':p.type==='cardio'?'Easy':k==='R'?'Run':k==='W'?'Engine':/^Test/.test(p.title)?'Test':k==='H'?'Sim':'';
   let det='';if(p.race)det='Doubles · Sat 12 Dec';else if(p.type==='lift'){const ex=[...new Set((p.ex||[]).map(e=>e.name))];det=ex.slice(0,3).join(', ')+(ex.length>3?' +'+(ex.length-3)+' more':'')}
   else if(p.run)det=p.run.name+' · '+p.run.mins+' min · '+p.run.hr;else if(p.tbd)det='';else det=p.moved?'':'Easy walk or mobility if you feel like it';
@@ -6145,7 +6155,7 @@ function calInfo(d){const p=effPlan(d),st=stateOf(d),l=logs[iso(d)],w=weekOf(d),
   if(l&&(st==='done'||st==='partial')){const bits=[];if(l.durationMin)bits.push(l.durationMin+' min');if(l.volume)bits.push(l.volume.toLocaleString()+' kg');if(l.run&&l.run.done&&l.run.done.mins&&!l.durationMin)bits.push(l.run.done.mins+' min');if((l.prs||[]).length)bits.push(l.prs.length+' PR');if(bits.length)det=bits.join(' · ')}
   return{p,st,ty,tag,det,today:iso(d)===iso(today)}}
 const CST={done:'Done',partial:'Part done',skipped:'Skipped',missed:'Missed',recovery:'Recovered',in_progress:'Started'};
-const CTY={str:'var(--c-str)',run:'var(--c-run)',eng:'var(--c-eng)',sim:'var(--c-sim)',race:'var(--gold,#d4ff2a)',rest:'transparent'};
+const CTY={str:'var(--c-str)',run:'var(--c-run)',eng:'var(--c-eng)',sim:'var(--c-sim)',race:'var(--gold,#d4ff2a)',opt:'var(--c-free)',rest:'transparent'};
 const PHL={'Ease in':['E','p1'],'Build':['B','p2'],'Peak':['P','p3'],'Taper + race':['T','p4'],'Restart':['R','p1'],'Hypertrophy':['H','hyp'],'Strength':['S','str'],'Deload':['D','del']};
 $('openCal').onclick=openCal;{const _t=document.querySelector('.top .t');if(_t){_t.onclick=openCal;_t.setAttribute('role','button');_t.setAttribute('tabindex','0');_t.setAttribute('aria-label','Open the calendar');_t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCal()}})}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$('calsheet');if(o&&o._close)o._close()}});
