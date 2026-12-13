@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '1e7f9f5dd4', seen: '1e7f9f5dd4', away: 0 };
+  const U = window.__upd = { mine: 'e159afe709', seen: 'e159afe709', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3014,6 +3014,39 @@ html.cal-open .nav{z-index:46}   /* 13 Dec 2026: the tab bar stays reachable und
 #view-today>#gbrief,#view-today>#ebrief{order:3}
 #view-today>#ready{order:4}
 body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view="today"]) #xpc.pk{display:none!important}
+/* Ody points + Ody Wrapped (13 Dec 2026) */
+.opcard{border-radius:24px;padding:20px;aspect-ratio:1.586;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;color:#f4f5f7;
+  background:radial-gradient(90% 70% at 100% 0%,rgba(143,91,255,.5),transparent 65%),linear-gradient(160deg,#23252d,#121318);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.opcard .oph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#d8dbe2}
+.opcard .opring{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 3px #f4f5f7}
+.opcard .opbal{font-family:var(--display,'Barlow Condensed'),sans-serif;font-weight:800;font-size:58px;line-height:1}
+.opcard .optier{display:flex;justify-content:space-between;font-size:13px;color:#c3c7d0;margin-top:8px}
+.opbar{height:6px;border-radius:3px;background:rgba(127,127,127,.22);margin-top:6px;overflow:hidden}
+.opbar i{display:block;height:100%;border-radius:3px;background:#b07cff}
+.opgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ope{background:var(--soft,#141519);border-radius:14px;padding:10px 12px}
+.ope small,.opl small,.opform small{display:block;font-size:12px;color:var(--muted)}
+.ope b{font-size:20px}.ope1 b{color:#ff6a3d}.ope2 b{color:#1fa7ff}.ope3 b{color:#00b589}
+@media (prefers-color-scheme:dark){.ope2 b{color:#4fd1ff}.ope3 b{color:#5cf2c4}}
+#opweek .head{display:flex;justify-content:space-between;align-items:baseline}
+.opwk{color:#00b589;font-weight:700;font-size:14px}@media (prefers-color-scheme:dark){.opwk{color:#5cf2c4}}
+.opl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.opl .opd{width:56px;font-size:13px;color:var(--muted);flex:none}.opl .opt{flex:1;min-width:0}.opl .opt b{display:block;font-size:15px}
+.oprow{padding:10px 0;border-top:1px solid var(--line)}.oprt{display:flex;justify-content:space-between;gap:10px;font-size:15px}.oprt span{color:var(--muted)}
+.opra{display:flex;gap:8px;margin-top:8px}
+.opra button{min-height:40px;border-radius:999px;padding:0 16px;font:600 14px var(--body,Inter),sans-serif;border:1px solid var(--line);background:none;color:var(--fg)}
+.opra .opclaim:not([disabled]){background:var(--fg);color:var(--bg);border-color:var(--fg)}.opra .opclaim[disabled]{color:var(--muted)}
+.opform{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;align-items:end;margin-top:12px}
+.opform input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:0 12px;font-size:16px}
+.opform button{min-height:44px;border-radius:999px;border:0;padding:0 18px;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px}
+.opwrap{border-radius:24px;padding:20px;color:#f4f5f7;background:radial-gradient(100% 80% at 0% 100%,rgba(31,167,255,.35),transparent 60%),radial-gradient(90% 70% at 100% 0%,rgba(143,91,255,.45),transparent 60%),#121318}
+.opwrap .opk{font-size:12px;font-weight:700;color:#4fd1ff;letter-spacing:.5px;text-transform:uppercase}
+.opwrap .opwt{margin:8px 0 0;font-family:var(--display,'Barlow Condensed'),sans-serif;font-weight:800;font-size:34px;line-height:1;text-transform:uppercase;color:#f4f5f7}
+.opwrap p{margin:8px 0 0;font-size:14px;color:#d8dbe2}
+.opwg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.opwg>div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px}
+.opwg small{display:block;font-size:11px;color:#a3a8b3}.opwg b{display:block;font-size:18px;margin-top:4px;color:#f4f5f7}.opwg b i{font-style:normal;font-size:12px;color:#c3c7d0}
+.opwg .lk b{letter-spacing:2px;color:#6a6e78}
 </style>
 
 <div class="wrap" role="main">
@@ -3861,12 +3894,12 @@ function stWeekTile(cls){const r=stRange('week'),c=stCalc(r.a,r.b),p=stCalc(r.pa
   const pc=p.kg&&c.kg?Math.round((c.kg-p.kg)/p.kg*100):null;
   return'<div class="'+(cls||'kt')+' st-kt" aria-label="'+k.n+' '+(k.u==='t'?'tonnes':'kilograms')+' lifted this week"><b><span class="num">'+k.n+'</span><i>'+k.u+'</i></b><small>lifted this week'+(pc!=null&&Math.abs(pc)>=1?'<br><span class="'+(pc>0?'st-up':'st-dn')+'">'+(pc>0?'▲ ':'▼ ')+Math.abs(pc)+'% vs last</span>':'')+'</small></div>'}
 function stNext(v,L){for(const x of L)if(v<x)return x;return L[L.length-1]*2}
-function renderStats(){const el=$('view-badges');if(!el)return;
+function renderStats(){const el=$('view-badges');if(!el)return;{const a=document.activeElement;if(a&&(a.id==='oprn'||a.id==='oprp'))return}   /* don't wipe a reward being typed */
   const r=stRange(STR),c=stCalc(r.a,r.b),p=r.pa?stCalc(r.pa,r.pb):null,all=STR==='all'?c:stCalc(stRange('all').a,today);
   const kg=stKg(c.kg),tm=stHm(c.mins),seg=[['week','Week'],['month','Month'],['all','All time']];
   const big=(n,u,lab,d)=>'<div class="st-big"><b><span class="num">'+n+'</span>'+(u?'<i>'+u+'</i>':'')+'</b><span>'+lab+'</span>'+(d||'')+'</div>';
   const row=(a,b)=>'<div class="st-row"><span>'+a+'</span><b class="num">'+b+'</b></div>';
-  let h='<div class="st-seg" role="tablist" aria-label="Period">'+seg.map(([k,t])=>'<button type="button" role="tab" data-str="'+k+'" aria-selected="'+(STR===k)+'">'+t+'</button>').join('')+'</div>';
+  let h=opHtml()+'<div class="st-seg" role="tablist" aria-label="Period">'+seg.map(([k,t])=>'<button type="button" role="tab" data-str="'+k+'" aria-selected="'+(STR===k)+'">'+t+'</button>').join('')+'</div>';
   h+='<div class="st-hero">'+big(kg.n,kg.u,'weight lifted',p?stDelta(c.kg,p.kg):'')+big(c.runKm,'km','run',p?stDelta(c.runKm,p.runKm,x=>(Math.round(x*10)/10)+' km'):'')+
     big(c.done,'',c.done===1?'workout':'workouts',c.plan&&STR!=='all'?'<em>of '+c.plan+' planned</em>':'')+big(tm.n,tm.u,'training time',p?stDelta(c.mins,p.mins,x=>{const q=stHm(x);return q.n+' '+q.u}):'')+'</div>';
   h+='<section class="card"><h2>Lifting</h2>'+row('Sets done',c.sets.toLocaleString())+row('Reps done',c.reps.toLocaleString())+row('Personal bests',c.prs)+row('Heaviest lift',c.top?esc(c.top.name)+' '+r1(c.top.kg)+' kg':'–')+'</section>';
@@ -3876,7 +3909,7 @@ function renderStats(){const el=$('view-badges');if(!el)return;
   const nK=stNext(all.runKm,[25,50,100,250,500,1000,2500]);ms.push([nK+' km run, all time',all.runKm+' km',all.runKm/nK]);
   if(typeof ST_GOAL!=='undefined'&&ST_GOAL)ms.push([ST_GOAL.label,all.longRun+' of '+ST_GOAL.km+' km',all.longRun/ST_GOAL.km]);
   h+='<section class="card"><h2>Milestones</h2>'+ms.map(([a,b,f])=>'<div class="st-ms"><div><span>'+a+'</span><small class="num">'+b+'</small></div><div class="st-bar"><i style="width:'+Math.max(2,Math.min(100,f*100)).toFixed(1)+'%"></i></div></div>').join('')+'</section>';
-  el.innerHTML=h;el.querySelectorAll('[data-str]').forEach(b=>b.onclick=()=>{STR=b.dataset.str;renderStats()})}
+  el.innerHTML=h;opWire(el);el.querySelectorAll('[data-str]').forEach(b=>b.onclick=()=>{STR=b.dataset.str;renderStats()})}
 function renderRewards(){const f=$('rwform');if(!f||f.contains(document.activeElement))return;
   const ph={3:'New running socks',5:'New running shoes',7:'Sports massage',8:'Half-marathon race entry',9:'New Garmin strap'};
   f.innerHTML=[2,3,4,5,6,7,8,9].map(l=>'<label for="rw'+l+'"><small>Level '+l+' · '+LVT[l-1]+'</small><input id="rw'+l+'" maxlength="60" value="'+esc(rewardFor(l))+'" placeholder="'+(ph[l]||'Your treat')+'"></label>').join('')+'<button type="submit" class="primary">Save rewards</button>'}
@@ -4518,6 +4551,58 @@ function tdLine(){try{const r=((logs[iso(sel)]||{}).readiness)||{},v=verdictOf(r
   if(typeof r.sleepScore==='number')bits.push('Sleep '+r.sleepScore);if(typeof r.hrv==='number')bits.push('HRV '+r.hrv);
   return'<div class="tdline" id="tdline">'+(v?'<span class="tdv tdv-'+v+'">'+({go:'Go',trim:'Trim',recover:'Recovery'})[v]+'</span>':'')+
     (bits.length?'<span class="tdb">'+bits.join(' · ')+'</span>':'')+'<span class="tdw num">'+Math.min(wc.done,wg)+' of '+wg+' this week</span></div>'}catch(e){return''}}
+/* ---------- Ody points + Ody Wrapped (13 Dec 2026, both apps): the Stats tab opens with a points card, like card reward
+   points, earned from real training in the saved days, so past training counts. Rewards are his own (name + points),
+   kept in rewards/list beside the old level rewards; claiming takes points off the balance, the tier keeps lifetime points.
+   Ody Wrapped: the year told as a voyage, locked until 31 December, open then and through January. ---------- */
+const OP_TIERS=[['Deckhand',0],['Sailor',2000],['Navigator',5000],['Voyager',10000],['Argonaut',15000],['Captain',25000],['Hero',40000]];
+const OP_BOOKS=['The Departure','The Long Sea','The Winds of Aeolus','The Sirens','Ithaca'];
+function opDay(l){if(!l||!['done','partial'].includes(l.status)||l.type==='rest')return null;
+  let p=l.status==='done'?100:50;const why=[l.status==='done'?'Session':'Part-done'],pr=(l.prs||[]).length;
+  if(pr){p+=50*pr;why.push(pr+' PR'+(pr>1?'s':''))}
+  if(l.type==='cardio'||l.run){const m=stMins(l),z=Math.floor(m/30);if(z){p+=40*z;why.push(m+' min cardio')}}
+  return{pts:p,why:why.join(' · ')}}
+function opCalc(){const days={},td=iso(today);let earned=0,bonus=0,thisWeek=false;
+  Object.keys(logs).forEach(k=>{if(k>td)return;const r=opDay(logs[k]);if(r){earned+=r.pts;days[k]=r}});
+  const ks=Object.keys(days).sort();
+  if(ks.length)for(let w=wkStart(parse(ks[0]));w<=today;w=addDays(w,7)){try{if(weekCounts(w).done>=weekGoal(w)){bonus+=250;if(iso(w)===iso(wkStart(today)))thisWeek=true}}catch(e){}}
+  earned+=bonus;const R=(typeof rewards!=='undefined'&&rewards)||{},claims=Array.isArray(R.claims)?R.claims:[],claimed=claims.reduce((a,c)=>a+(+c.pts||0),0);
+  let ti=0;OP_TIERS.forEach((t,i)=>{if(earned>=t[1])ti=i});
+  return{earned,claimed,bal:Math.max(0,earned-claimed),days,thisWeek,tier:OP_TIERS[ti][0],next:OP_TIERS[ti+1]||null,floor:OP_TIERS[ti][1],items:Array.isArray(R.items)?R.items:[],claims}}
+const opN=n=>Math.round(n).toLocaleString('en-GB');
+function opRoman(n){return['I','II','III','IV','V','VI','VII','VIII','IX','X'][n-1]||String(n)}
+function opWrapHtml(){const t=today,m=t.getMonth(),Y=m===0?t.getFullYear()-1:t.getFullYear(),open=m===0||(m===11&&t.getDate()===31),b=Math.max(1,Y-2025);
+  const head='<div class="opk">Ody Wrapped '+Y+'</div><h2 class="opwt">Book '+opRoman(b)+': '+esc(OP_BOOKS[(b-1)%OP_BOOKS.length])+'</h2>';
+  if(!open)return'<section class="opwrap" id="opwrap">'+head+'<p>Your year told as a voyage. Opens 31 December.</p><div class="opwg">'+['Total lifted','Km run','Best month'].map(x=>'<div class="lk"><small>'+x+'</small><b aria-label="locked">? ? ?</b></div>').join('')+'</div></section>';
+  const c=stCalc(new Date(Y,0,1),new Date(Y,11,31)),kg=stKg(c.kg),tm=stHm(c.mins),per={};
+  Object.keys(logs).forEach(k=>{if(k.slice(0,4)!==String(Y))return;const l=logs[k];if(l&&['done','partial'].includes(l.status)&&l.type!=='rest'){const mm=+k.slice(5,7);per[mm]=(per[mm]||0)+1}});
+  const bm=Object.keys(per).sort((a,b)=>per[b]-per[a])[0],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const tile=(n,u,l)=>'<div><small>'+l+'</small><b class="num">'+n+(u?' <i>'+u+'</i>':'')+'</b></div>';
+  return'<section class="opwrap open" id="opwrap">'+head+'<p>Your '+Y+', told as a voyage.</p><div class="opwg">'+tile(kg.n,kg.u,'weight lifted')+tile(c.runKm,'km','run')+tile(c.done,'','workouts')+tile(c.prs,'','personal bests')+tile(tm.n,tm.u,'training time')+tile(bm?MN[bm-1]:'–','',bm?'best month · '+per[bm]+' sessions':'best month')+'</div></section>'}
+function opHtml(){const P=opCalc(),pct=P.next?Math.max(2,Math.min(100,(P.earned-P.floor)/(P.next[1]-P.floor)*100)):100;
+  let h='<section class="opcard" id="odypts" aria-label="Ody Points"><div class="oph"><span>Ody Points</span><span class="opring" aria-hidden="true"></span></div>'+
+    '<div><div class="opbal num">'+opN(P.bal)+'</div><div class="optier"><span>'+P.tier+'</span><span>'+(P.next?opN(P.next[1]-P.earned)+' to '+P.next[0]:'Top tier')+'</span></div>'+
+    '<div class="opbar"><i style="width:'+pct.toFixed(1)+'%"></i></div></div></section>';
+  h+='<section class="card" id="opearn"><h2>How you earn</h2><div class="opgrid">'+[['Session done','+100'],['New PR','+50'],['30 min cardio','+40'],['Full week','+250']].map(([a,b],i)=>'<div class="ope ope'+i+'"><small>'+a+'</small><b class="num">'+b+'</b></div>').join('')+'</div></section>';
+  const ws=wkStart(today),rows=[];let wp=0;for(let i=0;i<7;i++){const d=addDays(ws,i),k=iso(d),r=P.days[k];if(!r)continue;wp+=r.pts;const l=logs[k]||{};
+    rows.push('<div class="opl"><span class="opd">'+esc(short(d))+'</span><span class="opt"><b>'+esc(String(l.title||'Session').replace(/ · Express$/,''))+'</b><small>'+esc(r.why)+'</small></span><b class="num">+'+r.pts+'</b></div>')}
+  if(P.thisWeek){wp+=250;rows.push('<div class="opl"><span class="opd"></span><span class="opt"><b>Full week</b><small>Weekly goal hit</small></span><b class="num">+250</b></div>')}
+  else{try{const c=weekCounts(today),g=weekGoal(today);if(c.done<g)rows.push('<p class="st-note">'+(g-c.done)+' more session'+(g-c.done>1?'s':'')+' this week for the +250 full-week bonus.</p>')}catch(e){}}
+  h+='<section class="card" id="opweek"><div class="head"><h2>This week</h2><span class="opwk num">+'+opN(wp)+' so far</span></div>'+(rows.length?rows.join(''):'<p class="st-note">Nothing yet. Your first session this week earns 100.</p>')+'</section>';
+  h+='<section class="card" id="oprw"><h2>Spend them on</h2>'+P.items.map((it,i)=>{const f=Math.max(0,Math.min(100,P.bal/(+it.pts||1)*100)),ok=P.bal>=+it.pts;
+    return'<div class="oprow"><div class="oprt"><b>'+esc(it.name)+'</b><span class="num">'+opN(+it.pts)+'</span></div><div class="opbar"><i style="width:'+f.toFixed(1)+'%"></i></div>'+
+      '<div class="opra"><button type="button" class="opclaim" data-i="'+i+'"'+(ok?'':' disabled')+'>'+(ok?'Claim':opN(+it.pts-P.bal)+' to go')+'</button><button type="button" class="opdel" data-i="'+i+'" aria-label="Remove '+esc(it.name)+'">Remove</button></div></div>'}).join('')+
+    (P.items.length?'':'<p class="st-note">Pick treats worth training for: a sports massage, new running shoes.</p>')+
+    '<form class="opform" id="opform"><label for="oprn"><small>Reward</small><input id="oprn" maxlength="60" placeholder="Massage"></label><label for="oprp"><small>Points</small><input id="oprp" type="number" inputmode="numeric" min="1" max="1000000" placeholder="20000"></label><button type="submit" id="opradd">Add</button></form>'+
+    (P.claims.length?'<p class="st-note">Claimed: '+P.claims.slice(-3).reverse().map(c=>esc(c.name)+' ('+esc(short(parse(c.date)))+')').join(', ')+'</p>':'')+'</section>';
+  return h+opWrapHtml()}
+function opSave(items,claims){try{rewards={...(rewards||{}),items,claims,updatedAt:new Date().toISOString()};db.doc('rewards/list').set(rewards).catch(()=>{})}catch(e){}renderStats()}
+function opWire(el){const P=opCalc(),f=el.querySelector('#opform');
+  if(f)f.onsubmit=e=>{e.preventDefault();const n=($('oprn').value||'').trim(),p=Math.round(+$('oprp').value);if(!n||!(p>0)){toast('Add a name and the points it costs');return}
+    opSave([...P.items,{id:Date.now().toString(36),name:n,pts:p}],P.claims)};
+  el.querySelectorAll('.opclaim').forEach(b=>b.onclick=()=>{const it=P.items[+b.dataset.i];if(!it||P.bal<+it.pts)return;const cl=[...P.claims,{name:it.name,pts:+it.pts,date:iso(today),at:new Date().toISOString()}];
+    opSave(P.items,cl);toast('Enjoy it: '+it.name,{undo:()=>opSave(P.items,P.claims)})});
+  el.querySelectorAll('.opdel').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,it=P.items[i];if(!it)return;opSave(P.items.filter((_,j)=>j!==i),P.claims);toast('Removed '+it.name,{undo:()=>opSave(P.items,P.claims)})})}
 /* this app's wording for shared functions (src/shared/core.js uses TXT.<name>) */
 const TXT={
   weekCounts:'L',
