@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '53f57654b7', seen: '53f57654b7', away: 0 };
+  const U = window.__upd = { mine: 'b2537fb12e', seen: 'b2537fb12e', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -87,7 +87,7 @@ html.kin-on,html.kin-on body{overflow:hidden!important;scrollbar-width:none}html
     const anim = (n, k, o) => { try { return n && n.animate ? n.animate(k, o) : null } catch (e) { return null } };
     const T0 = performance.now(); let done = false, opened = false, ti = 0;
     const hero = () => document.querySelector('#session .hero, #session .restc, #session .card');
-    const COL = { str: '255,59,92', hyp: '143,91,255', del: '0,217,165', lgt: '31,167,255' };
+    const COL = { str: '255,59,92', hyp: ELLE ? '255,20,147' : '143,91,255', del: '0,217,165', lgt: '31,167,255' };   /* Elle: no purple (13 Dec 2026) */
     function tint() { const x = document.querySelector('#session .hero'), m = x && /\bph-(str|hyp|del|lgt)\b/.exec(x.className), w = document.getElementById('wklabel'), k = (m && m[1]) || (w && w.dataset.ph);
       if (k && COL[k]) { el.style.setProperty('--kc', 'rgb(' + COL[k] + ')'); return true } return false }
     /* Garmin: start the pull now, never wait for it */
