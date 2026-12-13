@@ -2683,10 +2683,6 @@ body[data-view]:not([data-view="today"]) #xpc{display:none!important}
 .morelist summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .morelist summary::-webkit-details-marker{display:none}
 .pl>.badge{align-self:center}
-.hero.hero.ph-str{--hero:#7a1733;background:radial-gradient(120% 90% at 100% 0%,rgba(255,110,125,.38),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px),linear-gradient(160deg,#c62a3f 0%,#7a1733 42%,#1b1642 100%);box-shadow:0 18px 40px -22px rgba(200,40,70,.75),inset 0 1px 0 rgba(255,255,255,.18)}
-.hero.hero.ph-hyp{--hero:#6b4416;background:radial-gradient(120% 90% at 100% 0%,rgba(255,214,110,.40),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px),linear-gradient(160deg,#d99b1c 0%,#8c5a1e 38%,#2a2468 100%);box-shadow:0 18px 40px -22px rgba(220,160,30,.7),inset 0 1px 0 rgba(255,255,255,.2)}
-.hero.hero.ph-del{--hero:#0e6470;background:radial-gradient(120% 90% at 100% 0%,rgba(120,255,215,.30),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px),linear-gradient(160deg,#159c86 0%,#0e6470 45%,#0b2c44 100%);box-shadow:0 18px 40px -22px rgba(20,170,150,.7),inset 0 1px 0 rgba(255,255,255,.18)}
-.hero.hero.ph-lgt{--hero:#3d4451;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.26),transparent 55%),repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 7px),linear-gradient(160deg,#6a7382 0%,#3d4451 45%,#1c2028 100%);box-shadow:0 18px 40px -22px rgba(140,150,170,.6),inset 0 1px 0 rgba(255,255,255,.22)}
 .hero.ph{--hero-fg:#fff;--hero-muted:rgba(255,255,255,.86);color:#fff}
 .hero.ph .metas span{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff}
 .hero.ph .plantg,.hero.ph .planl{background:rgba(0,0,0,.22)}
@@ -2962,6 +2958,22 @@ html,button,a,label,input,summary,[role=button],[role=tab]{-webkit-tap-highlight
 .toast.tin{animation:tbin .22s cubic-bezier(.215,.61,.355,1)}.toast.tout{animation:tbout .18s ease-out forwards}
 @keyframes tbin{from{opacity:0;transform:translateY(14px)}}@keyframes tbout{to{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.toast.tin,.toast.tout{animation:none}}
+/* 13 Dec 2026 (Kishen): Graphite Neon, one look for both apps. Every session card is graphite in light and dark mode;
+   the training block shows as a neon glow and a thin edge: violet hypertrophy, hot red strength, aqua deload,
+   electric blue light days. The week label gets a matching dot, and the calendar's H/S/D marks use the same colours. */
+:root{--n-hyp:#8f5bff;--n-hyp2:#b07cff;--n-str:#ff3b5c;--n-str2:#ff6a3d;--n-del:#00d9a5;--n-del2:#5cf2c4;--n-lgt:#1fa7ff;--n-lgt2:#4fd1ff}
+.hero.hero{--hero:#1c1f26;--hero-fg:#fff;--hero-muted:rgba(255,255,255,.72);color:#fff;
+  background:radial-gradient(90% 60% at 100% 0%,color-mix(in srgb,var(--pe,transparent) 40%,transparent),transparent 65%),linear-gradient(180deg,#1e2128,#15171c)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa,#8a93a3) 30%,transparent),0 18px 40px -24px color-mix(in srgb,var(--pa,#000) 70%,transparent)!important}
+.hero.hero::before,.hero.hero::after{display:none!important} /* 13 Dec 2026: no rings, clean like Nike (his pick, option 1) */
+.hero.ph-hyp{--pa:var(--n-hyp);--pe:var(--n-hyp2)}.hero.ph-str{--pa:var(--n-str);--pe:var(--n-str2)}
+.hero.ph-del{--pa:var(--n-del);--pe:var(--n-del2)}.hero.ph-lgt{--pa:var(--n-lgt);--pe:var(--n-lgt2)}
+.hero.hero .metas span{background:rgba(255,255,255,.08);box-shadow:none;color:rgba(255,255,255,.88)}
+#wklabel[data-ph]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--d);box-shadow:0 0 8px var(--d)}
+#wklabel[data-ph="hyp"]{--d:var(--n-hyp)}#wklabel[data-ph="str"]{--d:var(--n-str)}#wklabel[data-ph="del"]{--d:var(--n-del)}#wklabel[data-ph="lgt"]{--d:var(--n-lgt)}
+.cwn i.hyp{background:linear-gradient(135deg,var(--n-hyp),var(--n-hyp2));color:#fff}
+.cwn i.str{background:linear-gradient(135deg,var(--n-str),var(--n-str2));color:#fff}
+.cwn i.del{background:linear-gradient(135deg,var(--n-del),var(--n-del2));color:#06261e}
 </style>
 
 <div class="wrap" role="main">
@@ -4920,6 +4932,7 @@ function renderGame(){
 function renderTop(){
   const w=weekOf(sel),diff=dayDiff(sel,today);
   $('wklabel').textContent=w<1?'Before week 1':'Week '+w+(phaseTag(w)?' · '+PHN[PHASE(w)]+((q=>q.n>1?' ('+q.i+' of '+q.n+')':'')(phaseWeek(w))):'')+(isCheckDay(sel)?' · check-in day':'');
+  {const pk=w>=1&&['hyp','str','del'].includes(PHASE(w))?PHASE(w):null,el=$('wklabel');if(pk)el.dataset.ph=pk;else delete el.dataset.ph}   /* Graphite Neon dot (13 Dec 2026) */
   $('datelabel').textContent=(diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':DN[sel.getDay()])+', '+short(sel);
   const s=streaks(),wc=weekCounts(sel);
   
@@ -5024,8 +5037,8 @@ function noteHtml(){
 let planOpen=false,sessFull=false,mobOpen=null,foldQ=true,foldC=true;
 /* 12 Nov 2026, his call: phase-coloured Today card. What the session card shows for the week's phase (null: keep the old card) */
 function phaseLook(c){if(!c||c.type==='rest'||!(c.week>=1))return null;
-  if(c.key==='G'||c.key==='F')return{k:'lgt',plate:'#d9dee7',pc:'#e9edf3',name:'Light day',sub:'Same every week',seg:'',note:'same ranges every week'};
-  const q=phaseWeek(c.week),P={str:['#e8323f','#ff8a93','Strength','6–8 reps, 3-min rests'],hyp:['#f2b705','#ffe08a','Hypertrophy','8–12 reps, building size'],del:['#12a66a','#7ff0cf','Deload','half the sets, 10% lighter']}[q.p];if(!P)return null;
+  if(['G','F','Z','M'].includes(c.key))return{k:'lgt',plate:'#1fa7ff',pc:'#a6dcff',name:'Light day',sub:'Same every week',seg:'',note:'same ranges every week'};
+  const q=phaseWeek(c.week),P={str:['#ff3b5c','#ffa3b3','Strength','6–8 reps, 3-min rests'],hyp:['#8f5bff','#cdb6ff','Hypertrophy','8–12 reps, building size'],del:['#00d9a5','#8ff5da','Deload','half the sets, 10% lighter']}[q.p];if(!P)return null;
   const seg=q.p==='del'?'<i class="on w"></i>':[...Array(q.n)].map((_,i)=>'<i'+(i<q.i?' class="on"':'')+'></i>').join('');
   return{k:q.p,plate:P[0],pc:P[1],name:P[2],sub:q.p==='del'?'Recovery week':'Week '+q.i+' of '+q.n,seg,note:P[3]}}
 function phaseStrip(L){return'<div class="phs"><svg viewBox="0 0 32 32" style="color:'+L.plate+'" aria-hidden="true" focusable="false"><use href="#ph-pl"/></svg><span class="phn">'+esc(L.name)+'</span><span class="phd">'+esc(L.sub)+'</span>'+(L.seg?'<span class="phseg" aria-hidden="true">'+L.seg+'</span>':'')+'</div>'}

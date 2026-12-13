@@ -3019,6 +3019,22 @@ body:has(#gym) .ody-fab,body[data-view]:not([data-view="today"]) .ody-fab{displa
 .toast.tin{animation:tbin .22s cubic-bezier(.215,.61,.355,1)}.toast.tout{animation:tbout .18s ease-out forwards}
 @keyframes tbin{from{opacity:0;transform:translateY(14px)}}@keyframes tbout{to{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.toast.tin,.toast.tout{animation:none}}
+/* 13 Dec 2026 (Kishen): Graphite Neon, one look for both apps. Every session card is graphite in light and dark mode;
+   the training block shows as a neon glow and a thin edge: violet hypertrophy, hot red strength, aqua deload,
+   electric blue light days. The week label gets a matching dot, and the calendar's H/S/D marks use the same colours. */
+:root{--n-hyp:#8f5bff;--n-hyp2:#b07cff;--n-str:#ff3b5c;--n-str2:#ff6a3d;--n-del:#00d9a5;--n-del2:#5cf2c4;--n-lgt:#1fa7ff;--n-lgt2:#4fd1ff}
+.hero.hero{--hero:#1c1f26;--hero-fg:#fff;--hero-muted:rgba(255,255,255,.72);color:#fff;
+  background:radial-gradient(90% 60% at 100% 0%,color-mix(in srgb,var(--pe,transparent) 40%,transparent),transparent 65%),linear-gradient(180deg,#1e2128,#15171c)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa,#8a93a3) 30%,transparent),0 18px 40px -24px color-mix(in srgb,var(--pa,#000) 70%,transparent)!important}
+.hero.hero::before,.hero.hero::after{display:none!important} /* 13 Dec 2026: no rings, clean like Nike (his pick, option 1) */
+.hero.ph-hyp{--pa:var(--n-hyp);--pe:var(--n-hyp2)}.hero.ph-str{--pa:var(--n-str);--pe:var(--n-str2)}
+.hero.ph-del{--pa:var(--n-del);--pe:var(--n-del2)}.hero.ph-lgt{--pa:var(--n-lgt);--pe:var(--n-lgt2)}
+.hero.hero .metas span{background:rgba(255,255,255,.08);box-shadow:none;color:rgba(255,255,255,.88)}
+#wklabel[data-ph]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--d);box-shadow:0 0 8px var(--d)}
+#wklabel[data-ph="hyp"]{--d:var(--n-hyp)}#wklabel[data-ph="str"]{--d:var(--n-str)}#wklabel[data-ph="del"]{--d:var(--n-del)}#wklabel[data-ph="lgt"]{--d:var(--n-lgt)}
+.cwn i.hyp{background:linear-gradient(135deg,var(--n-hyp),var(--n-hyp2));color:#fff}
+.cwn i.str{background:linear-gradient(135deg,var(--n-str),var(--n-str2));color:#fff}
+.cwn i.del{background:linear-gradient(135deg,var(--n-del),var(--n-del2));color:#06261e}
 </style>
 
 <div class="wrap" role="main">
@@ -4756,9 +4772,15 @@ const LAYOUT_DEFAULT=['S','A','R','W','B','H','S'];
 const LAYOUTS={'2026-11-09':['S','B','R','W','A','H','S'],'2026-11-16':['S','B','R','W','A','H','S'],'2026-11-23':['S','B','R','W','A','H','S'],'2026-11-30':['S','B','R','W','A','H','S']};
 const UNSCHEDULED_FROM='2026-12-13';
 const layoutOf=d=>iso(d)>=FL_FROM?(FL_LAYOUTS[iso(wkStart(d))]||FL_LAYOUT):(LAYOUTS[iso(wkStart(d))]||LAYOUT_DEFAULT);
-const PHASE={1:'Ease in',2:'Build',3:'Build',4:'Build',5:'Peak',6:'Taper starts',7:'Taper + race',8:'Restart',9:'Restart',10:'Holiday'};/* 13 Dec 2026 (Kishen): blocks like his app. From 4 Jan (week 11) a 7-week cycle: 4 hypertrophy, 2 strength, 1 deload */
-const FL_CYC=['Hypertrophy','Hypertrophy','Hypertrophy','Hypertrophy','Strength','Strength','Deload'];for(let w=11;w<=200;w++)PHASE[w]=FL_CYC[(w-11)%7];
-const phaseWeek=w=>{const p=PHASE[w];let a=w;while(a>1&&PHASE[a-1]===p)a--;let b=w;while(PHASE[b+1]===p&&b<w+8)b++;return{p,i:w-a+1,n:b-a+1}};
+const PHASE={1:'Ease in',2:'Build',3:'Build',4:'Build',5:'Peak',6:'Taper starts',7:'Taper + race',10:'Holiday'};/* 13 Dec 2026 (Kishen): blocks like his app. From 4 Jan (week 11) a 7-week cycle: 4 hypertrophy, 2 strength, 1 deload */
+const FL_CYC=['Hypertrophy','Hypertrophy','Hypertrophy','Hypertrophy','Strength','Strength','Deload'];
+/* 13 Dec 2026 12:39 (Kishen): no easing in, she starts the normal plan on Tue 15 Dec. The cycle starts with week 8 (14 Dec) and
+   pauses over the year-end break (week 10), so hypertrophy is 14 Dec-17 Jan (4 training weeks), strength 18-31 Jan, deload 1-7 Feb. */
+const FL_BW=w=>w<8||w===10?-1:w-8-(w>10?1:0);for(let w=8;w<=200;w++)if(w!==10)PHASE[w]=FL_CYC[FL_BW(w)%7];
+/* Graphite Neon (13 Dec 2026): block colour keys, the same as his app. A free-day extra is a light day. */
+const elPh=w=>({Hypertrophy:'hyp',Strength:'str',Deload:'del'})[PHASE[w]]||null;
+const elCardPh=c=>!c||c.type==='rest'?null:['Z','G','K','M'].includes(c.key)?'lgt':elPh(c.week);
+const phaseWeek=w=>{const p=PHASE[w],bi=FL_BW(w);if(bi>=0){const q=bi%7;return q<4?{p,i:q+1,n:4}:q<6?{p,i:q-3,n:2}:{p,i:1,n:1}}let a=w;while(a>1&&PHASE[a-1]===p)a--;let b=w;while(PHASE[b+1]===p&&b<w+8)b++;return{p,i:w-a+1,n:b-a+1}};
 const phaseTxt=w=>PHASE[w]?PHASE[w]+((q=>q.n>1&&FL_CYC.includes(q.p)?' '+q.i+' of '+q.n:'')(phaseWeek(w))):'';
 /* her cycle: she logs period dates in Progress → Cycle; averages and the next period come from them.
    Until she has logged any, the dates she gave (23–27 Oct, 18–22 Nov, 14–18 Dec) stand in. */
@@ -4799,11 +4821,11 @@ function feelToday(){return((cycData().days||{})[iso(today)])||[]}
      steady cardio lose fat about equally (Wewege et al., Obes Rev 2017); the mix keeps it fresh.
    Tue Upper A · Wed Lower + core · Fri Upper B · Sat Run (13 Dec, Kishen: like his week). Both upper days are whole upper body, so arms and shoulders still get 2 days a week. Mon, Thu and Sun are free days
    (12 Dec 23:58, Kishen: 4 days + 3 free): rest, or she taps an extra: Run, Easy cardio, Arms & shoulders, Core, Flexibility.
-   Restart weeks 14 and 21 Dec: 2 sets, moderate. Holidays 18-22 Dec and 27 Dec-3 Jan: nothing planned.
+   No restart weeks (13 Dec, Kishen): the normal plan from Tue 15 Dec. Holidays 18-22 Dec and 27 Dec-3 Jan: nothing planned.
    Build from 4 Jan: 3 sets. Her cycle still trims a set the week before her period and goes by feel during it. ---------- */
 /* 13 Dec 2026: same core move as his app */
 if(!X['Hanging knee raise'])X['Hanging knee raise']={s:3,lo:8,hi:12,rest:45,m:['Core'],st:0,seed:0,bw:1,cue:'Captain\'s chair or hanging from a bar, shoulders down. Raise your knees to hip height without swinging, lower slowly'};
-const FL_FROM='2026-12-13',FL_BUILD='2027-01-04';
+const FL_FROM='2026-12-13',FL_BUILD='2026-12-14'; /* 13 Dec 2026: full plan from 14 Dec, no restart weeks (Kishen) */
 const HOLIDAYS=[['2026-12-18','2026-12-22','Kuching'],['2026-12-27','2027-01-03','Year-end break']];
 const isHoliday=d=>{const k=iso(d);return HOLIDAYS.find(([a,b])=>k>=a&&k<=b)||null};
 const FL_LAYOUT=['S','A','L','S','B','R','S']; /* 13 Dec 2026 (Kishen): like his week, 2 upper + 1 lower + 1 fixed run; Mon, Thu, Sun free */ // /* 4 days + 3 free days (Kishen, 12 Dec 23:58): Mon, Wed, Sun free */
@@ -4834,7 +4856,7 @@ function flPlan(d,kk){
   const hol=isHoliday(d);
   if(hol)return{key:'S',type:'rest',title:'Holiday · '+hol[2],checks:['Enjoy it. Walking around counts'],info:'No training planned. Back on '+DN[addDays(parse(hol[1]),1).getDay()]+' '+short(addDays(parse(hol[1]),1))+'.',holiday:true,tbd:true,fl:true};
   const key=kk&&['Z','G','K','M'].includes(kk)?kk:(FL_LAYOUTS[iso(wkStart(d))]||FL_LAYOUT)[dow];
-  const build=k>=FL_BUILD,bw=build?Math.floor(dayDiff(d,parse(FL_BUILD))/7):0;
+  const build=k>=FL_BUILD,bw=build?Math.max(0,FL_BW(weekOf(d))):0;   /* block weeks: the holiday week doesn't count */
   const cy=cycTrain(d),per=cy&&cy.k==='p',cl=false; /* logged periods only change a session (Kishen, 8 Nov); predictions never do */
   const fw=weekOf(d),ph=PHASE[fw],del=build&&ph==='Deload',str=build&&ph==='Strength';
   let n=del?2:build?3:2;if(cl&&build&&!del)n=2;const m=del?1:Math.min(n,2),c2=del?1:2;
@@ -5106,6 +5128,7 @@ function renderTop(){renderTop0()} /* 12 Dec 2026: his header (date as the title
 function renderTop0(){
   const w=weekOf(sel),diff=dayDiff(sel,today);
   $('wklabel').textContent=w<1?'Before week 1':'Week '+w+(PHASE[w]?' · '+phaseTxt(w):'')+(isCheckDay(sel)?' · check-in day':'');
+  {const pk=elPh(w),el=$('wklabel');if(pk)el.dataset.ph=pk;else delete el.dataset.ph}   /* Graphite Neon dot (13 Dec 2026) */
   $('datelabel').textContent=(diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':DN[sel.getDay()])+', '+short(sel);
   const s=streaks(),wc=weekCounts(sel);
   
@@ -5228,7 +5251,7 @@ function renderPreview(el){
   const mins=Math.round((ex.reduce((a,e)=>{const x=X[e.name]||{rest:90};return a+e.sets.length*((x.dur||40)+(e.cg?15:(x.rest||60)))},0)+cgR)/300)*5+8;
   const mus=[...new Set(ex.flatMap(e=>(X[e.name]||{m:[]}).m))].filter(m=>!['Grip','Core','Shins','Shoulders'].includes(m)).slice(0,3);
   const yst=stateOf(addDays(sel,-1)),missedY=isToday&&(yst==='missed'||yst==='skipped'),rd=(logs[iso(sel)]||{}).readiness||{};
-  let h='<section class="hero"><h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+ex.length+(ex.length===1?' exercise':' exercises')+'</span><span>~'+mins+' min</span>'+(mus.length?'<span>'+mus.join(' · ')+'</span>':'')+(cycDay(sel)?'<span>Cycle day '+cycDay(sel)+'</span>':'')+'</div>';
+  let h='<section class="hero'+(elCardPh(cur)?' ph-'+elCardPh(cur):'')+'"><h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+ex.length+(ex.length===1?' exercise':' exercises')+'</span><span>~'+mins+' min</span>'+(mus.length?'<span>'+mus.join(' · ')+'</span>':'')+(cycDay(sel)?'<span>Cycle day '+cycDay(sel)+'</span>':'')+'</div>';
   if(stateOf(sel)==='missed')h+='<div class="hb">Not logged. Did it happen? Log it below, or tap Skip.</div>';
   else if(missedY)h+='<div class="hb">Yesterday got away. Don\'t miss twice: Express counts and keeps your streak.</div>';
   if(rd.quick==='tired'&&!cur.practice)h+='<div class="hb">Tired today. Express is the smart call: 25 minutes, streak safe.</div>';
@@ -5615,7 +5638,7 @@ function renderCardio(el){try{renderFun();const _v=$('view-today');if(_v&&cur&&c
   const pre=!future&&cur.status!=='in_progress'&&!d.stv,logOpen=!future&&!pre&&(cur.logOpen||d.stv);
   const heyX=cur.practice||cur.plan.optional?'<div class="hey">'+(cur.practice?'Practice':'Optional')+'</div>':'';
   let h=(cur.practice?'<div class="note trim">Practice: '+DN[parse(cur.date).getDay()]+' '+esc(cur.title)+' from week '+cur.week+'. Nothing is saved, so tap around freely and hit Save to see the finish. <button class="morebtn" id="pxit" style="display:inline;min-height:0">Leave practice</button></div>':'')+
-    '<section class="hero">'+heyX+'<h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+r.mins+' min</span><span>'+esc(r.hr)+'</span></div><div style="font-size:14px;color:var(--hero-muted)">'+esc(r.info)+'</div>'+
+    '<section class="hero'+(elCardPh(cur)?' ph-'+elCardPh(cur):'')+'">'+heyX+'<h1 class="ht" style="--fit:'+fitW(cur.title)+'">'+esc(cur.title)+'</h1><div class="metas"><span>'+r.mins+' min</span><span>'+esc(r.hr)+'</span></div><div style="font-size:14px;color:var(--hero-muted)">'+esc(r.info)+'</div>'+
     (pre?'<button class="primary" id="startR">Start '+esc(CMODE_N[d.mode]||'session')+'</button>'+(!cur.express?'<button class="tired" id="expressR">Tired? Express · 20 min easy</button>':'')+'<div class="hlinks"><button id="logR">Already done? Log it</button><button id="skipR0">Skip</button></div>':'')+'</section>'+
     (!future&&!logOpen?'<section class="card cmodes"><div class="q"><span>Doing it on</span><div class="chips">'+CMODES.map(([v,t])=>'<button class="chip" data-cm="'+v+'" aria-pressed="'+(d.mode===v)+'">'+t+'</button>').join('')+'</div></div></section>':'')+
     (noteHtml()?'<section class="card">'+noteHtml()+'</section>':'');
