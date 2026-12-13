@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '01b555d3e6', seen: '01b555d3e6', away: 0 };
+  const U = window.__upd = { mine: 'aad0ff5b71', seen: 'aad0ff5b71', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -4695,23 +4695,24 @@ const X={
  'Incline DB press':{s:3,lo:6,hi:10,rest:120,m:['Chest'],st:2,seed:16,cue:'Neutral grip, lower to chest level only. The W rows are your light ramp-up sets',warm:1},
  'Chest-supported row':{s:3,lo:8,hi:10,rest:90,m:['Back'],st:5,seed:20,cue:'No lower back load'},
  'Dips to parallel':{s:2,lo:6,hi:10,rest:120,m:['Chest'],st:2.5,seed:0,cue:'Added kg. Upper arm to parallel only; swap for close-grip push-ups if the shoulder clicks',add:1},
- 'Pull-up':{s:4,lo:8,hi:12,rest:120,m:['Back'],st:2.5,seed:0,add:1,cue:'Underhand shoulder-width grip (chin-up) so your biceps work hard too. Added weight: a dumbbell held between your feet (or a belt); log the added kg, blank or 0 = bodyweight. Strict reps, full hang to chin over the bar. Right shoulder pinches? Go neutral grip'},
+ 'Pull-up':{s:4,lo:8,hi:12,rest:120,m:['Back'],st:2.5,seed:0,add:1,cue:'Overhand grip, a little wider than your shoulders (how you\'ve always done them; not chin-ups). Added weight: a dumbbell held between your feet (or a belt); log the added kg, blank or 0 = bodyweight. Strict reps, full hang to chin over the bar. Right shoulder pinches? Go neutral grip'},
  'Seated DB shoulder press':{s:2,lo:8,hi:10,rest:90,m:['Shoulders'],st:2,seed:10,cue:'kg per dumbbell. Bench upright, palms slightly in. Stop if the right shoulder pinches'},
  'Landmine press':{s:2,lo:8,hi:10,rest:90,m:['Shoulders'],st:2.5,seed:10,cue:'Reps per side',per:'side'},
  'Face pull':{s:3,lo:12,hi:15,rest:60,m:['Shoulders'],st:2.5,seed:15,cue:'Rope at face height, light. Pull to your eyes with elbows high and thumbs back: rear delts and rotator cuff. Superset: straight into the lateral raise, rest after both'},
  'Cable lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:2.5,seed:5,per:'side',cue:'Low cable, handle in the far hand, cable across the front of your body. Arm slightly forward of your side, lead with the elbow, stop at shoulder height. Reps per side. Right shoulder pinches? Go lighter and raise a little further forward'},
  'DB lateral raise':{s:3,lo:12,hi:15,rest:45,m:['Shoulders'],st:1,seed:6,cue:'kg per dumbbell. Slight forward lean, arms a little in front of your body, lead with the elbows to shoulder height, 2 s down'},
+ 'Hammer curl':{s:2,lo:10,hi:12,rest:60,m:['Biceps'],st:2.5,seed:8,cue:'Dumbbells, thumbs up, elbows pinned, slow on the way down. Light while the biceps tendon settles: stop 2–3 reps short, skip it if it hurts more than 3 out of 10',since:'2026-12-14'},
  'Preacher curl':{nosuggest:'biceps tendinitis (7 Dec 2026): the coach never suggests it; he can add it himself',s:3,lo:8,hi:12,rest:60,m:['Biceps'],st:2.5,seed:15,cue:'Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both'},
  'Cable triceps pushdown':{s:3,lo:8,hi:12,rest:60,m:['Triceps'],st:2.5,seed:15,cue:'Cable station, rope or straight bar. Elbows pinned to your sides, lock out and squeeze'},
  'DB hammer curl':{s:3,lo:8,hi:12,rest:60,m:['Biceps','Grip'],st:2,seed:10,cue:'kg per dumbbell. Palms facing each other, no swinging. Trains grip too'},
- 'Hip thrust':{s:3,lo:8,hi:10,rest:120,m:['Glutes'],st:5,seed:40,cue:'Ribs down, 1 s pause at the top',warm:1},
+ 'Hip thrust':{s:3,lo:12,hi:15,rest:120,m:['Glutes'],st:5,seed:40,cue:'Ribs down, 1 s pause at the top. 12–15 reps this block to get past 60 kg',warm:1},
  'Cable pull-through':{s:3,lo:12,hi:12,rest:120,m:['Hamstrings','Glutes'],st:2.5,seed:15,cue:'Stop where your back starts to round'},
  'KB deadlift from block':{s:3,lo:8,hi:10,rest:120,m:['Hamstrings','Glutes'],st:2,seed:16,cue:'Kettlebells at your gym: 8 to 20 kg in 2 kg steps. Back flat; stop where it starts to round'},
  'KB swing':{s:3,lo:12,hi:15,rest:60,m:['Glutes','Hamstrings'],st:2,seed:16,cue:'Two hands on the handle. Hike it back between your legs, then snap your hips forward so the bell floats to chest height: the hips do the work, the arms just guide it. Bells 8 to 20 kg',since:'2026-12-13'},
  'KB farmer carry':{s:2,lo:30,hi:45,rest:90,m:['Grip','Core'],st:2,seed:16,cue:'A kettlebell in each hand, stand tall, short quick steps. Timed. Stop if your biceps aches',unit:'s',since:'2026-12-13'},
- 'DB walking lunge':{s:3,lo:10,hi:10,rest:90,m:['Quads','Glutes'],st:2,seed:8,cue:'Reps per leg; dumbbells also train grip',per:'leg'},
+ 'DB walking lunge':{s:3,lo:10,hi:10,rest:90,m:['Glutes','Quads'],st:2,seed:8,cue:'Long stride and a slight forward lean, so the glutes do the work. Reps per leg; dumbbells also train grip',per:'leg'},
  'Hamstring curl':{s:3,lo:10,hi:12,rest:60,m:['Hamstrings'],st:2.5,seed:20,cue:'Seated curl machine. Slow on the way down'},
- '45° back extension':{s:2,lo:12,hi:12,rest:60,m:['Glutes','Hamstrings'],st:2.5,seed:0,cue:'Added kg. Squeeze glutes, no arching at the top',add:1},
+ '45° back extension':{s:3,lo:12,hi:15,rest:60,m:['Glutes','Hamstrings'],st:2.5,seed:0,cue:'Added kg. Round your upper back slightly and squeeze the glutes, no arching at the top. Add a plate once 15 is easy',add:1},
  'Tibialis raise':{s:2,lo:15,hi:15,rest:45,m:['Shins'],st:2.5,seed:0,cue:'Back against a wall, lift your toes',add:1},
  "Farmer's carry":{s:3,lo:30,hi:45,rest:90,m:['Grip'],st:2,seed:22,cue:'kg per hand. Walk tall with short, quick steps; turn when you run out of room. Timed: start your watch when you pick them up, stop when you put them down, key in the seconds',unit:'s',grow:60,since:'2026-10-28'},
  'Suitcase carry':{s:2,lo:20,hi:30,rest:60,m:['Core','Grip'],st:2,seed:16,cue:'One bell, left hand first. Stay tall, don\'t lean. Timed per side',unit:'s',per:'side',since:'2026-10-28'},
@@ -4889,7 +4890,7 @@ function xlibMerge(X){for(const k in XLIB)if(!X[k])X[k]=XLIB[k];return X}
 xlibMerge(X);
 /* same-muscle swaps for when a machine is taken; best match first */
 const SWAPS={'Hack squat':['Smith machine squat','Goblet squat','Horizontal leg press'],'Leg press':['Horizontal leg press','Smith machine squat','Goblet squat'],
- 'Bulgarian split squat':['Smith split squat','DB reverse lunge'],'Leg extension':['Heel-elevated goblet squat','Goblet squat'],
+ 'Bulgarian split squat':['DB reverse lunge','Smith split squat'],'Leg extension':['Heel-elevated goblet squat','Goblet squat'],
  'Standing calf raise':['Smith calf raise','Leg press calf raise'],'Smith calf raise':['Leg press calf raise'],'Seated calf raise':['Smith seated calf raise','Leg press calf raise'],
  'Hip thrust':['Smith hip thrust','Weighted glute bridge'],'Cable pull-through':['DB Romanian deadlift','KB deadlift from block','KB swing'],'KB deadlift from block':['DB Romanian deadlift','Cable pull-through'],
  'DB walking lunge':['DB reverse lunge','Smith split squat'],'Hamstring curl':['Cable standing leg curl','DB Romanian deadlift'],'45° back extension':['DB Romanian deadlift','Cable pull-through','KB swing'],
@@ -4926,6 +4927,15 @@ function planFor(d,kOver){
   /* a name on its own takes the table's sets; [name, sets] sets them for this session (halved in a deload week like the rest; a rotated-in swap keeps its own) */
   const L=names=>names.map(q=>{const n0=Array.isArray(q)?q[0]:q,n=rotTo(n0,d),ps=setsFor(n,w);return{name:n,sets:Array.isArray(q)&&n===n0?(light(w)?Math.max(1,Math.ceil(q[1]/2)):q[1]):ps}});
   /* from 16 Nov the calves, arms, carries and shin work move to the two light days */
+  /* 14 Dec 2026, his calls: Lower A quads, Lower B glutes and hamstrings (hamstring curls only there, back extension kept,
+     calves first so they get done), Upper with the seated row and arms + side delts back on it; neutral-grip pulldown in
+     place of pull-ups while the biceps tendon settles; incline Smith press in strength weeks */
+  if(iso(d)>='2026-12-14'){
+    if(key==='A')return{key,type:'lift',title:'Lower A',ex:L(['Hack squat','Leg press','Bulgarian split squat','Leg extension',['Leg press calf raise',3],['Hanging knee raise',3]]),checks:[]};
+    if(key==='B')return{key,type:'lift',title:'Lower B',ex:L(['Smith calf raise','DB Romanian deadlift','Hip thrust',['Hamstring curl',4],'DB walking lunge','45° back extension',['Pallof press',3]]),checks:[]};
+    if(key==='U')return{key,type:'lift',title:IV_WITH[iso(d)]?'Upper + 4×4 intervals':'Upper',ex:L([PHASE(w)==='str'?'Incline Smith press':'Incline DB press','Neutral-grip pulldown','Seated cable row','Dips to parallel','Face pull',['Cable lateral raise',3],['Cable triceps pushdown',3],['Hammer curl',2]]),checks:IV_WITH[iso(d)]?[ivCheck(w)]:[]};
+    if(key==='F')return{key,type:'lift',title:'Extra: grip & shoulders care',ex:L(['Active dead hang','Plate pinch','Reverse wrist curl','Band external rotation','Side plank']),checks:[]};
+  }
   if(key==='A')return{key,type:'lift',title:'Lower A',ex:L(fw?['Hack squat','Leg press','Bulgarian split squat','Leg extension','Hamstring curl',['Leg press calf raise',3],['Hanging knee raise',3]]:nw?['Hack squat','Leg press','Bulgarian split squat','Leg extension','Hamstring curl']:['Hack squat','Leg press','Bulgarian split squat','Leg extension','Smith calf raise','Seated calf raise']),checks:[]};
   /* 12 Nov 2026, his call: smaller muscles on the light days so Upper fits the hour. Cable lateral raise moves to Saturday's F day from 16 Nov; Face pull stays on Upper as right-shoulder care */
   if(key==='U')return{key,type:'lift',title:IV_WITH[iso(d)]?'Upper + 4×4 intervals':'Upper',ex:L(nw?['Pull-up','Incline DB press','Face pull','Chest-supported row','Dips to parallel']:['Pull-up','Incline DB press','Face pull','Cable lateral raise','Chest-supported row','Dips to parallel','Preacher curl','Cable triceps pushdown']),checks:IV_WITH[iso(d)]?[ivCheck(w)]:[]};
