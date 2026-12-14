@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '6ef80366d9', seen: '6ef80366d9', away: 0 };
+  const U = window.__upd = { mine: '36416b7494', seen: '36416b7494', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6321,7 +6321,7 @@ $('tab-ody').onclick=()=>{try{if(window.odyTabOpen)odyTabOpen();else toast('Ody 
     const min=g.bs[0].l,max=g.bs[g.bs.length-1].l,tx=Math.min(max,Math.max(min,st.fx-o.w/2));
     st.lx+=(tx-st.lx)*(still.matches?1:.45);if(Math.abs(tx-st.lx)>.3)raf=requestAnimationFrame(frame);
     setLens(st.lx,o);swell(g,st.fx);
-    if(st.h!==o.b){if(st.h){st.h.classList.remove('hov');try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}st.h=o.b;o.b.classList.add('hov')}};
+    if(st.h!==o.b){if(st.h){st.h.classList.remove('hov');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}st.h=o.b;o.b.classList.add('hov')}};
   inn.addEventListener('pointerdown',e=>{swallow=false;if(e.button>0||st)return;const b=e.target.closest&&e.target.closest('button');if(!b||b.parentNode!==inn)return;
     st={x:e.clientX,id:e.pointerId,start:b,h:null,on:false}},{passive:true});
   window.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
