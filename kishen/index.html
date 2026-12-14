@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '5bd89ff108', seen: '5bd89ff108', away: 0 };
+  const U = window.__upd = { mine: '6ef80366d9', seen: '6ef80366d9', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3054,6 +3054,14 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 :root[data-theme="dark"] .calsheet{--c-free:#6b7280}
 :root[data-theme="dark"] .ope2 b{color:#4fd1ff}:root[data-theme="dark"] .ope3 b,:root[data-theme="dark"] .opwk{color:#5cf2c4}
 :root[data-theme="dark"] .tdv-go{color:#5cf2c4}:root[data-theme="dark"] .tdv-trim{color:#ffc24d}:root[data-theme="dark"] .tdv-recover{color:#ff6a7f}
+
+/* Tab scrub (14 Dec 2026): the highlight that glides under his thumb along the bottom bar. Both apps. Movement is driven
+   frame by frame from tabscrub.js; CSS only fades it and colours the icon under the thumb */
+.nav .in{touch-action:none}
+.nav .tlens{position:absolute;left:0;top:0;border-radius:18px;background:color-mix(in srgb,var(--accent) 18%,transparent);opacity:0;pointer-events:none;z-index:0;will-change:transform}
+.nav.scrub .tlens{opacity:1}
+.nav .in>button{position:relative;z-index:1}
+.nav.scrub .in>button.hov{color:var(--fg)}
 </style>
 
 <div class="wrap" role="main">
@@ -6294,6 +6302,46 @@ function setView(v){setTimeout(()=>navInd(false),0);view=v;document.body.dataset
 $('tab-today').onclick=()=>setView('today');$('tab-prog').onclick=()=>setView('prog');$('tab-badges').onclick=()=>setView('badges');
 $('tab-cal').onclick=()=>{if(view!=='today')setView('today');try{openCal()}catch(e){}};
 $('tab-ody').onclick=()=>{try{if(window.odyTabOpen)odyTabOpen();else toast('Ody isn\'t available right now')}catch(e){}};
+/* ---------- Tab scrub (14 Dec 2026, his ask, both apps): thumb down on any bottom-bar icon, slide along the bar, and a
+   soft highlight glides under the thumb while the icons near it swell a little (like the Mac dock), with a tiny buzz on
+   Android as the thumb crosses into a new icon. Letting go eases the highlight onto the icon under the thumb and opens
+   it. Under 10 px of sideways movement it's an ordinary tap; sliding back to where you started changes nothing.
+   Smoother version (same evening, his ask): the highlight follows the thumb continuously instead of jumping. ---------- */
+(function(){const nav=$('nav'),inn=nav&&nav.querySelector('.in');if(!inn)return;
+  const lens=document.createElement('span');lens.className='tlens';lens.setAttribute('aria-hidden','true');inn.prepend(lens);
+  const btns=()=>[...inn.querySelectorAll(':scope>button')];
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  let st=null,swallow=false,raf=0;
+  const geo=()=>{const p=inn.getBoundingClientRect();return{p,bs:btns().map(b=>{const r=b.getBoundingClientRect();return{b,l:r.left-p.left,t:r.top-p.top,w:r.width,h:r.height,c:r.left-p.left+r.width/2}})}};
+  const near=(g,x)=>g.bs.reduce((a,o)=>Math.abs(x-o.c)<Math.abs(x-a.c)?o:a);
+  const setLens=(x,o)=>{lens.style.width=o.w+'px';lens.style.height=o.h+'px';lens.style.transform='translate('+x+'px,'+o.t+'px)'};
+  const swell=(g,x)=>g.bs.forEach(o=>{const k=still.matches?0:Math.max(0,1-Math.abs(x-o.c)/(o.w*1.15));
+    o.b.style.transform=k?'translateY('+(-4*k).toFixed(2)+'px) scale('+(1+.14*k).toFixed(3)+')':''});
+  const frame=()=>{raf=0;if(!st||!st.on)return;const g=st.g,o=near(g,st.fx);
+    const min=g.bs[0].l,max=g.bs[g.bs.length-1].l,tx=Math.min(max,Math.max(min,st.fx-o.w/2));
+    st.lx+=(tx-st.lx)*(still.matches?1:.45);if(Math.abs(tx-st.lx)>.3)raf=requestAnimationFrame(frame);
+    setLens(st.lx,o);swell(g,st.fx);
+    if(st.h!==o.b){if(st.h){st.h.classList.remove('hov');try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}st.h=o.b;o.b.classList.add('hov')}};
+  inn.addEventListener('pointerdown',e=>{swallow=false;if(e.button>0||st)return;const b=e.target.closest&&e.target.closest('button');if(!b||b.parentNode!==inn)return;
+    st={x:e.clientX,id:e.pointerId,start:b,h:null,on:false}},{passive:true});
+  window.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;
+    if(!st.on){if(Math.abs(e.clientX-st.x)<10)return;st.on=true;try{inn.setPointerCapture(e.pointerId)}catch(_){}
+      st.g=geo();const o=st.g.bs.find(z=>z.b===st.start);st.lx=o.l;lens.style.transition='opacity .15s ease-out';setLens(o.l,o);
+      btns().forEach(b=>b.style.transition='color .14s');nav.classList.add('scrub')}
+    st.fx=e.clientX-st.g.p.left;if(!raf)raf=requestAnimationFrame(frame)},{passive:true});
+  const end=e=>{if(!st||e.pointerId!==st.id)return;const s=st;st=null;if(!s.on)return;cancelAnimationFrame(raf);raf=0;swallow=true;
+    /* decide from where the thumb is at the moment it lifts, not from the last drawn frame */
+    if(e.type==='pointerup'&&e.clientX!=null)s.fx=e.clientX-s.g.p.left;const o=near(s.g,s.fx==null?s.x-s.g.p.left:s.fx);if(s.h&&s.h!==o.b)s.h.classList.remove('hov');s.h=o.b;
+    /* glide onto the chosen icon, settle the icons, then fade */
+    lens.style.transition='transform .22s cubic-bezier(.23,1,.32,1),opacity .2s ease-out .12s';setLens(o.l,o);
+    btns().forEach(b=>{b.style.transition='color .14s,transform .22s cubic-bezier(.23,1,.32,1)';b.style.transform=''});
+    nav.classList.remove('scrub');if(s.h)s.h.classList.remove('hov');
+    setTimeout(()=>{btns().forEach(b=>b.style.transition='');lens.style.transition=''},400);
+    if(e.type==='pointerup'&&s.h&&s.h!==s.start)setTimeout(()=>s.h.click(),0)};
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  /* the browser's own click after a slide would open the icon the thumb started on: drop it */
+  inn.addEventListener('click',e=>{if(e.isTrusted&&swallow){swallow=false;e.stopImmediatePropagation();e.preventDefault()}},true);
+})();
 /* Progress sections: Coach, Body, Training. The last one he opened is remembered on this phone */
 let progTab='coach';try{const t=localStorage.getItem('progTab');if(['coach','body','train'].includes(t))progTab=t}catch(e){}
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;setPT(b.dataset.pt);try{window.scrollTo({top:0})}catch(_){}});
