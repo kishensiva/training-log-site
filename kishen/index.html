@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '800f36bf5a', seen: '800f36bf5a', away: 0 };
+  const U = window.__upd = { mine: '2b4b30a10f', seen: '2b4b30a10f', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6861,7 +6861,10 @@ function odyApply(s,ops){if(!s||!ops.length)return s;
 /* the full version of a day's session, as if Express had never been switched on */
 function odyFull(d){const k=iso(d),t=ODY.tw[k];ODY.tw[k]={...(t||{}),date:k,ops:((t&&t.ops)||[]).concat([{op:'full'}])};let s=null;try{s=buildSession(d)}finally{if(t)ODY.tw[k]=t;else delete ODY.tw[k]}return s}
 {const _ep=effPlan;effPlan=function(d,L){const p=_ep.apply(this,arguments);if((L&&L!==logs)||!p||p.pre)return p;const t=ODY.tw[iso(d)];
-  if(t&&Array.isArray(t.ops)&&t.ops.some(o=>o.op==='travel')&&p.type!=='rest'){const l=logs[iso(d)];if(l&&['done','partial','in_progress','recovery','skipped'].includes(l.status))return p;return{...p,type:'rest',optional:false,travel:true,title:'Travel day',checks:['Easy walk if you can, 20–30 min','Mobility routine, 10 min']}}return p}}
+  if(t&&Array.isArray(t.ops)&&t.ops.some(o=>o.op==='travel')&&p.type!=='rest'){const l=logs[iso(d)];if(l&&['done','partial','in_progress','recovery','skipped'].includes(l.status))return p;return{...p,type:'rest',optional:false,travel:true,title:'Travel day',checks:['Easy walk if you can, 20–30 min','Mobility routine, 10 min']}}
+  /* 16 Dec 2026 (his bug): a day cancelled in the chat stayed "Lower B · Planned" in the week list. Same rule as the session: recovery wins until the day is logged */
+  if(t&&Array.isArray(t.ops)&&t.ops.some(o=>o.op==='recovery')&&p.type!=='rest'){const l=logs[iso(d)];if(l&&['done','partial','in_progress','recovery','skipped'].includes(l.status))return p;return{...p,type:'rest',optional:false,recoverOf:p.title,title:'Recovery: mobility + walk',checks:['Mobility routine, 10 min','Easy walk, 20–30 min']}}
+  return p}}
 {const _wl=warmList;warmList=function(){const w=_wl.apply(this,arguments);if(cur&&cur.wuShort&&!cur.express){const k=WU[cur.key]?cur.key:(cur.type==='cardio'?'C':'A'),ix=WUX[k];if(ix)return ix.map(i=>WU[k][i]).filter(Boolean)}return w}}
 
 /* ---------- writes ---------- */
