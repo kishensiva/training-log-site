@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '2b4b30a10f', seen: '2b4b30a10f', away: 0 };
+  const U = window.__upd = { mine: 'ee75d0ddf0', seen: 'ee75d0ddf0', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -4231,6 +4231,8 @@ function go(d){if(readyBusy){clearTimeout(window._rt);saveReady(iso(sel))}if(mod
 function rollDay(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());if(iso(t)===iso(today)){autoClose();return}const was=iso(sel)===iso(today);today=t;setTimeout(autoClose,50);if(mode==='night'||(typeof mindRun!=='undefined'&&mindRun)){renderTop();renderGame();return}if(was&&mode!=='live'&&mode!=='feedback'){sel=new Date(today);readyOpen=false;loadSession()}renderAll(true)}
 function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pre)return base;
   if(l&&l.status==='moved')return{...base,type:'rest',optional:false,moved:true,title:'Moved: '+(l.movedTo?'to '+l.movedTo:'see coach'),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
+  /* 17 Dec 2026: a day cancelled ahead of time from Elle's chat (log.cancelled), until it's logged */
+  if(l&&l.cancelled&&!['done','partial','in_progress','recovery','skipped'].includes(l.status))return{...base,type:'rest',optional:false,cancelled:true,title:'Cancelled: '+(l.cancelled.was||base.title),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
   if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
   if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest'&&!(l&&l.readiness&&l.readiness.override==='go'))return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
@@ -4243,10 +4245,10 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
 function dayPush(d){const k=iso(d),p=effPlan(d),l=logs[k]||{},r=l.readiness||{};
   if(p.type!=='rest'&&!p.optional&&r.override==='recover')return{rest:true,title:'Recovery day today',body:'Your call: easy walk and mobility. '+p.title+' moves later in the week.'};
   if(p.free)return{rest:true,title:'Free day today',body:'Rest, or pick something in the app.'};
-  if(p.type==='rest')return{rest:true,title:'Rest day today',body:p.moved&&l.movedTo?'Your session moved to '+l.movedTo+'. Easy walk and mobility.':'Easy walk and mobility. Recovery counts.'};
+  if(p.type==='rest')return{rest:true,title:'Rest day today',body:p.cancelled?'You cancelled '+String(p.title).replace(/^Cancelled: /,'')+'. Easy walk and mobility.':p.moved&&l.movedTo?'Your session moved to '+l.movedTo+'. Easy walk and mobility.':'Easy walk and mobility. Recovery counts.'};
   const ex=(p.ex||[]).map(e=>e.name),body=ex.length?ex.slice(0,2).join(' · ')+(ex.length>2?' · +'+(ex.length-2)+' more':''):p.run?(p.run.mins?p.run.mins+' min · ':'')+(p.run.name||p.title):'Tap to start.';
   return{rest:false,title:'Today: '+p.title,body:(l.movedFrom?'Moved from '+l.movedFrom+'. ':'')+(r.override==='go'&&coach&&coach.date===k&&coach.rest===true?'Your call over the coach\'s rest day. ':'')+body}}
-function planUser(d){const l=logs[iso(d)];return!!(l&&(l.status==='moved'||(l.hostKey&&(l.movedBy||l.freePick||l.pinned))||(l.readiness&&['go','trim','recover'].includes(l.readiness.override))))}
+function planUser(d){const l=logs[iso(d)];return!!(l&&(l.status==='moved'||l.cancelled||(l.hostKey&&(l.movedBy||l.freePick||l.pinned))||(l.readiness&&['go','trim','recover'].includes(l.readiness.override))))}
 function planSync(){if(!db||typeof today==='undefined')return;let memo={};try{memo=JSON.parse(localStorage.getItem('planSync')||'{}')}catch(e){}
   const t0=iso(today);Object.keys(memo).forEach(k=>{if(k<t0)delete memo[k]});
   for(let i=0;i<7;i++){const d=addDays(today,i),k=iso(d),u=planUser(d);let snap;try{snap=u?{date:k,user:true,...dayPush(d)}:{date:k,user:false}}catch(e){continue}
