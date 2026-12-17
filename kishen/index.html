@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '372cd0abc6', seen: '372cd0abc6', away: 0 };
+  const U = window.__upd = { mine: '78d4b2dca6', seen: '78d4b2dca6', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -5520,8 +5520,9 @@ function renderLive(el){
     if(!OPEN.has(ei)){h+=exMini(e,ei,x,work,all,nw,ei===NEXT,pi);return}
     if(ssA){const r=ssRest(e,cur.exercises[pi]);h+='<div class="ssg"><div class="ssh"><span>Superset · no rest between, '+fmtT(r)+' after both'+(isComp(e.name)||isComp(cur.exercises[pi].name)?' (compound)':'')+' '+evb('superset','Why?')+'</span><button class="swapb" data-a="ssoff" data-e="'+ei+'">Remove</button></div>'}
     h+='<section class="exc focus'+(ANIM.okey!=null&&ANIM.okey!==[...OPEN].sort().join(',')&&OPEN.has(ei)?' fin':'')+(all?' alldone':'')+(pi>=0?' ssx':'')+'" data-fx="'+ei+'">'+(e.swappedFrom?'<div class="swnote">⇄ Swapped for '+esc(e.swappedFrom)+' today'+(anyDone?'':' · <button class="linkb" data-a="unswap" data-e="'+ei+'">Undo</button>')+'</div>':'')+(e.later?'<div class="swnote">Moved later in the session</div>':'')+
-      '<div class="exh"><div><h3>'+(ssA?'<span class="ssl">A1</span>':ssB?'<span class="ssl">A2</span>':'')+esc(e.name)+kindTag(e.name)+'</h3><small>'+nw.length+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':' reps')+(x.per?' per '+x.per:'')+' · rest '+fmtT(x.rest)+'</small></div><div class="exa">'+(all?'<span class="badge done">Done</span>':'')+'<button class="swapb exm" data-a="exmenu" data-e="'+ei+'" aria-expanded="'+(exMenu===ei)+'" aria-label="More for '+esc(e.name)+'">⋯</button></div></div>'+(e.added?'<div class="swnote">+ Added during this workout</div>':'');
+      '<div class="exh"><div><h3>'+(ssA?'<span class="ssl">A1</span>':ssB?'<span class="ssl">A2</span>':'')+esc(e.name)+kindTag(e.name)+'</h3><small>'+nw.length+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':' reps')+(x.per?' per '+x.per:'')+' · rest '+fmtT(x.rest)+'</small></div><div class="exa">'+(all?'<span class="badge done">Done</span>':'')+howtoBtn(e.name,ei)+'<button class="swapb exm" data-a="exmenu" data-e="'+ei+'" aria-expanded="'+(exMenu===ei)+'" aria-label="More for '+esc(e.name)+'">⋯</button></div></div>'+(e.added?'<div class="swnote">+ Added during this workout</div>':'');
     {const nd0=e.sets.filter(z=>z.t==='D').length;if(exMenu===ei)h+='<div class="exmenu">'+(all?'':pi>=0?'<button data-a="ssoff" data-e="'+ei+'">Unpair superset</button>':'<button data-a="ssopen" data-e="'+ei+'">Superset</button>')+(all?'':e.added&&!anyDone?'<button data-a="rmadd" data-e="'+ei+'">Remove</button>':'<button data-a="swapopen" data-e="'+ei+'">⇄ Machine taken? Swap</button>')+'<button data-a="add" data-e="'+ei+'">+ Set</button>'+(nw.length>1?'<button data-a="del" data-e="'+ei+'">− Set</button>':'')+(x.bw||x.unit||nd0>=2?'':'<button data-a="drop" data-e="'+ei+'">+ Drop set</button>')+(e.sets.some(z=>z.t==='D'&&!z.done)?'<button data-a="undrop" data-e="'+ei+'">− Drop</button>':'')+'</div>'}
+    h+=howtoPanel(e.name,ei);
     if(swapOpen===ei&&!all)h+=swapPanel(e,ei,anyDone);
     if(ssOpen===ei&&!all&&pi<0)h+=ssPanel(e,ei);
     if(!anyDone&&!all)h+=wupHtml(cur.exercises,ei);
@@ -5577,6 +5578,7 @@ $('session').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b||!cur)return;const a=b.dataset.a;ensureAudio();
   if(mode!=='live')return;
   const ei=+b.dataset.e,si=+b.dataset.s,ex=cur.exercises[ei];
+  if(a==='howto'){howOpen=howOpen===ei?-1:ei;renderSession();return}
   if(a==='exmenu'){exMenu=exMenu===ei?-1:ei;swapOpen=-1;ssOpen=-1;picker=null;renderSession();return}
   if(a==='focus'){const w=ex.sets.filter(z=>z.t!=='W');cur.focus=ei;cur.focusEdit=w.length>0&&w.every(z=>z.done);exMenu=-1;swapOpen=-1;ssOpen=-1;picker=null;renderSession();return}
   if(!['pick','set','nudge','kgok','pbase'].includes(a))exMenu=-1;
@@ -6563,6 +6565,79 @@ function recovery(){const h=document.getElementById('p2rc');if(!h)return;const h
 
 window.renderP2=function(){try{const L=liftSeries();overview(L);strength(L);recovery()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}};
 })();
+window.HOWTO_ON=true;
+/* How to (17 Dec 2026, Kishen's ask for Elle): each exercise gets a "How to" button. The panel switches between a start and
+   a finish photo (free-exercise-db, public domain / Unlicense), three short steps, the muscles, and a YouTube search for the
+   exercise's form. Photos live next to each app in howto/<slug>/0.jpg and 1.jpg (both apps from 17 Dec 2026, Kishen: "streamline it"). Exercises without photos still get the
+   steps (their cue) and the video link. Only shown where window.HOWTO_ON is set. */
+let howOpen=-1;
+const HOWTO={
+ 'Lat pulldown':['Thighs under the pad, hands a little wider than your shoulders.','Chest up. Pull the bar to your upper chest, elbows down to your sides.','Let it up slowly until your arms are straight. No leaning back or swinging.','lats, upper back, biceps'],
+ 'Incline DB press':['Bench at about 30°. Dumbbells at the sides of your chest, feet flat.','Press up and slightly in until your arms are straight above your chest.','Lower slowly until your elbows are just below the bench.','upper chest, front shoulders, triceps'],
+ 'Seated DB shoulder press':['Upright bench, back against the pad. Dumbbells at shoulder height, palms forward.','Press straight up until your arms are almost straight.','Lower slowly back to shoulder height. Don\'t arch your back.','shoulders, triceps'],
+ 'Seated cable row':['Feet on the plate, knees soft, back straight.','Pull the handle to your belly, squeezing your shoulder blades together.','Let your arms go straight again slowly. Don\'t rock back and forth.','mid back, lats, biceps'],
+ 'Cable lateral raise':['Stand side-on to the low cable. Take the handle in the far hand, across your body.','Arm slightly in front of you, raise it out to the side, leading with your elbow. Stop at shoulder height.','Lower slowly. Do all reps, then switch arms.','side shoulders'],
+ 'Cable triceps pushdown':['Rope on the high pulley. Elbows tucked in at your sides.','Push down until your arms are straight, pulling the rope ends apart at the bottom.','Come back up to about chest height. Only your forearms move.','triceps'],
+ 'Cable curl':['Straight bar on the low pulley. Stand tall, elbows by your sides.','Curl the bar up towards your shoulders without moving your elbows forward.','Lower slowly until your arms are straight.','biceps'],
+ 'One-arm DB row':['One knee and hand on a flat bench, back flat. Dumbbell hanging in the other hand.','Pull it up to your hip, elbow close to your side.','Lower slowly until your arm is straight. Do all reps, then switch sides.','lats, upper back, biceps'],
+ 'Machine shoulder press':['Seat set so the handles are at shoulder height. Back against the pad.','Press up until your arms are almost straight.','Lower slowly back to shoulder height. Don\'t arch your back.','shoulders, triceps'],
+ 'Machine chest press':['Seat set so the handles are at mid-chest. Back against the pad.','Press forward until your arms are almost straight.','Come back slowly until you feel a stretch in your chest.','chest, front shoulders, triceps'],
+ 'Incline DB curl':['Bench at about 45°. Sit back, arms hanging straight down, palms forward.','Curl both dumbbells up, keeping your upper arms still.','Lower slowly all the way down. The stretch at the bottom is the point.','biceps'],
+ 'Face pull':['Rope on the cable at face height. Step back so your arms are straight.','Pull the rope to your eyes, elbows high, hands pulling apart.','Let it back slowly. Light weight, slow and controlled.','rear shoulders, upper back'],
+ 'Overhead cable triceps extension':['Rope on the low pulley. Face away, rope behind your head, elbows pointing up.','Straighten your arms overhead. Elbows stay close to your head.','Bend your elbows slowly until you feel the stretch behind your arms.','triceps'],
+ 'Smith hip thrust':['Upper back on a bench, bar across your hips (use a pad), feet flat, knees bent.','Push your hips up until your body is straight from knees to shoulders. Squeeze your glutes for a second.','Lower slowly. Ribs down, chin tucked.','glutes, hamstrings'],
+ 'Leg press':['Back flat on the pad, feet shoulder-width in the middle of the platform.','Lower until your knees are at about 90°. Your lower back stays on the pad.','Push back up without locking your knees.','quads, glutes'],
+ 'DB Romanian deadlift':['Stand tall, dumbbells in front of your thighs, knees soft.','Push your hips back and slide the dumbbells down your legs, back flat, until you feel your hamstrings stretch.','Squeeze your glutes to stand back up.','hamstrings, glutes'],
+ 'Lying leg curl':['Lie face down, pad just above your heels, hips pressed into the bench.','Curl your heels up towards your bum.','Lower slowly until your legs are almost straight.','hamstrings'],
+ 'Cable crunch':['Rope on the high pulley. Kneel just under it, holding the rope ends by your ears.','Hips stay still. Curl your chest down towards your knees, rounding your back.','Come back up slowly until your back is straight. Your abs do the work, not your arms.','abs'],
+ 'Cable rope hammer curl':['Rope on the low pulley. Palms facing each other, elbows by your sides.','Curl the rope up towards your shoulders without moving your elbows.','Lower slowly until your arms are straight.','biceps, forearms'],
+ 'Dead bug':['Lie on your back, arms straight up, knees bent above your hips.','Lower one arm behind you and the opposite leg towards the floor, lower back pressed down.','Bring them back and switch sides. Slow, and breathe out as you reach.','abs'],
+ 'Side plank':['On your side, forearm under your shoulder, legs stacked.','Lift your hips so your body is a straight line from head to feet.','Hold for the time, then switch sides. Don\'t let your hips sag.','side abs, core'],
+ 'Hanging leg raise':['Back against the pad of the captain\'s chair, forearms on the arm rests.','Lift your knees up to hip height or higher.','Lower slowly. No swinging.','lower abs, hip flexors'],
+ 'DB lateral raise':['Stand tall, dumbbells at your sides, slight lean forward.','Raise them out to the sides, leading with your elbows, to shoulder height.','Lower slowly, about 2 seconds down.','side shoulders'],
+ 'DB hammer curl':['Stand tall, dumbbells at your sides, palms facing each other.','Curl them up without moving your elbows forward.','Lower slowly until your arms are straight.','biceps, forearms'],
+ 'Neutral-grip pulldown':['V-handle on the pulldown, thighs under the pad.','Lean back slightly and pull the handle to your upper chest, elbows down to your sides.','Let it up slowly to a full stretch at the top.','lats, upper back, biceps'],
+ 'Incline Smith press':['Bench at about 30° under the Smith bar. Grip a little wider than your shoulders.','Twist to unrack, lower the bar slowly to your upper chest.','Press straight up. Shoulder blades stay pinned to the bench.','upper chest, front shoulders, triceps'],
+ 'Dips to parallel':['Hands on the dip bars, arms straight, shoulders down away from your ears.','Lean forward slightly and lower until your upper arms are parallel to the floor. No deeper.','Press back up to straight arms. Shoulder clicks? Swap for close-grip push-ups.','chest, triceps, front shoulders'],
+ 'Hammer curl':['Dumbbells at your sides, thumbs pointing forward.','Curl them up without moving your elbows forward.','Lower slowly until your arms are straight.','biceps, forearms'],
+ 'Hack squat':['Back and shoulders flat on the pads, feet mid-platform, heels down.','Unlock and sit down slowly (2–3 s) until your thighs are at least parallel to the platform.','Drive back up through your whole foot without locking your knees.','quads, glutes'],
+ 'Hip thrust':['Upper back on a bench, barbell across your hips with a pad, feet flat.','Drive your hips up until your body is straight from knees to shoulders. Pause 1 s at the top.','Lower slowly. Ribs down, chin tucked.','glutes, hamstrings'],
+ 'Bulgarian split squat':['Back foot up on a bench behind you, front foot a long stride forward.','Sink the back knee straight down until the front thigh is about parallel.','Push up through the front heel. All reps on one leg, then switch.','quads, glutes'],
+ 'DB walking lunge':['Dumbbell in each hand, stand tall.','Take a long step forward and lower until the back knee nearly touches the floor.','Push through the front heel and step straight into the next lunge.','quads, glutes'],
+ 'Leg extension':['Sit all the way back, pad on your lower shins, knees in line with the machine\'s hinge.','Straighten your legs fully and squeeze for a second.','Lower slowly and let your knees bend as far as the machine allows.','quads'],
+ 'Hamstring curl':['Lie face down on the leg curl, pad just above your heels, hips pressed down.','Curl your heels towards your glutes.','Lower slowly until your legs are almost straight.','hamstrings'],
+ '45° back extension':['Hips on the pad, heels locked in, weight held at your chest.','Lower your upper body forward, letting your upper back round slightly.','Come up by squeezing your glutes until your body is in a straight line. No arching at the top.','glutes, hamstrings, lower back'],
+ 'Hip abduction machine':['Sit tall or lean slightly forward, knees against the pads.','Push your knees out as wide as you can and squeeze for a second.','Let them come back in slowly.','side glutes'],
+ 'Adductor machine':['Sit tall, inner knees against the pads, open only as wide as feels comfortable.','Squeeze your knees together and pause for a second.','Let them open slowly back to the start.','inner thighs'],
+ 'Smith calf raise':['Smith bar on your upper back, balls of your feet on a plate under the bar.','Drop your heels for a 2-second stretch at the bottom.','Rise up as high as you can and squeeze at the top.','calves'],
+ 'Leg press calf raise':['On the leg press, only the balls of your feet on the bottom edge of the platform, knees soft.','Let the platform push your toes back for a 2-second stretch.','Push the platform away with your toes as far as you can.','calves'],
+ 'Hanging knee raise':['Captain\'s chair or a bar, shoulders pulled down.','Raise your knees to hip height or higher without swinging.','Lower slowly to straight legs.','lower abs, hip flexors'],
+ 'Pallof press':['Cable at chest height, stand side-on with the handle at your chest, feet shoulder-width.','Press the handle straight out in front of you. Don\'t let it twist you towards the machine.','Bring it back to your chest slowly. Do all reps, then switch sides.','core'],
+ 'Band pull-apart':['Hold a band in front of you at shoulder height, arms straight.','Pull the band apart until it touches your chest, squeezing your shoulder blades.','Let it back in slowly.','rear shoulders, upper back'],
+ 'Cable pull-through':['Rope on the low cable between your legs, face away from the stack.','Push your hips back, back flat, until you feel your hamstrings stretch.','Snap your hips forward and squeeze your glutes to stand tall.','glutes, hamstrings'],
+ 'Cable standing leg curl':['Ankle strap on a low cable, face the stack and hold on.','Curl your heel up towards your glute.','Lower slowly. All reps on one leg, then switch.','hamstrings'],
+ 'Close-grip Smith bench press':['Flat bench under the Smith bar, hands just inside shoulder width.','Lower the bar to your lower chest, elbows tucked in.','Press straight up.','triceps, chest'],
+ 'Close-grip push-up':['Hands under your shoulders, body straight from head to heels.','Lower your chest to the floor, elbows tucked to your sides.','Push back up to straight arms.','triceps, chest'],
+ 'DB lying triceps extension':['Lie on a flat bench, dumbbells straight up above your chest, palms facing in.','Bend your elbows to lower the dumbbells beside your head. Elbows keep pointing up.','Straighten your arms back up.','triceps'],
+ 'DB reverse lunge':['Stand tall with a dumbbell in each hand.','Step one foot back and lower until the back knee nearly touches the floor.','Push through the front heel to stand back up. All reps on one leg, then switch.','quads, glutes'],
+ 'Goblet squat':['Hold one dumbbell upright against your chest, feet a bit wider than your hips.','Sit down between your heels, elbows inside your knees, chest up.','Stand back up through your whole foot.','quads, glutes'],
+ 'Heel-elevated goblet squat':['Heels on two stacked plates, dumbbell held against your chest.','Sit straight down, letting your knees travel well forward. Keep your chest upright.','Stand back up through your whole foot.','quads'],
+ 'Horizontal leg press':['Back flat on the pad, feet hip-width in the middle of the platform.','Bend your knees until they reach about 90°. Your hips never lift.','Push back out without locking your knees.','quads, glutes'],
+ 'Incline machine press':['Seat set so the handles start at upper-chest height.','Press up and forward without locking your elbows.','Come back slowly until you feel a stretch in your chest.','upper chest, front shoulders, triceps'],
+ 'KB swing':['Kettlebell a step in front of you, both hands on the handle, back flat.','Hike it back between your legs, then snap your hips forward so it floats to chest height.','Let it swing back down and go straight into the next rep. Your hips do the work, not your arms.','glutes, hamstrings'],
+ 'Reverse pec deck':['Pec deck on the rear-delt setting, chest against the pad, arms slightly bent.','Sweep your arms back and out until they line up with your shoulders.','Bring them forward slowly.','rear shoulders, upper back'],
+ 'Smith machine squat':['Smith bar on your upper back, feet a half-step in front of the bar.','Twist to unrack and sit straight down until your thighs are about parallel.','Drive back up through the middle of your feet.','quads, glutes'],
+ 'Smith split squat':['Smith bar on your upper back, one foot forward, back foot on its toes a long stride behind.','Drop the back knee straight down.','Push up through the front heel. All reps on one leg, then switch.','quads, glutes'],
+ 'Chest-supported row':['Incline bench at about 30°, lie chest down, a dumbbell in each hand hanging straight down.','Row both dumbbells up to your hips, squeezing your shoulder blades together.','Lower slowly until your arms are straight. Chest stays on the pad.','upper back, lats, rear shoulders'],
+ 'Weighted glute bridge':['Lie on the floor, weight on your hips, feet close to your glutes.','Drive your hips up and squeeze for 2 seconds at the top.','Lower slowly.','glutes']};
+const HOWTO_IMG=new Set(Object.keys(HOWTO));
+const htSlug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function howtoBtn(n,ei){if(!window.HOWTO_ON)return'';return'<button type="button" class="swapb htb" data-a="howto" data-e="'+ei+'" aria-expanded="'+(howOpen===ei)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>How to</button>'}
+function howtoPanel(n,ei){if(!window.HOWTO_ON||howOpen!==ei)return'';const h=HOWTO[n],x=(typeof X!=='undefined'&&X[n])||{};
+  const steps=h?h.slice(0,3):(x.cue?[x.cue]:[]),works=h?h[3]:(x.m||[]).join(', ').toLowerCase(),s=htSlug(n);
+  const fr=h&&HOWTO_IMG.has(n)?'<div class="htfr"><img src="howto/'+s+'/0.jpg" alt="'+esc(n)+', start" loading="lazy"><img class="b" src="howto/'+s+'/1.jpg" alt="'+esc(n)+', finish" loading="lazy" onerror="this.closest(\'.htfr\').remove()"><span class="httag a">Start</span><span class="httag b">Finish</span></div>':'';
+  return'<div class="htp">'+fr+'<div class="htbd">'+(steps.length?'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'')+(works?'<span class="htmu">Works: '+esc(works)+'</span>':'')+
+    '<div class="htrw"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n+' proper form')+'" target="_blank" rel="noopener">Watch a video ↗</a><button type="button" data-a="howto" data-e="'+ei+'">Close</button></div></div></div>'}
 /* Progress sections: Coach, Body, Training. The last one he opened is remembered on this phone */
 let progTab='overview';try{const t=localStorage.getItem('progTab2');if(['overview','train','recovery','body','coach'].includes(t))progTab=t}catch(e){}   /* 14 Dec 2026: Progress v2 tabs, Overview first */
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;setPT(b.dataset.pt);try{window.scrollTo({top:0})}catch(_){}});
