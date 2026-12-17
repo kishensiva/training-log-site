@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'ee75d0ddf0', seen: 'ee75d0ddf0', away: 0 };
+  const U = window.__upd = { mine: 'ebe8529761', seen: 'ebe8529761', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3655,7 +3655,7 @@ function warmHtml(compact){const w=warmList(),c=cur.warmup||{},n=warmDone(),mins
   if(n>=w.length&&!cur.wuOpen)return'<section class="card wu done-all"><div class="wsum"><span>✓ Warm-up done</span><button data-wu-open="1">Show</button></div></section>';
   if(compact&&!cur.wuOpen)return'<section class="card wu done-all"><div class="wsum"><span style="color:var(--muted)">Warm-up · '+n+' of '+w.length+' ticked</span><button data-wu-open="1">Show</button></div></section>';
   return'<section class="card wu"><div class="head"><h2>Warm-up for '+esc(cur.title.replace(/ · Express$/,''))+' · '+mins+' min</h2>'+'<button type="button" class="evb" data-ev="inj">Evidence</button>'+(compact?'<button data-wu-close="1" class="ghost" style="min-height:34px;padding:2px 10px">Hide</button>':'<span class="badge '+(n>=w.length?'done':'open')+'">'+n+'/'+w.length+'</span>')+'</div>'+w.map((x,i)=>tickRow(x,i,'data-wu',c[i])).join('')+'</section>'}
-function wakeTold(){if(WAKE.told)return;WAKE.told=true;try{toast('Screen stays on during your workout')}catch(e){}}
+function wakeTold(){WAKE.told=true}   /* 17 Dec 2026 (Kishen): no pop-up, they know the screen stays on */
 function wakeCheck(){try{(typeof mode!=='undefined'&&mode==='live'&&!document.hidden)?wakeOn():wakeOff()}catch(e){}}
 function tick1(f,d){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=0.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(d||0.12))}catch(e){}}
 function ensureAudio(){try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}else if(audio.state==='suspended')audio.resume()}catch(e){audio=null}}
