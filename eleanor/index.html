@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '7a846f14dc', seen: '7a846f14dc', away: 0 };
+  const U = window.__upd = { mine: 'e5dbe56828', seen: 'e5dbe56828', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3164,6 +3164,21 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 .p2ln{fill:none;stroke-width:2.4;stroke-linecap:round}.p2ln.p2ca{stroke:var(--p2a)}.p2ln.p2cb{stroke:var(--p2b)}.p2ln.p2cw{stroke:var(--p2w)}
 .p2dot{fill:var(--kcard,var(--card));stroke-width:2}.p2dot.p2ca{stroke:var(--p2a)}.p2dot.p2cb{stroke:var(--p2b)}.p2dot.p2cw{stroke:var(--p2w)}
 .p2s0{stop-opacity:.32}.p2s1{stop-opacity:0}.p2s0.p2ca,.p2s1.p2ca{stop-color:var(--p2a)}.p2s0.p2cb,.p2s1.p2cb{stop-color:var(--p2b)}.p2s0.p2cw,.p2s1.p2cw{stop-color:var(--p2w)}
+
+/* How to panel (17 Dec 2026) */
+.htb{display:inline-flex;align-items:center;gap:5px;width:auto!important;padding:0 12px!important;font:600 13px var(--body)}
+.htb svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:2.2;flex:none}
+.htp{margin:12px 0 6px;border-radius:18px;background:var(--card2,var(--bg));box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.htfr{position:relative;aspect-ratio:3/2;background:#000}.htfr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.htfr img.b,.httag.b{animation:htf 2.4s steps(1,end) infinite}.httag.a{animation:htg 2.4s steps(1,end) infinite}
+@keyframes htf{0%{opacity:0}50%{opacity:1}}@keyframes htg{0%{opacity:1}50%{opacity:0}}
+.httag{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:700 12px var(--body)}
+.htbd{padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.htbd ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font:500 14px/1.4 var(--body);color:var(--text)}
+.htmu{font:600 12px var(--body);color:var(--muted)}
+.htrw{display:flex;gap:8px}.htrw a,.htrw button{flex:1;min-height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font:600 14px var(--body);text-decoration:none;border:0}
+.htrw a{background:var(--accent);color:#fff}.htrw button{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
+@media (prefers-reduced-motion:reduce){.htfr img.b,.httag.a,.httag.b{animation:none}.httag.b{display:none}}
 /* her colours for Progress v2: pink training, lime recovery */
 :root{--p2a:#ff2d95;--p2b:#d4ff2a;--p2w:#ff8fc8}   /* no orange in her app: soft pink for things to watch */
 #view-prog[data-tab="overview"]>section:not([data-pg="overview"]),#view-prog[data-tab="recovery"]>section:not([data-pg="recovery"]){display:none}
@@ -3370,7 +3385,7 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 const SESS_KEYS=['A','B','C','R','L','Z','G','K','M','W','H']; /* A/B/C upper days, R run, L lower (from 13 Dec 2026); W/H Hyrox history */
 /* sessions planned in a week */
 /* 12 Dec 2026 (Kishen): her Sun and Mon are free days like his: rest, or tap one extra and it becomes the day's session (core.js freePick) */
-const FREE_EXTRAS=[['Z','Easy cardio','Fat loss · 30–40 min, you can still talk'],['G','Arms & shoulders','Extra toning · about 30 min'],['K','Core','Belly and posture · about 20 min'],['M','Flexibility','Hips, hamstrings, upper back · 20 min']];
+const FREE_EXTRAS=[['Z','Easy cardio','Fat loss · 30–40 min, you can still talk'],['G','Arms & shoulders','Extra toning · about 20 min'],['K','Core','Belly and posture · about 20 min'],['M','Flexibility','Hips, hamstrings, upper back · 20 min']];
 /* 13 Dec 2026 (Kishen): what her free day recommends when the morning coach hasn't picked, from her goals and her last 7 days:
    arms and shoulders (her focus) if they're under about 12 hard sets and it isn't the day before or after an upper day;
    otherwise easy cardio for fat loss if she's had under 90 min; then core; then easy cardio. */
@@ -4875,6 +4890,7 @@ const XCORE={
  "Preacher curl":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Biceps"],"st":2.5,"seed":15,"cue":"Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both"},
  "Cable triceps pushdown":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Triceps"],"st":2.5,"seed":15,"cue":"Cable station, rope or straight bar. Elbows pinned to your sides, lock out and squeeze"},
  "DB hammer curl":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Biceps","Grip"],"st":2,"seed":10,"cue":"kg per dumbbell. Palms facing each other, no swinging. Trains grip too"},
+ "Cable rope hammer curl":{"s":2,"lo":10,"hi":15,"rest":60,"m":["Biceps","Grip"],"st":2.5,"seed":7.5,"kind":"iso","cue":"Rope on the low pulley. Palms facing each other, elbows by your sides, curl up and squeeze, slow on the way down"},
  "Hip thrust":{"s":3,"lo":8,"hi":10,"rest":120,"m":["Glutes"],"st":5,"seed":40,"cue":"Barbell from the rack across your hips (use a pad), upper back on the bench. Ribs down, 1 s pause at the top","warm":1},
  "Cable pull-through":{"s":3,"lo":12,"hi":12,"rest":120,"m":["Hamstrings","Glutes"],"st":2.5,"seed":15,"cue":"Stop where your back starts to round"},
  "KB deadlift from block":{"s":3,"lo":8,"hi":10,"rest":120,"m":["Hamstrings","Glutes"],"st":4,"seed":16,"cue":"Back flat; stop where it starts to round"},
@@ -5008,7 +5024,8 @@ const SWAPS_ALL={
  "Smith hip thrust":["Hip thrust","Weighted glute bridge"],
  "DB bench press":["Close-grip push-up"],
  "Dead hang":["Farmer's hold"],
- "Preacher curl":["Cable curl","DB hammer curl"]
+ "Preacher curl":["Cable curl","DB hammer curl"],
+ "Cable rope hammer curl":["DB hammer curl","Cable curl"]
 };
 /* her personal layer on the shared library: only what differs for her (goals, gym, race) */
 const X=xCore({
@@ -5228,12 +5245,13 @@ const FL_LAYOUT=['S','A','L','S','B','R','S']; /* 13 Dec 2026 (Kishen): like his
 const FL_LAYOUTS={'2026-12-14':['S','A','S','B','S','S','S'],'2026-12-21':['S','S','A','S','B','R','S']};
 const FL_SEED={'Incline DB press':6,'Machine chest press':15,'Seated DB shoulder press':5,'DB lateral raise':3,'Cable triceps pushdown':12.5,'Overhead cable triceps extension':7.5,
   'Seated cable row':30,'One-arm DB row':10,'Face pull':10,'Cable curl':10,'DB hammer curl':5,'Machine shoulder press':10,'Chest-supported row':8,'Cable lateral raise':2.5,
-  'DB rear-delt fly':3,'Incline DB curl':4,'DB lying triceps extension':4,'Cable crunch':15,'Leg press':40,'DB Romanian deadlift':12,'Lying leg curl':15};
+  'DB rear-delt fly':3,'Incline DB curl':4,'DB lying triceps extension':4,'Cable crunch':15,'Leg press':40,'DB Romanian deadlift':12,'Lying leg curl':15,'Cable rope hammer curl':7.5};
 const FL_REPS={'Incline DB press':[8,12],'Machine chest press':[10,12],'Seated DB shoulder press':[8,12],'DB lateral raise':[12,15],'Cable triceps pushdown':[10,15],
   'Overhead cable triceps extension':[10,15],'Lat pulldown':[8,12],'Seated cable row':[10,12],'One-arm DB row':[10,12],'Face pull':[12,15],'Cable curl':[10,15],'DB hammer curl':[10,15],
   'Machine shoulder press':[10,12],'Chest-supported row':[10,12],'Cable lateral raise':[12,15],'DB rear-delt fly':[12,15],'Incline DB curl':[10,12],'DB lying triceps extension':[10,15],
-  'Cable crunch':[12,15],'Leg press':[10,15],'Smith hip thrust':[10,12],'DB Romanian deadlift':[10,12],'Lying leg curl':[10,15],'Hanging leg raise':[8,12]};
-const FL_CUE={'Seated DB shoulder press':'kg per dumbbell. Bench upright, palms slightly in. Press up without arching your back',
+  'Cable crunch':[12,15],'Leg press':[10,15],'Smith hip thrust':[10,12],'DB Romanian deadlift':[10,12],'Lying leg curl':[10,15],'Hanging leg raise':[8,12],'Cable rope hammer curl':[10,15]};
+const FL_CUE={'Cable triceps pushdown':'Rope on the high pulley. Elbows pinned to your sides, push down and pull the rope ends apart at the bottom',
+  'Cable lateral raise':'Low cable, handle in the far hand. Lead with the elbow to shoulder height, slow down. All reps one arm, then the other','Seated DB shoulder press':'kg per dumbbell. Bench upright, palms slightly in. Press up without arching your back',
   'Machine chest press':'Seated chest press machine, handles at mid-chest. Press without locking out, slow on the way back',
   'Machine shoulder press':'Seated shoulder press machine, handles at shoulder height. Press up without arching your back',
   'Hanging leg raise':'Captain\'s chair: back on the pad, knees up to hip height or higher, slow down, no swinging. Straight legs when it gets easy'};
@@ -5245,7 +5263,7 @@ flTune();
 const FL_MAIN=new Set(['Incline DB press','Machine chest press','Lat pulldown','Seated DB shoulder press','Machine shoulder press','Seated cable row','One-arm DB row','Leg press','Smith hip thrust','DB Romanian deadlift']);
 const FL_X0={};for(const n of FL_MAIN)if(X[n])FL_X0[n]={lo:X[n].lo,hi:X[n].hi,rest:X[n].rest};
 const flStr=w=>PHASE[w]==='Strength';
-function flSetPhase(w){const st=flStr(w);for(const n in FL_X0)if(X[n])Object.assign(X[n],st?{lo:6,hi:8,rest:150}:FL_X0[n])}
+function flSetPhase(w){const st=flStr(w);for(const n in FL_X0)if(X[n])Object.assign(X[n],st?{lo:6,hi:8,rest:120}:FL_X0[n])   /* 120 s, not 150 (17 Dec 2026): keeps her days under 60 min */}
 function flPlan(d,kk){
   const k=iso(d),dow=mdow(d);
   if(k===FL_FROM)return{key:'S',type:'rest',title:'Rest · race recovery',checks:['Easy walk, 20–30 min','Stretch whatever feels tight'],fl:true};
@@ -5256,19 +5274,24 @@ function flPlan(d,kk){
   const cy=cycTrain(d),per=cy&&cy.k==='p',cl=false; /* logged periods only change a session (Kishen, 8 Nov); predictions never do */
   const fw=weekOf(d),ph=PHASE[fw],del=build&&ph==='Deload',str=build&&ph==='Strength';
   let n=del?2:build?3:2;if(cl&&build&&!del)n=2;const m=del?1:Math.min(n,2),c2=del?1:2;
-  const L=a=>a.map(([nm,sets])=>({name:nm,sets}));
+  const L=a=>a.map(([nm,sets,cg])=>cg?{name:nm,sets,cg}:{name:nm,sets});
+  /* 17 Dec 2026 (Kishen): every main day fits 45-60 min with warm-up and finisher. Big lifts are straight sets (busy gym),
+     the small cable lifts are one tri-set on the cable machine (cg 'T', 60 s after each round). Priorities: back, side
+     shoulders and triceps over chest; glutes first on Lower; core mostly on her optional Core day. In strength weeks the
+     tri-set drops to 2 sets each, because the big lifts rest longer. */
+  const t=str?m:n;
   const how=del?'Deload week: same exercises, about half the sets, about 10% lighter, 3–4 reps left on every set. You come back fresher for the next block.'
     :str?'Strength block: the big lifts drop to 6–8 reps, heavier, with 2–3 min rest. Arm and shoulder isolation stays at 10–15.'
     :build?'Hypertrophy block: pick a weight you can lift for the top of the rep range with 1–2 reps left. Hit the top on every set and it goes up next time.':'Restart week after the race: 2 sets, moderate weights, 2–3 reps left in the tank.';
   const cyInfo=cl&&build?' Week before your period: one less set, same weights.':per?' Period: by feel. Drop a set or tap Express if you\'re flat.':'';
   if(key==='A')return{key,type:'lift',fl:true,title:'Upper A',info:'Whole upper body: chest, back, shoulders and arms. '+how+cyInfo,
-    ex:L([['Incline DB press',n],['Lat pulldown',n],['Seated DB shoulder press',n],['Seated cable row',m],['DB lateral raise',n],['Cable curl',m],['Cable triceps pushdown',m]]),
-    checks:[del?'Finisher: 6 min easy incline walk':build?'Finisher: 10 min incline walk, treadmill 10–12%, brisk':'Finisher: 8 min incline walk, treadmill 8–10%, brisk']};
+    ex:L([['Lat pulldown',n],['Incline DB press',m],['Seated DB shoulder press',n],['Seated cable row',m],['Cable lateral raise',t,'T'],['Cable triceps pushdown',t,'T'],['Cable curl',m,'T']]),cgRest:60,
+    checks:[del?'Finisher: 6 min easy incline walk':'Finisher: 8 min incline walk, treadmill 10–12%, brisk']};
   if(key==='B')return{key,type:'lift',fl:true,title:'Upper B',info:'Whole upper body again, different angles: shoulders, back and arms twice a week is what tones them. '+how+cyInfo,
-    ex:L([['Machine chest press',n],['One-arm DB row',n],['Machine shoulder press',n],['Face pull',m],['Cable lateral raise',n],['Incline DB curl',m],['Overhead cable triceps extension',m]]),
-    checks:[del?'Finisher: 6 min easy row':build?'Finisher: row intervals, 8 × (1 min hard, 1 min easy)':'Finisher: row intervals, 6 × (30 s hard, 60 s easy)']};
+    ex:L([['One-arm DB row',n],['Machine shoulder press',n],['Machine chest press',m],['Incline DB curl',m],['Face pull',m,'T'],['Cable lateral raise',t,'T'],['Overhead cable triceps extension',t,'T']]),cgRest:60,
+    checks:[del?'Finisher: 6 min easy row':'Finisher: row intervals, 6 × (30 s hard, 60 s easy)']};
   if(key==='L')return{key,type:'lift',fl:true,title:'Lower + core',info:'Legs and glutes keep what you built, and big muscles burn the most. Then core. '+how+cyInfo,
-    ex:L([['Leg press',n],['Smith hip thrust',n],['DB Romanian deadlift',n],['Lying leg curl',m],['Cable crunch',m],['Hanging leg raise',c2],['Side plank',c2]]),
+    ex:L([['Smith hip thrust',n],['Leg press',n],['DB Romanian deadlift',n],['Lying leg curl',m],['Cable crunch',m]]),
     checks:[del?'Finisher: 6 min easy bike':'Finisher: bike intervals, 8 × (20 s hard, 40 s easy)']};
   if(key==='R'){
     if(per)return{key,type:'cardio',fl:true,title:'Easy run',run:{name:'Easy run',mins:25,hr:'Easy: you can talk in full sentences',info:'Period: 20–25 min easy, or walk if you\'re flat'}};
@@ -5277,8 +5300,8 @@ function flPlan(d,kk){
     const mins=build?(cl?35:40):30;
     return{key,type:'cardio',fl:true,title:'Easy run',run:{name:'Easy run + strides',mins,hr:'Easy: you can talk in full sentences',info:mins+' min easy, then 4 × 20 s quick strides with a walk back'}};}
   if(key==='Z')return{key,type:'cardio',fl:true,title:'Extra: easy cardio',run:{name:'Easy cardio',mins:35,hr:'Easy: you can talk in full sentences',info:'Incline walk, bike, elliptical or an easy run. Adds to the fat-loss work without tiring your lifting days'}};
-  if(key==='G')return{key,type:'lift',fl:true,title:'Extra: arms & shoulders',info:'Light extra work for your arms and shoulders. Stop 2–3 reps short of failure so your upper days stay strong.',
-    ex:L([['DB lateral raise',3],['Cable curl',2],['Cable triceps pushdown',2],['Face pull',2]]),checks:[]};
+  if(key==='G')return{key,type:'lift',fl:true,title:'Extra: arms & shoulders',info:'About 20 min, all on the cable machine: one set of each back to back, then rest. Stop 2–3 reps short of failure so your upper days stay strong.',
+    ex:L([['Cable lateral raise',3,'T'],['Cable rope hammer curl',3,'T'],['Cable triceps pushdown',3,'T']]),cgRest:60,checks:[]};
   if(key==='K')return{key,type:'lift',fl:true,title:'Extra: core',info:'Core for posture and a stronger midsection. It won\'t burn belly fat on its own: the lifting, cardio and food do that.',
     ex:L([['Dead bug',2],['Cable crunch',2],['Side plank',2],['Hanging leg raise',2]]),checks:[]};
   if(key==='M')return{key,type:'rest',fl:true,title:'Extra: flexibility, 20 min',checks:['Couch stretch, 45 s per side × 2','Hamstring stretch, 45 s per side × 2','90/90 hip switches, 8 per side','Thoracic rotations, 8 per side','Doorway chest stretch, 30 s × 2','Easy walk after, 20–30 min, if you have time']};
@@ -5695,8 +5718,9 @@ function renderLive(el){
     {const cm=cgMembers(ei);if(cm.length>1&&cm[0]===ei){const rd=Math.max(...cm.map(j=>cur.exercises[j].sets.filter(z=>z.t==='N').length));h+='<div class="ssg"><div class="ssh"><span>Back to back, no rest'+(rd>1?' · '+rd+' rounds, '+fmtT(cur.cgRest||180)+' rest after each':'')+'</span></div>'}}
     if(ssA){const r=ssRest(e,cur.exercises[pi]);h+='<div class="ssg"><div class="ssh"><span>Superset · no rest between, '+fmtT(r)+' after both'+(isComp(e.name)||isComp(cur.exercises[pi].name)?' (compound)':'')+' '+evb('superset','Why?')+'</span><button class="swapb" data-a="ssoff" data-e="'+ei+'">Remove</button></div>'}
     h+='<section class="exc focus'+(ANIM.okey!=null&&ANIM.okey!==[...OPEN].sort().join(',')&&OPEN.has(ei)?' fin':'')+(all?' alldone':'')+(pi>=0?' ssx':'')+'" data-fx="'+ei+'">'+(e.swappedFrom?'<div class="swnote">⇄ Swapped for '+esc(e.swappedFrom)+' today'+(anyDone?'':' · <button class="linkb" data-a="unswap" data-e="'+ei+'">Undo</button>')+'</div>':'')+(e.later?'<div class="swnote">Moved later in the session</div>':'')+
-      '<div class="exh"><div><h3>'+(ssA?'<span class="ssl">A1</span>':ssB?'<span class="ssl">A2</span>':cgL(ei))+esc(e.name)+kindTag(e.name)+'</h3><small>'+(e.tg?(nw.length>1?nw.length+' × ':'')+esc(e.tg)+(e.cg?'':' · rest '+fmtT(x.rest)):x.unit==='t'?nw.length+' × '+(x.lbl||'')+(e.cg?'':' · rest '+fmtT(x.rest)):nw.length+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':' reps')+(x.per?' per '+x.per:'')+' · rest '+fmtT(x.rest))+'</small></div><div class="exa">'+(all?'<span class="badge done">Done</span>':'')+'<button class="swapb exm" data-a="exmenu" data-e="'+ei+'" aria-expanded="'+(exMenu===ei)+'" aria-label="More for '+esc(e.name)+'">⋯</button></div></div>'+(e.added?'<div class="swnote">+ Added during this workout</div>':'');
+      '<div class="exh"><div><h3>'+(ssA?'<span class="ssl">A1</span>':ssB?'<span class="ssl">A2</span>':cgL(ei))+esc(e.name)+kindTag(e.name)+'</h3><small>'+(e.tg?(nw.length>1?nw.length+' × ':'')+esc(e.tg)+(e.cg?'':' · rest '+fmtT(x.rest)):x.unit==='t'?nw.length+' × '+(x.lbl||'')+(e.cg?'':' · rest '+fmtT(x.rest)):nw.length+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':' reps')+(x.per?' per '+x.per:'')+' · rest '+fmtT(x.rest))+'</small></div><div class="exa">'+(all?'<span class="badge done">Done</span>':'')+howtoBtn(e.name,ei)+'<button class="swapb exm" data-a="exmenu" data-e="'+ei+'" aria-expanded="'+(exMenu===ei)+'" aria-label="More for '+esc(e.name)+'">⋯</button></div></div>'+(e.added?'<div class="swnote">+ Added during this workout</div>':'');
     {const nd0=e.sets.filter(z=>z.t==='D').length;if(exMenu===ei)h+='<div class="exmenu">'+(all||e.cg?'':pi>=0?'<button data-a="ssoff" data-e="'+ei+'">Unpair superset</button>':'<button data-a="ssopen" data-e="'+ei+'">Superset</button>')+(all?'':e.added&&!anyDone?'<button data-a="rmadd" data-e="'+ei+'">Remove</button>':'<button data-a="swapopen" data-e="'+ei+'">⇄ Machine taken? Swap</button>')+'<button data-a="add" data-e="'+ei+'">+ Set</button>'+(nw.length>1?'<button data-a="del" data-e="'+ei+'">− Set</button>':'')+(x.bw||x.unit||e.cg||nd0>=2?'':'<button data-a="drop" data-e="'+ei+'">+ Drop set</button>')+(e.sets.some(z=>z.t==='D'&&!z.done)?'<button data-a="undrop" data-e="'+ei+'">− Drop</button>':'')+'</div>'}
+    h+=howtoPanel(e.name,ei);
     if(swapOpen===ei&&!all)h+=swapPanel(e,ei,anyDone);
     if(ssOpen===ei&&!all&&pi<0)h+=ssPanel(e,ei);
     h+='<div class="sugg'+(/^↑/.test(e.why)?' up':'')+'">'+esc(e.why)+' '+evb(/Lighter week/.test(e.why)?'deload':/Instead of/.test(e.why)?'vary':/First time|Trim day/.test(e.why)?'rir':'prog','Why?')+'</div>'+(x.cue?'<div class="cue">'+esc(x.cue)+'</div>':'')+techHtml(e)+hangHtml(e,ei)+swHtml(e,ei);
@@ -5715,7 +5739,8 @@ function renderLive(el){
     h+='</section>';if(ssB)h+='</div>';{const cm=cgMembers(ei);if(cm.length>1&&cm[cm.length-1]===ei)h+='</div>'}
   });
   h+=addExHtml();
-  if(cur.checks&&cur.checks.length){h+='<section class="card"><h2>Finishers</h2>'+cur.checks.map(c=>'<label class="tick"><span>'+esc(c)+'</span><input type="checkbox" data-chk="'+slug(c)+'" '+(cur.checked[slug(c)]?'checked':'')+'></label>').join('')+'</section>'}
+  if(cur.checks&&cur.checks.length){const el=cur.startedAt&&mode==='live'?(Date.now()-Date.parse(cur.startedAt))/60000:0,late=el>=50&&!cur.checks.every(c=>cur.checked[slug(c)]);   /* 17 Dec 2026: keep the day under 60 min */
+    h+='<section class="card"><h2>Finishers</h2>'+(late?'<p class="msg htlate">You\'re at '+Math.round(el)+' min. Do 5 min of the finisher today and you\'ll still finish on time.</p>':'')+cur.checks.map(c=>'<label class="tick"><span>'+esc(c)+'</span><input type="checkbox" data-chk="'+slug(c)+'" '+(cur.checked[slug(c)]?'checked':'')+'></label>').join('')+'</section>'}
   h+='<button id="restAll">Tick every set I filled in</button><button class="primary" id="finW2">Finish workout</button>';
   el.innerHTML=h;
   /* glide only when a different exercise (or pair) opens; inside a superset the hand-off to the partner's set does the scrolling */
@@ -5738,6 +5763,7 @@ $('session').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b||!cur)return;const a=b.dataset.a;ensureAudio();
   if(mode!=='live')return;
   const ei=+b.dataset.e,si=+b.dataset.s,ex=cur.exercises[ei];
+  if(a==='howto'){howOpen=howOpen===ei?-1:ei;renderSession();return}
   if(a==='exmenu'){exMenu=exMenu===ei?-1:ei;swapOpen=-1;ssOpen=-1;picker=null;renderSession();return}
   if(a==='focus'){const w=ex.sets.filter(z=>z.t!=='W');cur.focus=ei;cur.focusEdit=w.length>0&&w.every(z=>z.done);exMenu=-1;swapOpen=-1;ssOpen=-1;picker=null;renderSession();return}
   if(!['pick','set','nudge','kgok','pbase'].includes(a))exMenu=-1;
@@ -6592,6 +6618,45 @@ function recovery(){const h=document.getElementById('p2rc');if(!h)return;const h
 
 window.renderP2=function(){try{const L=liftSeries();overview(L);strength(L);recovery()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}};
 })();
+window.HOWTO_ON=true;
+/* How to (17 Dec 2026, Kishen's ask for Elle): each exercise gets a "How to" button. The panel switches between a start and
+   a finish photo (free-exercise-db, public domain / Unlicense), three short steps, the muscles, and a YouTube search for the
+   exercise's form. Photos live next to the app in howto/<slug>/0.jpg and 1.jpg. Exercises without photos still get the
+   steps (their cue) and the video link. Only shown where window.HOWTO_ON is set. */
+let howOpen=-1;
+const HOWTO={
+ 'Lat pulldown':['Thighs under the pad, hands a little wider than your shoulders.','Chest up. Pull the bar to your upper chest, elbows down to your sides.','Let it up slowly until your arms are straight. No leaning back or swinging.','lats, upper back, biceps'],
+ 'Incline DB press':['Bench at about 30°. Dumbbells at the sides of your chest, feet flat.','Press up and slightly in until your arms are straight above your chest.','Lower slowly until your elbows are just below the bench.','upper chest, front shoulders, triceps'],
+ 'Seated DB shoulder press':['Upright bench, back against the pad. Dumbbells at shoulder height, palms forward.','Press straight up until your arms are almost straight.','Lower slowly back to shoulder height. Don\'t arch your back.','shoulders, triceps'],
+ 'Seated cable row':['Feet on the plate, knees soft, back straight.','Pull the handle to your belly, squeezing your shoulder blades together.','Let your arms go straight again slowly. Don\'t rock back and forth.','mid back, lats, biceps'],
+ 'Cable lateral raise':['Stand side-on to the low cable. Take the handle in the far hand, across your body.','Arm slightly in front of you, raise it out to the side, leading with your elbow. Stop at shoulder height.','Lower slowly. Do all reps, then switch arms.','side shoulders'],
+ 'Cable triceps pushdown':['Rope on the high pulley. Elbows tucked in at your sides.','Push down until your arms are straight, pulling the rope ends apart at the bottom.','Come back up to about chest height. Only your forearms move.','triceps'],
+ 'Cable curl':['Straight bar on the low pulley. Stand tall, elbows by your sides.','Curl the bar up towards your shoulders without moving your elbows forward.','Lower slowly until your arms are straight.','biceps'],
+ 'One-arm DB row':['One knee and hand on a flat bench, back flat. Dumbbell hanging in the other hand.','Pull it up to your hip, elbow close to your side.','Lower slowly until your arm is straight. Do all reps, then switch sides.','lats, upper back, biceps'],
+ 'Machine shoulder press':['Seat set so the handles are at shoulder height. Back against the pad.','Press up until your arms are almost straight.','Lower slowly back to shoulder height. Don\'t arch your back.','shoulders, triceps'],
+ 'Machine chest press':['Seat set so the handles are at mid-chest. Back against the pad.','Press forward until your arms are almost straight.','Come back slowly until you feel a stretch in your chest.','chest, front shoulders, triceps'],
+ 'Incline DB curl':['Bench at about 45°. Sit back, arms hanging straight down, palms forward.','Curl both dumbbells up, keeping your upper arms still.','Lower slowly all the way down. The stretch at the bottom is the point.','biceps'],
+ 'Face pull':['Rope on the cable at face height. Step back so your arms are straight.','Pull the rope to your eyes, elbows high, hands pulling apart.','Let it back slowly. Light weight, slow and controlled.','rear shoulders, upper back'],
+ 'Overhead cable triceps extension':['Rope on the low pulley. Face away, rope behind your head, elbows pointing up.','Straighten your arms overhead. Elbows stay close to your head.','Bend your elbows slowly until you feel the stretch behind your arms.','triceps'],
+ 'Smith hip thrust':['Upper back on a bench, bar across your hips (use a pad), feet flat, knees bent.','Push your hips up until your body is straight from knees to shoulders. Squeeze your glutes for a second.','Lower slowly. Ribs down, chin tucked.','glutes, hamstrings'],
+ 'Leg press':['Back flat on the pad, feet shoulder-width in the middle of the platform.','Lower until your knees are at about 90°. Your lower back stays on the pad.','Push back up without locking your knees.','quads, glutes'],
+ 'DB Romanian deadlift':['Stand tall, dumbbells in front of your thighs, knees soft.','Push your hips back and slide the dumbbells down your legs, back flat, until you feel your hamstrings stretch.','Squeeze your glutes to stand back up.','hamstrings, glutes'],
+ 'Lying leg curl':['Lie face down, pad just above your heels, hips pressed into the bench.','Curl your heels up towards your bum.','Lower slowly until your legs are almost straight.','hamstrings'],
+ 'Cable crunch':['Rope on the high pulley. Kneel just under it, holding the rope ends by your ears.','Hips stay still. Curl your chest down towards your knees, rounding your back.','Come back up slowly until your back is straight. Your abs do the work, not your arms.','abs'],
+ 'Cable rope hammer curl':['Rope on the low pulley. Palms facing each other, elbows by your sides.','Curl the rope up towards your shoulders without moving your elbows.','Lower slowly until your arms are straight.','biceps, forearms'],
+ 'Dead bug':['Lie on your back, arms straight up, knees bent above your hips.','Lower one arm behind you and the opposite leg towards the floor, lower back pressed down.','Bring them back and switch sides. Slow, and breathe out as you reach.','abs'],
+ 'Side plank':['On your side, forearm under your shoulder, legs stacked.','Lift your hips so your body is a straight line from head to feet.','Hold for the time, then switch sides. Don\'t let your hips sag.','side abs, core'],
+ 'Hanging leg raise':['Back against the pad of the captain\'s chair, forearms on the arm rests.','Lift your knees up to hip height or higher.','Lower slowly. No swinging.','lower abs, hip flexors'],
+ 'DB lateral raise':['Stand tall, dumbbells at your sides, slight lean forward.','Raise them out to the sides, leading with your elbows, to shoulder height.','Lower slowly, about 2 seconds down.','side shoulders'],
+ 'DB hammer curl':['Stand tall, dumbbells at your sides, palms facing each other.','Curl them up without moving your elbows forward.','Lower slowly until your arms are straight.','biceps, forearms']};
+const HOWTO_IMG=new Set(Object.keys(HOWTO));
+const htSlug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function howtoBtn(n,ei){if(!window.HOWTO_ON)return'';return'<button type="button" class="swapb htb" data-a="howto" data-e="'+ei+'" aria-expanded="'+(howOpen===ei)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>How to</button>'}
+function howtoPanel(n,ei){if(!window.HOWTO_ON||howOpen!==ei)return'';const h=HOWTO[n],x=(typeof X!=='undefined'&&X[n])||{};
+  const steps=h?h.slice(0,3):(x.cue?[x.cue]:[]),works=h?h[3]:(x.m||[]).join(', ').toLowerCase(),s=htSlug(n);
+  const fr=h&&HOWTO_IMG.has(n)?'<div class="htfr"><img src="howto/'+s+'/0.jpg" alt="'+esc(n)+', start" loading="lazy"><img class="b" src="howto/'+s+'/1.jpg" alt="'+esc(n)+', finish" loading="lazy" onerror="this.closest(\'.htfr\').remove()"><span class="httag a">Start</span><span class="httag b">Finish</span></div>':'';
+  return'<div class="htp">'+fr+'<div class="htbd">'+(steps.length?'<ol>'+steps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>':'')+(works?'<span class="htmu">Works: '+esc(works)+'</span>':'')+
+    '<div class="htrw"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n+' proper form')+'" target="_blank" rel="noopener">Watch a video ↗</a><button type="button" data-a="howto" data-e="'+ei+'">Close</button></div></div></div>'}
 
 /* kept from the removed meditation module (still used elsewhere) */
 const mindXP=m=>{const ss=(m&&m.sessions)||[];return ss.some(x=>x.completed)?15:ss.some(x=>(x.secs||0)>=60)?5:0};

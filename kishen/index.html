@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'ebe8529761', seen: 'ebe8529761', away: 0 };
+  const U = window.__upd = { mine: '372cd0abc6', seen: '372cd0abc6', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3096,6 +3096,21 @@ body[data-view]:not([data-view="today"]) #kstats,body[data-view]:not([data-view=
 .p2ln{fill:none;stroke-width:2.4;stroke-linecap:round}.p2ln.p2ca{stroke:var(--p2a)}.p2ln.p2cb{stroke:var(--p2b)}.p2ln.p2cw{stroke:var(--p2w)}
 .p2dot{fill:var(--kcard,var(--card));stroke-width:2}.p2dot.p2ca{stroke:var(--p2a)}.p2dot.p2cb{stroke:var(--p2b)}.p2dot.p2cw{stroke:var(--p2w)}
 .p2s0{stop-opacity:.32}.p2s1{stop-opacity:0}.p2s0.p2ca,.p2s1.p2ca{stop-color:var(--p2a)}.p2s0.p2cb,.p2s1.p2cb{stop-color:var(--p2b)}.p2s0.p2cw,.p2s1.p2cw{stop-color:var(--p2w)}
+
+/* How to panel (17 Dec 2026) */
+.htb{display:inline-flex;align-items:center;gap:5px;width:auto!important;padding:0 12px!important;font:600 13px var(--body)}
+.htb svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:2.2;flex:none}
+.htp{margin:12px 0 6px;border-radius:18px;background:var(--card2,var(--bg));box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.htfr{position:relative;aspect-ratio:3/2;background:#000}.htfr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.htfr img.b,.httag.b{animation:htf 2.4s steps(1,end) infinite}.httag.a{animation:htg 2.4s steps(1,end) infinite}
+@keyframes htf{0%{opacity:0}50%{opacity:1}}@keyframes htg{0%{opacity:1}50%{opacity:0}}
+.httag{position:absolute;left:10px;bottom:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:700 12px var(--body)}
+.htbd{padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.htbd ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;font:500 14px/1.4 var(--body);color:var(--text)}
+.htmu{font:600 12px var(--body);color:var(--muted)}
+.htrw{display:flex;gap:8px}.htrw a,.htrw button{flex:1;min-height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font:600 14px var(--body);text-decoration:none;border:0}
+.htrw a{background:var(--accent);color:#fff}.htrw button{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
+@media (prefers-reduced-motion:reduce){.htfr img.b,.httag.a,.httag.b{animation:none}.httag.b{display:none}}
 #view-prog[data-tab="overview"]>section:not([data-pg="overview"]),#view-prog[data-tab="recovery"]>section:not([data-pg="recovery"]){display:none}
 #wklabel{white-space:normal;overflow:visible;text-overflow:clip}   /* 14 Dec 2026: the week line wraps instead of cutting off */
 </style>
@@ -4790,6 +4805,7 @@ const XCORE={
  "Preacher curl":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Biceps"],"st":2.5,"seed":15,"cue":"Preacher curl machine, armpits snug on the pad. Full stretch at the bottom, slow on the way down. Superset: straight into the pushdown, rest after both"},
  "Cable triceps pushdown":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Triceps"],"st":2.5,"seed":15,"cue":"Cable station, rope or straight bar. Elbows pinned to your sides, lock out and squeeze"},
  "DB hammer curl":{"s":3,"lo":8,"hi":12,"rest":60,"m":["Biceps","Grip"],"st":2,"seed":10,"cue":"kg per dumbbell. Palms facing each other, no swinging. Trains grip too"},
+ "Cable rope hammer curl":{"s":2,"lo":10,"hi":15,"rest":60,"m":["Biceps","Grip"],"st":2.5,"seed":7.5,"kind":"iso","cue":"Rope on the low pulley. Palms facing each other, elbows by your sides, curl up and squeeze, slow on the way down"},
  "Hip thrust":{"s":3,"lo":8,"hi":10,"rest":120,"m":["Glutes"],"st":5,"seed":40,"cue":"Barbell from the rack across your hips (use a pad), upper back on the bench. Ribs down, 1 s pause at the top","warm":1},
  "Cable pull-through":{"s":3,"lo":12,"hi":12,"rest":120,"m":["Hamstrings","Glutes"],"st":2.5,"seed":15,"cue":"Stop where your back starts to round"},
  "KB deadlift from block":{"s":3,"lo":8,"hi":10,"rest":120,"m":["Hamstrings","Glutes"],"st":4,"seed":16,"cue":"Back flat; stop where it starts to round"},
@@ -4923,7 +4939,8 @@ const SWAPS_ALL={
  "Smith hip thrust":["Hip thrust","Weighted glute bridge"],
  "DB bench press":["Close-grip push-up"],
  "Dead hang":["Farmer's hold"],
- "Preacher curl":["Cable curl","DB hammer curl"]
+ "Preacher curl":["Cable curl","DB hammer curl"],
+ "Cable rope hammer curl":["DB hammer curl","Cable curl"]
 };
 /* his personal layer on the shared library: only what differs for him (goals, gym, injuries) */
 const X=xCore({
