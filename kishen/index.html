@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '9224a2b3b6', seen: '9224a2b3b6', away: 0 };
+  const U = window.__upd = { mine: 'c218a1b5d3', seen: 'c218a1b5d3', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -4254,6 +4254,8 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
   if(l&&l.status==='moved')return{...base,type:'rest',optional:false,moved:true,title:'Moved: '+(l.movedTo?'to '+l.movedTo:'see coach'),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   /* 17 Dec 2026: a day cancelled ahead of time from Elle's chat (log.cancelled), until it's logged */
   if(l&&l.cancelled&&!['done','partial','in_progress','recovery','skipped'].includes(l.status))return{...base,type:'rest',optional:false,cancelled:true,title:'Cancelled: '+(l.cancelled.was||base.title),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
+  /* 18 Dec 2026 (his screenshot): a day logged as a rest day (he or the coach made it one) is a rest day, whatever session was planned or moved there */
+  if(l&&l.type==='rest'&&['done','recovery'].includes(l.status)&&base.type!=='rest')return{...base,type:'rest',optional:false,rested:true,title:l.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
   if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
   if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest'&&!(l&&l.readiness&&l.readiness.override==='go'))return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
@@ -6654,6 +6656,15 @@ const css=`
 #vyglance .tgr{display:flex;gap:14px;margin-top:7px}#vyglance .tgr>div{display:flex;align-items:center;gap:7px}#vyglance .tgr span{margin:0}
 #vyglance svg{width:34px;height:34px;flex:none}
 .vy-off{display:none!important}
+#vyday.inb{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#vyday .row{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
+#vyday .row:first-of-type{border-top:0}
+#vyday .tm{font:700 17px/1.1 var(--display,'Barlow Condensed'),sans-serif;font-variant-numeric:tabular-nums}#vyday .tm small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:var(--vyui)}
+#vyday .ic{font-size:17px;line-height:1.2;text-align:center}
+#vyday .ti{font-size:14.5px;font-weight:600;line-height:1.3;min-width:0}#vyday .ti small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+#vyday .ti em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--p2b)}
+#vyday .row.past{opacity:.45}#vyday .row.now .tm,#vyday .row.next .tm{color:var(--p2a)}
+
 .vyA{color:var(--p2a)}.vyB{color:var(--p2b)}.vyW{color:var(--p2w)}
 `;
 const st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
@@ -6844,7 +6855,7 @@ function renderHome(){try{const tv=document.getElementById('view-today');if(!tv)
   const bc=document.getElementById(EL?'ebrief':'gbrief');let sl=slotEl;let L=[];try{L=H.liftSeries()}catch(e){}
   const html=slotHtml(L);if(bc&&html){if(!sl){sl=slotEl=document.createElement('div');sl.id='vyslot';sl.setAttribute('role','button');sl.tabIndex=0;sl.onclick=()=>{try{setPT('overview');setView('prog')}catch(e){}};sl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sl.click()}}}
     if(sl.innerHTML!==html)sl.innerHTML=html;if(!bc.contains(sl))bc.appendChild(sl);
-    if(!bc.__vyObs){bc.__vyObs=new MutationObserver(()=>{const s=slotEl;if(s&&s.innerHTML&&!bc.contains(s))bc.appendChild(s)});bc.__vyObs.observe(bc,{childList:true})}}
+    if(!bc.__vyObs){bc.__vyObs=new MutationObserver(()=>{const s=slotEl;if(bc.isConnected&&s&&s.innerHTML&&!bc.contains(s))bc.appendChild(s)});bc.__vyObs.observe(bc,{childList:true})}}
   else if(sl&&!html){sl.innerHTML='';sl.remove()}
   /* glance row where the quests were; quests move to Stats */
   let g=document.getElementById('vyglance');const q=document.getElementById('quests');
@@ -6857,7 +6868,37 @@ function renderHome(){try{const tv=document.getElementById('view-today');if(!tv)
     '<div id="vyTog" aria-label="You and '+THEM+' this week"><b>You &amp; '+THEM+' <em>· '+(T.streak?T.streak+'-week streak':'3 each starts a streak')+'</em></b><div class="tgr"><div>'+ring(T.mine,meC)+'<span>You<br>'+T.mine+' of 4</span></div>'+
     '<div>'+(T.them==null?ring(0,'var(--soft)')+'<span>'+THEM+'<br>syncing…</span>':ring(T.them,thC)+'<span>'+THEM+'<br>'+T.them+' of 4</span>')+'</div></div></div>';
   const tb=document.getElementById('vyTom');if(tb)tb.onclick=()=>{try{if(typeof openCal==='function')openCal()}catch(e){}};
-  const nav=document.getElementById('nav');g.hidden=!!(nav&&nav.hidden);togFetch()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}}
+  const nav=document.getElementById('nav');g.hidden=!!(nav&&nav.hidden);togFetch();renderDay()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}}
+
+/* ---------- Your day (18 Dec 2026, his ask: "show on today screen what is in my calendar, example flight; it's also a
+   lifestyle app; do it for Elle also"). Reads agenda/<date>: his from his Google Calendar (a scheduled task copies today
+   and tomorrow), hers from her iPhone Calendar through her Shortcut (functions/health). Each app only ever sees its own. ---------- */
+let agenda={},agSub=false;
+const ICON={flight:'✈️',stay:'🏨',meal:'🍽️',birthday:'🎂',event:'📅'};
+function agSubscribe(){if(agSub||typeof db==='undefined'||!db)return;agSub=true;
+  try{db.collection('agenda').orderBy('date','desc').limit(4).onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.date)m[v.date]=v});agenda=m;renderHome()},()=>{})}catch(e){agSub=false}}
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const ago=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+(n%60)+' min':'');
+function dayHtml(){const now=new Date(),mins=now.getHours()*60+now.getMinutes(),tk=K(today),tm=K(addDays(today,1));
+  let d=agenda[tk],lab='Your day',isTom=false;const left=d&&(d.items||[]).some(x=>x.allDay?false:(hm(x.end)||hm(x.start)||0)>mins);
+  if(now.getHours()>=20&&!left&&agenda[tm]&&(agenda[tm].items||[]).length){d=agenda[tm];lab='Tomorrow';isTom=true}
+  const it=d&&(d.items||[]).filter(x=>x&&x.t);if(!it||!it.length)return'';let nextDone=false;
+  const rows=it.map(x=>{const s=hm(x.start),e=hm(x.end)!=null?hm(x.end):s;let cls='',tag='';
+    if(!isTom&&!x.allDay&&s!=null){if(e!=null&&e<=mins)cls='past';else if(s<=mins)cls='now',tag='Now';else if(!nextDone){cls='next';nextDone=true;tag='in '+ago(s-mins)}}
+    return'<div class="row '+cls+'"><div class="tm">'+(x.allDay?'<small>All day</small>':E(x.start)+(x.end?'<small>to '+E(x.end)+'</small>':''))+'</div><div class="ic" aria-hidden="true">'+(ICON[x.kind]||ICON.event)+'</div><div class="ti">'+E(x.t)+(tag?' <em>· '+E(tag)+'</em>':'')+(x.where||x.until?'<small>'+E([x.where,x.until?'until '+sDay(D(x.until)):''].filter(Boolean).join(' · '))+'</small>':'')+'</div></div>'}).join('');
+  return'<div class="vykk"><span class="vyh">'+lab+'</span><span>'+(EL?'from your iPhone calendar':'from your Google Calendar')+'</span></div><div style="margin-top:6px">'+rows+'</div>'}
+/* it sits inside the morning card (his Ody brief, her coach brief) above the report slot; that card redraws itself, so it is
+   put back when it goes. With no morning card (before it loads) it sits above today's session. */
+let dayEl=null;
+function renderDay(){const tv=document.getElementById('view-today');if(!tv)return;agSubscribe();const h=dayHtml();let c=dayEl;
+  if(!h){if(c){c.innerHTML='';c.__h='';c.remove()}return}
+  if(!c){c=dayEl=document.createElement('div');c.id='vyday';c.setAttribute('role','region');c.setAttribute('aria-label','Your calendar today')}
+  if(c.__h!==h){c.innerHTML=h;c.__h=h}
+  const bc=document.getElementById(EL?'ebrief':'gbrief');
+  if(bc){c.classList.remove('card');c.classList.add('inb');const sl=slotEl&&bc.contains(slotEl)?slotEl:null;if(sl){if(c.nextSibling!==sl)sl.before(c)}else if(c.parentNode!==bc||c.nextSibling)bc.appendChild(c);
+    if(!bc.__vyDayObs){bc.__vyDayObs=new MutationObserver(()=>{if(bc.isConnected&&dayEl&&dayEl.innerHTML&&!bc.contains(dayEl))   /* a removed card never takes it back */{const s2=slotEl&&bc.contains(slotEl)?slotEl:null;s2?s2.before(dayEl):bc.appendChild(dayEl)}});bc.__vyDayObs.observe(bc,{childList:true})}}
+  else{c.classList.add('card');c.classList.remove('inb');const ses=document.getElementById('session');if(ses&&c.nextSibling!==ses)ses.before(c);else if(!ses&&!c.parentNode)tv.appendChild(c)}
+  const nav=document.getElementById('nav');c.hidden=!!(nav&&nav.hidden)}
 window.renderVoyageHome=renderHome;
 function statsQuests(){try{const sv=document.getElementById('view-badges'),q=document.getElementById('quests');if(!sv||!q||!q.innerHTML.trim())return;let c=document.getElementById('vyquests');
   if(!c||!sv.contains(c)){c=document.createElement('section');c.id='vyquests';c.className='card';sv.prepend(c)}const h=q.innerHTML;if(c.__h!==h){c.innerHTML=h;c.__h=h;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('.foldb').forEach(b=>b.remove())}}catch(e){}}
@@ -6866,7 +6907,7 @@ window.renderVoyage=function(L){arrange();let C=null;try{C=composite(L)}catch(e)
 /* keep Home fresh: after the page draws, when the day changes and when the app comes back */
 function tick(){try{if(typeof view!=='undefined'&&view==='today')renderHome()}catch(e){}}
 setTimeout(tick,600);setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){togAt=0;tick()}});
-try{const nav=document.getElementById('nav');if(nav)new MutationObserver(()=>{const g=document.getElementById('vyglance');if(g)g.hidden=nav.hidden}).observe(nav,{attributes:true,attributeFilter:['hidden']})}catch(e){}
+try{const nav=document.getElementById('nav');if(nav)new MutationObserver(()=>{const g=document.getElementById('vyglance');if(g)g.hidden=nav.hidden;const dc=document.getElementById('vyday');if(dc)dc.hidden=nav.hidden||!dc.innerHTML}).observe(nav,{attributes:true,attributeFilter:['hidden']})}catch(e){}
 })();
 window.HOWTO_ON=true;
 /* How to (17 Dec 2026, Kishen's ask for Elle): each exercise gets a "How to" button. The panel switches between a start and
