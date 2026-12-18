@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '742b457074', seen: '742b457074', away: 0 };
+  const U = window.__upd = { mine: '75e1ec8219', seen: '75e1ec8219', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6708,6 +6708,7 @@ const css=`
 #vyglance .tgr{display:flex;gap:14px;margin-top:7px}#vyglance .tgr>div{display:flex;align-items:center;gap:7px}#vyglance .tgr span{margin:0}
 #vyglance svg{width:34px;height:34px;flex:none}
 .vy-off{display:none!important}
+body:not([data-vyl]) #view-today>#ready{visibility:hidden}
 #vyweigh,#vyper.card{background:var(--kcard,var(--card));border-radius:22px;padding:16px;box-shadow:var(--ksh,none);position:relative;overflow:hidden}
 #vyweigh.slim{padding:12px 14px}
 #vyweigh::before,#vyper.card::before{content:"";position:absolute;right:-70px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--p2a) 30%,transparent),transparent);pointer-events:none}
@@ -6733,9 +6734,7 @@ const css=`
 .vylink{display:block;width:100%;margin-top:12px;height:42px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--fg);font-weight:700;font-size:13.5px;cursor:pointer}
 
 #view-prog[data-tab="log"]>section:not([data-pg="log"]){display:none}
-.ptabs.ptabs{grid-template-columns:repeat(6,minmax(0,1fr))}.ptabs.ptabs::before{width:calc((100% - 28px)/6)}
-.ptabs.ptabs[data-on="train"]::before{transform:translateX(calc(100% + 4px))}.ptabs.ptabs[data-on="recovery"]::before{transform:translateX(calc(200% + 8px))}
-.ptabs.ptabs[data-on="body"]::before{transform:translateX(calc(300% + 12px))}.ptabs.ptabs[data-on="coach"]::before{transform:translateX(calc(400% + 16px))}.ptabs.ptabs[data-on="log"]::before{transform:translateX(calc(500% + 20px))}
+
 .lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lgt{background:var(--kcard,var(--card));border-radius:22px;box-shadow:var(--ksh,none);position:relative;overflow:hidden;min-width:0}
 .lgt::before{content:"";position:absolute;right:-40px;top:-50px;width:130px;height:130px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);pointer-events:none}
@@ -6798,7 +6797,10 @@ function flow(vals,o){o=o||{};const W=o.W||354,Hh=o.H||132,top=14,bot=Hh-22,n=o.
   if(o.fc){const a=FP[FP.length-1];if(a){const b=[X(o.fc[0]),Y(o.fc[1])];el('path',{d:'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' L'+b[0].toFixed(1)+' '+b[1].toFixed(1),stroke:'var(--fg)','stroke-width':2,'stroke-dasharray':'4 5',fill:'none','stroke-opacity':.7},s);el('circle',{cx:b[0].toFixed(1),cy:b[1].toFixed(1),r:4,fill:'none',stroke:'var(--fg)','stroke-width':2},s);
     if(o.fct)tx(s,b[0]-8,b[1]<top+30?b[1]+20:b[1]-10,o.fct,{'text-anchor':'end',class:'vyt b',fill:'var(--fg)','paint-order':'stroke',stroke:'var(--kcard,var(--card))','stroke-width':4})}}
   const L=FP[FP.length-1];if(L)el('circle',{cx:L[0].toFixed(1),cy:L[1].toFixed(1),r:5,fill:'var(--fg)'},s);
-  if(o.avg!=null&&o.avgl){const y=Y(o.avg);tx(s,W*0.3,y+(y<bot-24?17:-8),o.avgl,{'text-anchor':'middle',class:'vyt b',fill:'currentColor','paint-order':'stroke',stroke:'var(--kcard,var(--card))','stroke-width':4})}
+  if(o.avg!=null&&o.avgl){const y=Y(o.avg),near=x=>{let b=null,d=1e9;FP.forEach(p=>{const q=Math.abs(p[0]-x);if(q<d){d=q;b=p}});return b?b[1]:y};
+    let best=null;[0.18,0.5,0.82].forEach(f=>{const x=W*f,ly=near(x),g=Math.abs(ly-y);if(!best||g>best.g)best={x,ly,g}});
+    let ty=best.ly<y?y+16:y-8;if(ty>bot-2)ty=y-8;if(ty<top+8)ty=y+16;
+    tx(s,best.x,ty,o.avgl,{'text-anchor':'middle',class:'vyt b',fill:'currentColor','paint-order':'stroke',stroke:'var(--kcard,var(--card))','stroke-width':4})}
   if(o.xl){tx(s,0,Hh-4,o.xl[0]);tx(s,W,Hh-4,o.xl[1],{'text-anchor':'end'})}
   s.__Y=Y;s.__X=X;return s}
 /* small trend lines use the same glow look as the big charts (his call, 18 Dec 2026): a soft colour fill, a bright glowing line, a glowing end dot */
@@ -7131,6 +7133,10 @@ function bodyAdd(h){const host=h.querySelector('.vyc');if(!host||host.querySelec
   box.querySelector('#vya-save').onclick=async()=>{const m=box.querySelector('#vya-msg'),a=box.querySelector('#vya-kg').value,z=box.querySelector('#vya-waist').value;if(a===''&&z===''){m.textContent='Enter a number first.';return}
     if(await saveWeigh(a!==''?+a:null,z!==''?+z:null,m)){m.textContent='Saved.';setTimeout(()=>{try{renderP2()}catch(_){}},400)}}}
 window.renderVoyageHome=renderHome;
+/* 18 Dec 2026 (his screenshots): Home redraws as soon as the workouts arrive, not on the 30 s timer; the morning box stays hidden until then */
+setTimeout(()=>{document.body.dataset.vyl='1'},5000);
+try{if(typeof renderAll==='function'){const _ra=renderAll;renderAll=function(){const r=_ra.apply(this,arguments);try{if(document.body.dataset.vyl)renderHome()}catch(e){}return r}}}catch(e){}
+
 function statsQuests(){try{const sv=document.getElementById('view-badges'),q=document.getElementById('quests');if(!sv||!q||!q.innerHTML.trim())return;let c=document.getElementById('vyquests');
   if(!c||!sv.contains(c)){c=document.createElement('section');c.id='vyquests';c.className='card';sv.prepend(c)}const h=q.innerHTML;if(c.__h!==h){c.innerHTML=h;c.__h=h;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('.foldb').forEach(b=>b.remove())}}catch(e){}}
 try{const sv=document.getElementById('view-badges');if(sv)new MutationObserver(()=>{if(!document.getElementById('vyquests'))statsQuests()}).observe(sv,{childList:true})}catch(e){}
@@ -7286,7 +7292,7 @@ loadSession();renderAll(true);loop();setTimeout(()=>navInd(true),50);
   let first=true;
   db.collection('log').orderBy('date','desc').limit(500).onSnapshot(s=>{
     const keep=cur&&(mode==='live'||mode==='feedback')?cur.date:null,mine=keep?logs[keep]:null;
-    logs={};s.docs.forEach(d=>{const v=d.data();if(v&&v.date)logs[v.date]=window.logUp?logUp(v):v});try{regDefs()}catch(e){}if(mine)logs[keep]=mine;
+    logs={};s.docs.forEach(d=>{const v=d.data();if(v&&v.date)logs[v.date]=window.logUp?logUp(v):v});document.body.dataset.vyl='1';try{regDefs()}catch(e){}if(mine)logs[keep]=mine;
     if(first){setTimeout(autoClose,300)}
     if(first||mode==='preview'||mode==='summary'){first=false;if(mode!=='live'&&mode!=='feedback')loadSession();renderAll(mode!=='live'&&mode!=='feedback')}else renderAll(false)},()=>{});
   db.doc('coach/today').onSnapshot(s=>{coach=s.exists?s.data():null;if(mode==='preview'){loadSession();renderSession()}},()=>{});
