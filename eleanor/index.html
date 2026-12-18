@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '7d2659605c', seen: '7d2659605c', away: 0 };
+  const U = window.__upd = { mine: 'a930af14b0', seen: 'a930af14b0', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6710,7 +6710,7 @@ const css=`
 #vyglance .tgr{display:flex;gap:14px;margin-top:7px}#vyglance .tgr>div{display:flex;align-items:center;gap:7px}#vyglance .tgr span{margin:0}
 #vyglance svg{width:34px;height:34px;flex:none}
 .vy-off{display:none!important}
-#vyday.inb{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#view-today>#vyday,#view-today.pk-prev>#vyday{order:-1!important}   /* his call: Your day first on Home, everything else below */
 #vyday .row{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
 #vyday .row:first-of-type{border-top:0}
 #vyday .tm{font:700 17px/1.1 var(--display,'Barlow Condensed'),sans-serif;font-variant-numeric:tabular-nums}#vyday .tm small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:var(--vyui)}
@@ -6936,22 +6936,18 @@ const ago=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+(n%60)+' min':'');
 function dayHtml(){const now=new Date(),mins=now.getHours()*60+now.getMinutes(),tk=K(today),tm=K(addDays(today,1));
   let d=agenda[tk],lab='Your day',isTom=false;const left=d&&(d.items||[]).some(x=>x.allDay?false:(hm(x.end)||hm(x.start)||0)>mins);
   if(now.getHours()>=20&&!left&&agenda[tm]&&(agenda[tm].items||[]).length){d=agenda[tm];lab='Tomorrow';isTom=true}
-  const it=d&&(d.items||[]).filter(x=>x&&x.t);if(!it||!it.length)return'';let nextDone=false;
+  const it=d&&(d.items||[]).filter(x=>x&&x.t).slice().sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||String(a.start||'').localeCompare(String(b.start||'')));if(!it||!it.length)return'';let nextDone=false;
   const rows=it.map(x=>{const s=hm(x.start),e=hm(x.end)!=null?hm(x.end):s;let cls='',tag='';
     if(!isTom&&!x.allDay&&s!=null){if(e!=null&&e<=mins)cls='past';else if(s<=mins)cls='now',tag='Now';else if(!nextDone){cls='next';nextDone=true;tag='in '+ago(s-mins)}}
     return'<div class="row '+cls+'"><div class="tm">'+(x.allDay?'<small>All day</small>':E(x.start)+(x.end?'<small>to '+E(x.end)+'</small>':''))+'</div><div class="ic" aria-hidden="true">'+(ICON[x.kind]||ICON.event)+'</div><div class="ti">'+E(x.t)+(tag?' <em>· '+E(tag)+'</em>':'')+(x.where||x.until?'<small>'+E([x.where,x.until?'until '+sDay(D(x.until)):''].filter(Boolean).join(' · '))+'</small>':'')+'</div></div>'}).join('');
   return'<div class="vykk"><span class="vyh">'+lab+'</span><span>'+(EL?'from your iPhone calendar':'from your Google Calendar')+'</span></div><div style="margin-top:6px">'+rows+'</div>'}
-/* it sits inside the morning card (his Ody brief, her coach brief) above the report slot; that card redraws itself, so it is
-   put back when it goes. With no morning card (before it loads) it sits above today's session. */
+/* 18 Dec 2026 (his call): its own card at the very top of Home, everything else below it. */
 let dayEl=null;
 function renderDay(){const tv=document.getElementById('view-today');if(!tv)return;agSubscribe();const h=dayHtml();let c=dayEl;
   if(!h){if(c){c.innerHTML='';c.__h='';c.remove()}return}
-  if(!c){c=dayEl=document.createElement('div');c.id='vyday';c.setAttribute('role','region');c.setAttribute('aria-label','Your calendar today')}
+  if(!c){c=dayEl=document.createElement('section');c.id='vyday';c.className='card';c.setAttribute('aria-label','Your calendar today')}
   if(c.__h!==h){c.innerHTML=h;c.__h=h}
-  const bc=document.getElementById(EL?'ebrief':'gbrief');
-  if(bc){c.classList.remove('card');c.classList.add('inb');const sl=slotEl&&bc.contains(slotEl)?slotEl:null;if(sl){if(c.nextSibling!==sl)sl.before(c)}else if(c.parentNode!==bc||c.nextSibling)bc.appendChild(c);
-    if(!bc.__vyDayObs){bc.__vyDayObs=new MutationObserver(()=>{if(bc.isConnected&&dayEl&&dayEl.innerHTML&&!bc.contains(dayEl))   /* a removed card never takes it back */{const s2=slotEl&&bc.contains(slotEl)?slotEl:null;s2?s2.before(dayEl):bc.appendChild(dayEl)}});bc.__vyDayObs.observe(bc,{childList:true})}}
-  else{c.classList.add('card');c.classList.remove('inb');const ses=document.getElementById('session');if(ses&&c.nextSibling!==ses)ses.before(c);else if(!ses&&!c.parentNode)tv.appendChild(c)}
+  if(tv.firstElementChild!==c)tv.prepend(c);
   const nav=document.getElementById('nav');c.hidden=!!(nav&&nav.hidden)}
 window.renderVoyageHome=renderHome;
 function statsQuests(){try{const sv=document.getElementById('view-badges'),q=document.getElementById('quests');if(!sv||!q||!q.innerHTML.trim())return;let c=document.getElementById('vyquests');
