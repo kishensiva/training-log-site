@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '3ff69fb67b', seen: '3ff69fb67b', away: 0 };
+  const U = window.__upd = { mine: '2248bed5c9', seen: '2248bed5c9', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -5458,7 +5458,7 @@ function noteHtml(){
     if(lowerDay&&!light(cur.week))n.push('Legs are your priority: on the last set of each leg lift, go to about '+lr+' rep'+(lr>1?'s':'')+' short'+(lr>1?' (leg extension, curls and calves about 1)':'')+'. '+evb('weak','Why?'))}
   {const rn=recoveryNote();if(rn){n.push(esc(rn));if(!cls)cls='trim'}}
   if(cur&&IV_WITH[cur.date])n.push('After the lifts: '+esc(ivCheck(weekOf(sel)).replace(/^\d+×4 intervals after the lifts: /,(m=>m.split(' ')[0]+' intervals on the ')(ivCheck(weekOf(sel)))))+'. Tick it in the list at the end. Later in the day is even better if you can split it.');
-  if(isCheckDay(sel))n.push('4-week check-in today: weight and waist on waking, before breakfast. Log it in Voyage → Body → 4-week check-in.');
+  /* 18 Dec 2026: the Sunday weigh-in card on Home asks for weight (weekly) and waist (first Sunday of the month) instead */
   return n.length?'<div class="note '+cls+'">'+n.join('<br>')+'</div>':'';
 }
 let planOpen=false,sessFull=false,mobOpen=null,foldQ=true,foldC=true;
@@ -6298,10 +6298,10 @@ function renderProgress(){renderMindCard();try{window.renderP2&&renderP2()}catch
   {const nc=nextCheck();if($('nextchk'))$('nextchk').textContent=nc?DN[nc.getDay()]+' '+short(nc)+' (after week '+(weekOf(nc)-1)+')':'—';
    /* the card only shows from 3 days before a check-in Tuesday until it's logged (or 10 days pass); past check-ins stay visible as a table */
    let lc=null;for(let i=0;i<=10;i++){const x=addDays(today,-i);if(isCheckDay(x)){lc=x;break}}
-   const owed=lc&&!tests.some(t=>t.id==='after-'+chkAfter(weekOf(lc))),soon=nc&&dayDiff(nc,today)<=3,due=!!(owed||soon),had=tests.some(t=>t.after);
+   const owed=lc&&!tests.some(t=>t.id==='after-'+chkAfter(weekOf(lc))),soon=nc&&dayDiff(nc,today)<=3,due=!!(owed||soon),had=tests.some(t=>t.after||t.waist!=null);
    $('chkcard').hidden=!(due||had);$('chkhow').hidden=!due;$('testform').hidden=!due}
   const ck=tests.filter(t=>t.kg!=null||t.waist!=null);
-  $('testtable').innerHTML=ck.length?'<div style="overflow-x:auto"><table class="tests num"><tr><th>When</th><th>Weight</th><th>BMI</th><th>Waist</th></tr>'+ck.map(t=>{const a=t.after!=null?+t.after:chkAfter(+t.week||0);return'<tr><td>'+(a?'Wk '+a:'Start')+'</td><td>'+(t.kg!=null?esc(t.kg)+' kg':'–')+'</td><td>'+(t.bmi!=null?esc(t.bmi):t.kg!=null?bmiOf(+t.kg):'–')+'</td><td>'+(t.waist!=null?esc(t.waist)+' cm':'–')+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Starting point on file: weight 62 kg (BMI '+bmiOf(62)+'), grip right 56 kg, left 52 kg. '+(today<parse('2026-11-09')?'Your first check-in is after week 4.':'No check-ins logged yet. Add your numbers below.')+'</p>';
+  $('testtable').innerHTML=ck.length?'<div style="overflow-x:auto"><table class="tests num"><tr><th>When</th><th>Weight</th><th>BMI</th><th>Waist</th></tr>'+ck.map(t=>{const a=t.after!=null?+t.after:chkAfter(+t.week||0);return'<tr><td>'+(/^waist-/.test(t.id||'')?short(parse(t.date)):a?'Wk '+a:'Start')+'</td><td>'+(t.kg!=null?esc(t.kg)+' kg':'–')+'</td><td>'+(t.bmi!=null?esc(t.bmi):t.kg!=null?bmiOf(+t.kg):'–')+'</td><td>'+(t.waist!=null?esc(t.waist)+' cm':'–')+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Starting point on file: weight 62 kg (BMI '+bmiOf(62)+'), grip right 56 kg, left 52 kg. '+(today<parse('2026-11-09')?'Your first check-in is after week 4.':'No check-ins logged yet. Add your numbers below.')+'</p>';
 }
 $('openEv').onclick=()=>setView('ev');
 /* ---------- plan calendar (his ask, 29 Oct): the whole week or month at a glance, from the same plan the Today screen uses.
@@ -6656,11 +6656,60 @@ const css=`
 #vyglance .tgr{display:flex;gap:14px;margin-top:7px}#vyglance .tgr>div{display:flex;align-items:center;gap:7px}#vyglance .tgr span{margin:0}
 #vyglance svg{width:34px;height:34px;flex:none}
 .vy-off{display:none!important}
-#view-today>#vyday,#view-today.pk-prev>#vyday{order:-1!important}   /* his call: Your day first on Home, everything else below */
+#vyweigh,#vyper.card{background:var(--kcard,var(--card));border-radius:22px;padding:16px;box-shadow:var(--ksh,none);position:relative;overflow:hidden}
+#vyweigh.slim{padding:12px 14px}
+#vyweigh::before,#vyper.card::before{content:"";position:absolute;right:-70px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--p2a) 30%,transparent),transparent);pointer-events:none}
+#vyper.card::before{background:radial-gradient(closest-side,rgba(255,45,149,.3),transparent)}
+.vst{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:10px;position:relative}
+.vsb{height:58px;border-radius:16px;border:0;background:color-mix(in srgb,var(--p2a) 18%,var(--soft));color:var(--fg);font-size:24px;font-weight:700;cursor:pointer}.vsb:active{transform:scale(.96)}
+.vsv{display:flex;align-items:baseline;justify-content:center;gap:4px;height:58px;border-radius:16px;background:var(--soft);border:1.5px solid color-mix(in srgb,var(--p2a) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--p2a) 22%,transparent);padding-top:8px;box-sizing:border-box}
+.vsv input{all:unset;width:4.2ch;text-align:right;font:700 32px/1 var(--display,'Barlow Condensed'),sans-serif;color:var(--fg);font-variant-numeric:tabular-nums}.vsv small{font-size:13px;color:var(--muted);font-weight:600}
+.vsl{font-size:12px;color:var(--muted);font-weight:600;margin:12px 2px 0;position:relative}
+.vybtns{display:flex;gap:8px;margin-top:12px;position:relative}.vysave{flex:1;height:48px;border-radius:16px;border:0;background:var(--p2a);color:#0b0b0f;font-weight:800;font-size:15px;box-shadow:0 0 22px color-mix(in srgb,var(--p2a) 40%,transparent);cursor:pointer}
+.vyl8{height:48px;padding:0 16px;border-radius:16px;border:0;background:var(--soft);color:var(--muted);font-weight:700;cursor:pointer}.vyl8.w{width:100%;margin-top:8px}
+.vynote{font-size:12.5px;line-height:1.45;background:color-mix(in srgb,var(--p2b) 12%,transparent);border-radius:12px;padding:8px 10px;margin:10px 0 0;position:relative}
+#vyweigh.slim{padding:11px 14px}.vydone{display:flex;align-items:center;gap:10px}.vydone>div{flex:1}.vydone b{display:block;font-size:14.5px}.vydone small{display:block;font-size:12.5px;color:var(--p2b);font-weight:700}
+.vydone button{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.dt{width:9px;height:9px;border-radius:50%;background:var(--p2b);box-shadow:0 0 12px var(--p2b);flex:none;display:inline-block}
+.vylater{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;width:100%}.vylater b{color:var(--p2a)}
+#vyper .vyperb{display:flex;align-items:center;gap:10px;background:var(--kcard,var(--card));border-radius:18px;padding:11px 12px}
+#vyper .dt{background:#ff2d95;box-shadow:0 0 12px #ff2d95}
+#vyper .t{flex:1;font-size:14px;font-weight:600}#vyper .t small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+#vyper .go{height:36px;padding:0 14px;border-radius:12px;border:0;background:color-mix(in srgb,#ff2d95 22%,var(--soft));color:var(--fg);font-weight:700;font-size:13px;cursor:pointer}
+.vytwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;position:relative}.vytwo button{height:48px;border-radius:16px;border:0;font-weight:800;background:#ff2d95;color:#0b0b0f;box-shadow:0 0 20px color-mix(in srgb,#ff2d95 40%,transparent);cursor:pointer}.vytwo button.s{background:var(--soft);color:var(--fg);box-shadow:none}
+.vychips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vylink{display:block;width:100%;margin-top:12px;height:42px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--fg);font-weight:700;font-size:13.5px;cursor:pointer}
+
+#view-prog[data-tab="log"]>section:not([data-pg="log"]){display:none}
+.ptabs.ptabs{grid-template-columns:repeat(6,minmax(0,1fr))}.ptabs.ptabs::before{width:calc((100% - 28px)/6)}
+.ptabs.ptabs[data-on="train"]::before{transform:translateX(calc(100% + 4px))}.ptabs.ptabs[data-on="recovery"]::before{transform:translateX(calc(200% + 8px))}
+.ptabs.ptabs[data-on="body"]::before{transform:translateX(calc(300% + 12px))}.ptabs.ptabs[data-on="coach"]::before{transform:translateX(calc(400% + 16px))}.ptabs.ptabs[data-on="log"]::before{transform:translateX(calc(500% + 20px))}
+.lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lgt{background:var(--kcard,var(--card));border-radius:22px;box-shadow:var(--ksh,none);position:relative;overflow:hidden;min-width:0}
+.lgt::before{content:"";position:absolute;right:-40px;top:-50px;width:130px;height:130px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 30%,transparent),transparent);pointer-events:none}
+.lgt.a{--c:var(--p2a)}.lgt.b{--c:var(--p2b)}.lgt.w{--c:var(--p2w)}
+.lgt.open{grid-column:1/-1}
+.lgh{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l l" "v v" "w w" "s s";gap:2px 8px;width:100%;padding:14px 14px 10px;cursor:pointer;position:relative}
+.lgh:focus-visible{outline:2px solid var(--c);outline-offset:-2px;border-radius:22px}
+.lgl{grid-area:l;font-size:13px;font-weight:700;color:var(--muted);align-self:center;display:flex;align-items:center;gap:7px}.lgl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.lgv{grid-area:v;font:700 34px/1.05 var(--display,'Barlow Condensed'),sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}.lgv small{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px;font-family:var(--vyui)}
+.lgw{grid-area:w;font-size:12px;color:var(--muted)}.lgt.due .lgw{color:var(--c);font-weight:700}
+.lgs{grid-area:s;color:var(--c);margin-top:8px;height:44px}.lgs svg{width:100%;height:44px;display:block;overflow:visible}
+.lgp{padding:0 14px 14px;position:relative}
+.lgin{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center}
+.lgin input{background:var(--soft);border:1px solid var(--line);border-radius:16px;min-height:60px;width:100%;box-sizing:border-box;text-align:center;font:700 32px/1 var(--display,'Barlow Condensed'),sans-serif;color:var(--fg);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.lgin input::-webkit-outer-spin-button,.lgin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.lgst{min-height:52px;border-radius:16px;border:0;background:color-mix(in srgb,var(--c) 18%,var(--soft));color:var(--fg);font-size:24px;font-weight:700;cursor:pointer}
+.lgst:active{transform:scale(.96)}
+.lgsave{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:16px;border:0;background:var(--c);color:#0b0b0f;font-weight:800;font-size:15px;cursor:pointer}
+.lgn{font-size:12.5px;color:var(--muted);line-height:1.4;margin:10px 0 0}
+#vylog form{margin:0}#vylog .msg{margin:8px 0 0}
+#vylogbtn{width:100%;min-height:44px;border-radius:16px;border:1px dashed var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:700;font-size:14px}
+#view-today>#vyday,#view-today.pk-prev>#vyday{order:-1!important}#view-today>#vyweigh,#view-today.pk-prev>#vyweigh,#view-today>#vyper,#view-today.pk-prev>#vyper{order:-2!important}   /* his call: Your day first on Home, everything else below */
 #vyday .row{display:grid;grid-template-columns:56px 26px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
 #vyday .row:first-of-type{border-top:0}
 #vyday .tm{font:700 17px/1.1 var(--display,'Barlow Condensed'),sans-serif;font-variant-numeric:tabular-nums}#vyday .tm small{display:block;font-size:11px;font-weight:600;color:var(--muted);font-family:var(--vyui)}
-#vyday .ic{font-size:17px;line-height:1.2;text-align:center}
+#vyday .ic{color:var(--p2a);display:grid;place-items:center;padding-top:1px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--p2a) 60%,transparent))}
 #vyday .ti{font-size:14.5px;font-weight:600;line-height:1.3;min-width:0}#vyday .ti small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
 #vyday .ti em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--p2b)}
 #vyday .row.past{opacity:.45}#vyday .row.now .tm,#vyday .row.next .tm{color:var(--p2a)}
@@ -6700,9 +6749,13 @@ function flow(vals,o){o=o||{};const W=o.W||354,Hh=o.H||132,top=14,bot=Hh-22,n=o.
   if(o.avg!=null&&o.avgl){const y=Y(o.avg);tx(s,W*0.3,y+(y<bot-24?17:-8),o.avgl,{'text-anchor':'middle',class:'vyt b',fill:'currentColor','paint-order':'stroke',stroke:'var(--kcard,var(--card))','stroke-width':4})}
   if(o.xl){tx(s,0,Hh-4,o.xl[0]);tx(s,W,Hh-4,o.xl[1],{'text-anchor':'end'})}
   s.__Y=Y;s.__X=X;return s}
+/* small trend lines use the same glow look as the big charts (his call, 18 Dec 2026): a soft colour fill, a bright glowing line, a glowing end dot */
 function mini(vals,cls,W,Hh){W=W||100;Hh=Hh||30;const pts=vals.map((v,i)=>[i,v]).filter(p=>p[1]!=null);if(pts.length<2)return'';const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),r=(hi-lo)||1,n=vals.length-1||1;
-  const P=pts.map(([i,v])=>[i/n*W,Hh-3-(v-lo)/r*(Hh-8)]),d=smooth(P),u='vym'+(++uid),e=P[P.length-1];
-  return'<svg viewBox="0 0 '+W+' '+Hh+'" class="'+(cls||'vyA')+'" aria-hidden="true"><defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".4"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+e[0].toFixed(1)+' '+Hh+' L'+P[0][0].toFixed(1)+' '+Hh+' Z" fill="url(#'+u+')"/><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="3" fill="var(--fg)"/></svg>'}
+  const P=pts.map(([i,v])=>[i/n*(W-6)+3,Hh-5-(v-lo)/r*(Hh-12)]),d=smooth(P),u='vym'+(++uid),e=P[P.length-1];
+  return'<svg viewBox="0 0 '+W+' '+Hh+'" class="'+(cls||'vyA')+'" aria-hidden="true"><defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>'+
+    '<filter id="'+u+'g" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+    '<path d="'+d+' L'+e[0].toFixed(1)+' '+Hh+' L'+P[0][0].toFixed(1)+' '+Hh+' Z" fill="url(#'+u+')"/><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="5" stroke-opacity=".35" stroke-linecap="round" filter="url(#'+u+'g)"/>'+
+    '<path d="'+d+'" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="5" fill="currentColor" fill-opacity=".45" filter="url(#'+u+'g)"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="2.6" fill="var(--fg)"/></svg>'}
 const put=(id,s)=>{const h=document.getElementById(id);if(h&&s){h.innerHTML='';h.appendChild(s)}};
 const chip=(t,c)=>'<span class="vychip '+(c||'')+'">'+E(t)+'</span>';
 const card=(inner,cls)=>'<div class="vyc '+(cls||'')+'">'+inner+'</div>';
@@ -6816,8 +6869,8 @@ function body(){let h=document.getElementById('vybd');if(!h)return;const W=(type
     o=card('<div class="vykk"><span class="vyh">Weight and waist</span><span>read together</span></div><div class="vybig">'+r1(now)+'<small>kg · '+sDay(D(recent[recent.length-1].date))+'</small></div>'+
       '<p class="vyp">'+(EL?'Your weigh-ins and waist over time. Weigh in the same way each time: on waking, before food.':'Weight alone can’t tell muscle from fat. Waist going down while lifts go up means it’s the right kind of change.')+'</p><div class="vyg" id="vyb1"></div>'+
       stats([[(ch==null?'—':(ch>0?'+':'')+ch)+'<small>kg</small>','last 4 weeks'],[r1(avg(ks))+'<small>kg</small>','average, 4 months'],[wNow?wNow.waist+'<small>cm</small>':'—',wNow&&w0&&wNow!==w0?'waist, '+(wNow.waist-w0.waist>=0?'+':'')+r1(wNow.waist-w0.waist)+' cm since '+sDay(D(w0.date)):'waist, last check-in']]),'glow')}
-  else o=card('<div class="vykk"><span class="vyh">Weight and waist</span></div><p class="vyempty">Log two weigh-ins below and your weight line starts here.</p>');
-  h.innerHTML='<div class="vy">'+o+'</div>';
+  else o=card('<div class="vykk"><span class="vyh">Weight and waist</span></div><p class="vyempty">Your weight line starts after two weigh-ins. The app asks every Sunday morning.</p>');
+  h.innerHTML='<div class="vy">'+o+'</div>';bodyAdd(h);
   if(recent.length>=2){const ks=recent.map(w=>+w.kg),A=avg(ks);   /* one point per weigh-in, so gaps between weigh-ins don't flatten the line */
     put('vyb1',flow(ks,{cls:'vyA',label:'Weight, last 4 months, '+ks.length+' weigh-ins',avg:A,avgl:'avg '+r1(A)+' kg',win:3,xl:[sDay(D(recent[0].date)),sDay(D(recent[recent.length-1].date))]}))}}
 
@@ -6834,8 +6887,71 @@ function arrange(){if(moved)return;const v=document.getElementById('view-prog');
   if(firstBody)firstBody.before(bd);else v.appendChild(bd);
   const ck=document.getElementById('chkcard');if(ck)v.appendChild(ck);
   const rp=sec('report');if(rp){v.appendChild(rp);const h2=rp.querySelector('h2');if(h2)h2.textContent='Full weekly report'}
-  const pt=document.getElementById('ptabs');if(pt)pt.setAttribute('aria-label','Voyage sections')}
-
+  const pt=document.getElementById('ptabs');if(pt)pt.setAttribute('aria-label','Voyage sections');
+  /* 18 Dec 2026 (his call, after the Log page): no Log page. Weight and waist are asked for on Sunday on Home; Body has an "Add a weigh-in" link. */
+  const wc=document.getElementById('wtcard');if(wc)wc.classList.add('vy-off');
+  const ck2=document.getElementById('chkcard');if(ck2){['testform','chkhow'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('vy-off')});const h2=ck2.querySelector('h2');if(h2)h2.textContent='Check-ins'}}
+/* ---------- Log (18 Dec 2026, his ask: "the app doesn't allow me to key in waist circumference; one page where the user
+   keys in everything apart from exercises, so it's easier to locate"). Both apps. The existing forms move here, so they
+   save exactly as before; waist can now be logged any day; the morning numbers type into the same boxes as Home. ---------- */
+function buildLog(v,pt){if(document.getElementById('vylog'))return;
+  if(pt&&!pt.querySelector('[data-pt="log"]')){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.pt='log';b.setAttribute('aria-selected','false');b.textContent='Log';pt.appendChild(b)}
+  const L=document.createElement('section');L.id='vylog';L.className='p2wrap';L.dataset.pg='log';
+  const src=EL?'Google Health':'Garmin';
+  /* each tile: what it is, the last number and when, a little trend; tap it and it opens into a big entry box with − and + */
+  const T=[['wt','Weight','kg','','a','<div class="lgin"></div>','On waking, before food.'],
+    ['waist','Waist','cm','','b','<form id="vyl-waist" novalidate><div class="lgin"><input id="vyl-waistin" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="cm" aria-label="Waist in cm"></div><button type="submit" class="lgsave">Log waist</button></form><p class="msg" id="vyl-waistmsg" role="status"></p>','Relaxed, after breathing out, tape level at your belly button. Any day.'],
+    ['vo2','VO2 max','','','w','<div class="lgin"></div>',EL?'From Google Health: Cardio fitness.':'Your Garmin fills this in when it changes.'],
+    ['hrv','HRV','ms','','b','<div class="lgin"><input id="vyl-hrv" type="number" inputmode="numeric" min="5" max="250" data-to="g-hrv" placeholder="ms" aria-label="HRV this morning"></div><p class="msg" id="vyl-hmsg"></p>','This morning, from '+src+'. Saves as you type.'],
+    ['rhr','Resting HR','bpm','','a','<div class="lgin"><input id="vyl-rhr" type="number" inputmode="numeric" min="25" max="130" data-to="g-restingHR" placeholder="bpm" aria-label="Resting heart rate this morning"></div><p class="msg" id="vyl-rmsg"></p>','This morning, from '+src+'. Saves as you type.']];
+  L.innerHTML='<div class="vy"><div class="vyc glow lghead"><div class="vyverd" style="font-size:30px;margin:0"><span class="v">Log</span> <span class="w">your numbers</span></div><p class="vyp" style="font-size:13px">Tap a tile to add today’s number. Each one saves on its own.</p></div>'+
+    '<div class="lggrid">'+T.map(t=>'<div class="lgt '+t[4]+'" id="lgt-'+t[0]+'"><button type="button" class="lgh" aria-expanded="false" aria-controls="lgp-'+t[0]+'"><span class="lgi" aria-hidden="true">'+t[3]+'</span><span class="lgl">'+t[1]+'</span><span class="lgv" id="lgv-'+t[0]+'">—</span><span class="lgw" id="lgw-'+t[0]+'">not logged yet</span><span class="lgs" id="lgs-'+t[0]+'"></span></button>'+
+      '<div class="lgp" id="lgp-'+t[0]+'" hidden>'+t[5]+'<p class="lgn">'+E(t[6])+'</p></div></div>').join('')+'</div><div id="vyl-chk"></div></div>';
+  v.appendChild(L);
+  /* the existing weight and VO2 forms move in, so they save exactly as before */
+  const wi=document.getElementById('wtin'),vi=document.getElementById('vo2in');if(wi)wi.placeholder='kg';if(vi)vi.placeholder='e.g. 45';
+  const put2=(f,m,id)=>{const F=document.getElementById(f),M=document.getElementById(m),P=document.querySelector('#lgp-'+id+' .lgin');if(F&&P){P.after(F);F.querySelectorAll('small').forEach(x=>x.remove());const inp=F.querySelector('input'),lab=F.querySelector('label');if(inp&&P){P.appendChild(inp);if(lab)lab.remove()}const b=F.querySelector('button');if(b)b.className='lgsave';F.prepend(P)}if(M&&F)F.after(M)};
+  put2('wtform','wtmsg','wt');put2('vo2form','vo2msg','vo2');
+  const wc=document.getElementById('wtcard');if(wc)wc.classList.add('vy-off');
+  const ck=document.getElementById('chkcard');if(ck){ck.dataset.pg='log';v.appendChild(ck)}
+  /* − and + either side of every box */
+  L.querySelectorAll('.lgin').forEach(w=>{const i=w.querySelector('input');if(!i||w.querySelector('.lgst'))return;const st=+i.step||1;
+    const mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.className='lgst';b.textContent=t;b.setAttribute('aria-label',(d<0?'Less':'More'));
+      b.onclick=()=>{let x=parseFloat(i.value);if(!isFinite(x))x=parseFloat(i.dataset.last||'')||parseFloat(i.min)||0;x=Math.round((x+d*st)*100)/100;i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))};return b};
+    w.prepend(mk('−',-1));w.appendChild(mk('+',1))});
+  L.querySelectorAll('.lgh').forEach(h=>h.onclick=()=>{const t=h.parentElement,p=t.querySelector('.lgp'),open=h.getAttribute('aria-expanded')!=='true';
+    L.querySelectorAll('.lgt').forEach(o=>{if(o!==t){o.classList.remove('open');o.querySelector('.lgh').setAttribute('aria-expanded','false');o.querySelector('.lgp').hidden=true}});
+    t.classList.toggle('open',open);h.setAttribute('aria-expanded',String(open));p.hidden=!open;if(open){const i=p.querySelector('input');if(i){if(!i.value&&i.dataset.last)i.value=i.dataset.last;setTimeout(()=>{try{i.focus({preventScroll:true});t.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}}});
+  /* waist on any day: tests/waist-<date> {date, waist}; the waist tile, the Body graph and the check-in table read it */
+  document.getElementById('vyl-waist').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('vyl-waistmsg'),x=Math.round(+document.getElementById('vyl-waistin').value*2)/2;m.className='msg';
+    if(!(x>=40&&x<=200)){m.className='msg err';m.textContent='Waist should be in cm, between 40 and 200.';return}
+    if(typeof db==='undefined'||!db){m.className='msg err';m.textContent='Couldn\'t save. Try again.';return}
+    const k=K(today),d={date:k,waist:x,at:new Date().toISOString()};
+    try{await db.doc('tests/waist-'+k).set(d);if(typeof tests!=='undefined'){const i=tests.findIndex(t=>t.id==='waist-'+k);const row={id:'waist-'+k,...d};if(i>=0)tests[i]=row;else tests.push(row)}
+      m.textContent='Saved: '+x+' cm today.';document.getElementById('vyl-waistin').value='';try{renderLongevity()}catch(_){}try{renderP2()}catch(_){}renderLog()}
+    catch(err){m.className='msg err';m.textContent='Couldn\'t save. Try again.'}});
+  /* morning numbers: typed into the same boxes as Home's "How do you feel?", so they save the same way (today only) */
+  L.querySelectorAll('[data-to]').forEach(i=>i.addEventListener('input',()=>{const msg=document.getElementById(i.id==='vyl-hrv'?'vyl-hmsg':'vyl-rmsg');
+    try{if(typeof sel!=='undefined'&&K(sel)!==K(today)){msg.textContent='Go back to today on Home first, then type it here.';return}}catch(_){}
+    const t=document.getElementById(i.dataset.to);if(!t)return;t.value=i.value;t.dispatchEvent(new Event('input',{bubbles:true}));msg.textContent=i.value?'Saved for this morning.':'';setTimeout(renderLog,50)}));
+  ['wtform','vo2form'].forEach(f=>{const F=document.getElementById(f);if(F)F.addEventListener('submit',()=>setTimeout(renderLog,400))});
+  renderLog()}
+function ago2(k){const n=dayDiff(today,D(k));return n<=0?'today':n===1?'yesterday':n<14?n+' days ago':Math.round(n/7)+' weeks ago'}
+function renderLog(){const L=document.getElementById('vylog');if(!L)return;
+  const W=(typeof wts!=='undefined'?wts:[]).filter(w=>w&&+w.kg>0).slice().sort((a,b)=>a.date<b.date?-1:1),
+    Wa=(typeof tests!=='undefined'?tests:[]).filter(t=>t&&t.waist!=null&&t.date).slice().sort((a,b)=>a.date<b.date?-1:1),
+    Vo=(typeof vo2!=='undefined'?vo2:[]).filter(x=>x&&x.value).slice().sort((a,b)=>a.date<b.date?-1:1),
+    hr=H.lastDays(28,H.hrvOf),rh=H.lastDays(28,k=>{const r=(H.LOGS()[k]||{}).readiness||{},g=H.dayData(k);return typeof r.restingHR==='number'?r.restingHR:typeof g.restingHR==='number'?g.restingHR:null});
+  const last=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return[a[i],K(addDays(today,i-(a.length-1)))];return null};
+  const set=(id,val,unit,when,series,cls,lastVal)=>{const v=document.getElementById('lgv-'+id),w=document.getElementById('lgw-'+id),sp=document.getElementById('lgs-'+id);if(!v)return;
+    v.innerHTML=val!=null?E(val)+(unit?'<small>'+unit+'</small>':''):'—';w.textContent=when?ago2(when):'not logged yet';const t=document.getElementById('lgt-'+id);if(t)t.classList.toggle('due',!!when&&dayDiff(today,D(when))>=14||!when);
+    sp.innerHTML=series&&series.filter(x=>x!=null).length>=2?mini(series,cls,170,44):'';const i=document.querySelector('#lgp-'+id+' input');if(i&&lastVal!=null)i.dataset.last=lastVal};
+  const lw=W[W.length-1];set('wt',lw?r1(+lw.kg):null,'kg',lw&&lw.date,W.slice(-12).map(x=>+x.kg),'vyA',lw&&r1(+lw.kg));
+  const lz=Wa[Wa.length-1];set('waist',lz?lz.waist:null,'cm',lz&&lz.date,Wa.slice(-8).map(x=>+x.waist),'vyB',lz&&lz.waist);
+  const lv=Vo[Vo.length-1];set('vo2',lv?lv.value:null,'',lv&&lv.date,Vo.slice(-8).map(x=>+x.value),'vyW',lv&&lv.value);
+  const lh=last(hr);set('hrv',lh?Math.round(lh[0]):null,'ms',lh&&lh[1],roll(hr,3),'vyB',lh&&Math.round(lh[0]));
+  const lr=last(rh);set('rhr',lr?Math.round(lr[0]):null,'bpm',lr&&lr[1],roll(rh,3),'vyA',lr&&Math.round(lr[0]))}
+window.renderVoyageLog=renderLog;
 /* ---------- Home: the slot in the Ody card, and the glance row ---------- */
 let slotEl=null,togRows=null;try{togRows=JSON.parse(localStorage.getItem('vyTog')||'null')}catch(e){}let togAt=0;
 function togFetch(){try{if(Date.now()-togAt<6e5||typeof db==='undefined'||!db||!db._sb||!db._sb.rpc)return;togAt=Date.now();
@@ -6868,13 +6984,13 @@ function renderHome(){try{const tv=document.getElementById('view-today');if(!tv)
     '<div id="vyTog" aria-label="You and '+THEM+' this week"><b>You &amp; '+THEM+' <em>· '+(T.streak?T.streak+'-week streak':'3 each starts a streak')+'</em></b><div class="tgr"><div>'+ring(T.mine,meC)+'<span>You<br>'+T.mine+' of 4</span></div>'+
     '<div>'+(T.them==null?ring(0,'var(--soft)')+'<span>'+THEM+'<br>syncing…</span>':ring(T.them,thC)+'<span>'+THEM+'<br>'+T.them+' of 4</span>')+'</div></div></div>';
   const tb=document.getElementById('vyTom');if(tb)tb.onclick=()=>{try{if(typeof openCal==='function')openCal()}catch(e){}};
-  const nav=document.getElementById('nav');g.hidden=!!(nav&&nav.hidden);togFetch();renderDay()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}}
+  const nav=document.getElementById('nav');g.hidden=!!(nav&&nav.hidden);togFetch();renderDay();renderWeigh();renderPeriodBar()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}}
 
 /* ---------- Your day (18 Dec 2026, his ask: "show on today screen what is in my calendar, example flight; it's also a
    lifestyle app; do it for Elle also"). Reads agenda/<date>: his from his Google Calendar (a scheduled task copies today
    and tomorrow), hers from her iPhone Calendar through her Shortcut (functions/health). Each app only ever sees its own. ---------- */
 let agenda={},agSub=false;
-const ICON={flight:'✈️',stay:'🏨',meal:'🍽️',birthday:'🎂',event:'📅'};
+const ICON={flight:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 4 12l-1.5 1.5 5 2.5 2.5 5L11.5 19.5 10 13l4-4 4.5 6.5 1.5-1.5-2-8.5 2.5-2.5a1.5 1.5 0 0 0-2.1-2.1L16 3.5 7.5 1.5 6 3l6.5 4.5z"/></svg>',stay:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V7"/><path d="M3 14h18v5"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg>',meal:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M11 3v6"/><path d="M5 3v6a2 2 0 0 0 2 2"/><path d="M17 21V3c-2 1-3 3.5-3 7h3"/></svg>',birthday:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4z"/><path d="M4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0"/><path d="M12 13V9"/><path d="M12 6.5c.8-.9.8-1.8 0-2.5-.8.7-.8 1.6 0 2.5z"/></svg>',event:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
 function agSubscribe(){if(agSub||typeof db==='undefined'||!db)return;agSub=true;
   try{db.collection('agenda').orderBy('date','desc').limit(4).onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.date)m[v.date]=v});agenda=m;renderHome()},()=>{})}catch(e){agSub=false}}
 const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
@@ -6895,11 +7011,78 @@ function renderDay(){const tv=document.getElementById('view-today');if(!tv)retur
   if(c.__h!==h){c.innerHTML=h;c.__h=h}
   if(tv.firstElementChild!==c)tv.prepend(c);
   const nav=document.getElementById('nav');c.hidden=!!(nav&&nav.hidden)}
+
+/* ---------- Sunday weigh-in (18 Dec 2026, his call: "simple to use, not a chore"). Weekly weigh-in on Sunday morning, waist on the
+   first Sunday of the month, as one card at the top of Home with last week's number filled in and − / +. After saving it shrinks to one
+   line with the trend (never a single-day verdict). Elle's card adds a "water weight is normal" line in the week before her period. ---------- */
+const wtsS=()=>(typeof wts!=='undefined'?wts:[]).filter(w=>w&&+w.kg>0).slice().sort((a,b)=>a.date<b.date?-1:1);
+const waistS=()=>(typeof tests!=='undefined'?tests:[]).filter(t=>t&&t.waist!=null&&t.date).slice().sort((a,b)=>a.date<b.date?-1:1);
+function wtTrendLine(){const W=wtsS().filter(w=>w.date>=K(addDays(today,-55)));if(W.length<3||dayDiff(D(W[W.length-1].date),D(W[0].date))<20)return'Your trend shows after 3 weekly weigh-ins.';
+  const lr=linreg(W.map(w=>[dayDiff(D(w.date),D(W[0].date)),+w.kg]));const wk=lr?Math.round(lr.m*7*10)/10:0;
+  return'Trend: '+(wk>0?'+':wk<0?'−':'±')+Math.abs(wk)+' kg a week';}
+function stepper(id,val,unit,step,lbl){return'<div class="vst"><button type="button" class="vsb" data-st="'+id+'" data-d="-1" aria-label="Less">−</button><label class="vsv"><input id="'+id+'" type="number" inputmode="decimal" step="'+step+'" value="'+(val==null?'':val)+'" aria-label="'+E(lbl)+'"><small>'+unit+'</small></label><button type="button" class="vsb" data-st="'+id+'" data-d="1" aria-label="More">+</button></div>'}
+function bindSteppers(root){root.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.st);if(!i)return;let x=parseFloat(i.value);if(!isFinite(x))x=0;const st=+i.step||0.1;i.value=(Math.round((x+(+b.dataset.d)*st)*100)/100).toFixed(st<1?1:0)})}
+async function saveWeigh(kg,waist,msgEl){const k=K(today);if(kg!=null&&!(kg>=35&&kg<=200)){msgEl.textContent='Weight should be in kg, between 35 and 200.';return false}
+  if(waist!=null&&!(waist>=40&&waist<=200)){msgEl.textContent='Waist should be in cm, between 40 and 200.';return false}
+  if(typeof db==='undefined'||!db){msgEl.textContent='Couldn\'t save. Try again.';return false}
+  try{if(kg!=null){const wd={date:k,kg:Math.round(kg*10)/10,at:new Date().toISOString()};await db.doc('weight/'+k).set(wd);if(typeof wts!=='undefined'){wts=wts.filter(x=>x.date!==k).concat(wd).sort((x,y)=>x.date<y.date?-1:1)}try{renderWeight()}catch(_){}}
+    if(waist!=null){const d={date:k,waist:Math.round(waist*2)/2,at:new Date().toISOString()};await db.doc('tests/waist-'+k).set(d);if(typeof tests!=='undefined'){const i=tests.findIndex(t=>t.id==='waist-'+k),row={id:'waist-'+k,...d};if(i>=0)tests[i]=row;else tests.push(row)}}
+    try{renderLongevity()}catch(_){}try{renderP2()}catch(_){}return true}catch(e){msgEl.textContent='Couldn\'t save. Try again.';return false}}
+let weighEdit=false;
+function renderWeigh(){const tv=document.getElementById('view-today');if(!tv)return;let c=document.getElementById('vyweigh');const k=K(today),sun=today.getDay()===0,first=sun&&today.getDate()<=7;
+  const W=wtsS(),lw=W[W.length-1],didW=!!(lw&&lw.date===k),Z=waistS(),lz=Z[Z.length-1],didZ=!!(lz&&lz.date>=K(new Date(today.getFullYear(),today.getMonth(),1)));
+  const needW=sun&&(!didW||weighEdit),needZ=first&&(!didZ||weighEdit);let later=false;try{later=localStorage.getItem('vyWLater')===k}catch(e){}
+  let h='';
+  if(sun&&didW&&(!first||didZ)&&!weighEdit)h='<div class="vydone"><span class="dt"></span><div><b>'+r1(+lw.kg)+' kg saved'+(first&&lz?' · waist '+lz.waist+' cm':'')+'</b><small>'+E(wtTrendLine())+'</small></div><button type="button" data-w="edit">Edit</button></div>';
+  else if(needW||needZ){if(later)h='<button type="button" class="vylater" data-w="open"><span class="dt"></span>'+(needZ?'Monthly check-in':'Sunday weigh-in')+' · <b>tap when you’re ready</b></button>';
+    else{let pre='';try{if(EL&&typeof cycOf==='function'){const cy=cycOf(today);if(cy&&cy.k==='l')pre='<p class="vynote">Pre-period week: a little water weight is normal. Your trend reads past it.</p>'}}catch(e){}
+      h='<div class="vykk"><span class="vyh">'+(needZ?'Monthly check-in':'Sunday weigh-in')+'</span><span>'+(needZ?'first Sunday':'30 seconds')+'</span></div><p class="vyp" style="font-size:13px">On waking, after the toilet, before food or water.</p>'+
+        (needW?(needZ?'<div class="vsl">Weight</div>':'')+stepper('vyw-kg',lw?r1(+lw.kg):'','kg',0.1,'Weight in kg'):'')+(needZ?'<div class="vsl">Waist, at the belly button</div>'+stepper('vyw-waist',lz?lz.waist:'','cm',0.5,'Waist in cm'):'')+
+        (needW&&!needZ?'<p class="vyp" style="font-size:12.5px;text-align:center">Last Sunday’s number. Tap − or + to match the scale.</p>':'')+pre+
+        '<div class="vybtns"><button type="button" class="vysave" data-w="save">'+(needW&&needZ?'Save both':'Save')+'</button><button type="button" class="vyl8" data-w="later">Later</button></div><p class="msg" id="vyw-msg" role="status"></p>'}}
+  if(!h){if(c)c.remove();return}
+  if(!c){c=document.createElement('section');c.id='vyweigh';c.className='card glow';c.setAttribute('aria-label','Weigh-in');
+    c.addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
+      if(a==='later'){try{localStorage.setItem('vyWLater',K(today))}catch(_){}renderWeigh();return}
+      if(a==='open'){try{localStorage.removeItem('vyWLater')}catch(_){}renderWeigh();return}
+      if(a==='edit'){weighEdit=true;c.__h='';renderWeigh();return}
+      if(a==='save'){const m=document.getElementById('vyw-msg'),ki=document.getElementById('vyw-kg'),zi=document.getElementById('vyw-waist');const kg=ki&&ki.value!==''?+ki.value:null,wz=zi&&zi.value!==''?+zi.value:null;
+        if(kg==null&&wz==null){m.textContent='Enter a number first.';return}b.disabled=true;const ok=await saveWeigh(kg,wz,m);b.disabled=false;if(ok){weighEdit=false;c.__h='';renderWeigh();try{renderLog()}catch(_){}}}})}
+  if(c.__h!==h){c.innerHTML=h;c.__h=h;bindSteppers(c)}c.classList.toggle('slim',h.indexOf('vylater')>=0||h.indexOf('vydone')>=0);
+  if(tv.firstElementChild!==c)tv.prepend(c);const nav=document.getElementById('nav');c.hidden=!!(nav&&nav.hidden)}
+
+/* ---------- Elle's period bar (18 Dec 2026): one slim line at the top of her Home; it grows into a card 3 days either side of the
+   expected date, and during her period shows the day, an "Ended?" button and optional symptom chips. Her own cycle code saves it
+   (the same buttons as her Cycle card on Body). Only in her app. ---------- */
+let perOpen=false;
+function renderPeriodBar(){if(!EL||typeof cycData!=='function')return;const tv=document.getElementById('view-today');if(!tv)return;let c=document.getElementById('vyper');
+  let open=null,nx=null,cd=null,ft=[],FE=[];try{open=cycData().periods.find(p=>p.start&&!p.end&&dayDiff(today,parse(p.start))<=10);nx=nextPeriod();cd=cycDay(today);ft=feelToday();FE=typeof FEELS!=='undefined'?FEELS:[]}catch(e){}
+  const dueIn=nx?dayDiff(D(nx.start),today):null,near=!open&&dueIn!=null&&Math.abs(dueIn)<=3,ask=perOpen||near;let h;
+  const two=(lbl)=>'<div class="vytwo"><button type="button" data-cyd="today">'+lbl+' today</button><button type="button" class="s" data-cyd="yesterday">Yesterday</button></div>';
+  if(open){const day=dayDiff(today,parse(open.start))+1;h='<div class="vyperb"><span class="dt"></span><div class="t">Period · day '+day+'<small>How are you feeling? (optional)</small></div><button type="button" class="go" data-per="toggle">'+(perOpen?'Close':'Ended?')+'</button></div>'+
+      (perOpen?two('Ended'):'')+'<div class="chips vychips">'+FE.map(([k,t])=>'<button type="button" class="chip" data-cyf="'+k+'" aria-pressed="'+ft.includes(k)+'">'+E(t)+'</button>').join('')+'</div>'}
+  else if(ask)h='<div class="vykk"><span class="vyh">'+(near&&dueIn>0?'Period due in about '+dueIn+' day'+(dueIn>1?'s':''):near?'Period due around now':'Period started?')+'</span><span>'+(near?'from your last ones':'')+'</span></div><p class="vyp" style="font-size:13px">Started already? One tap.</p>'+two('Started')+
+      (perOpen&&!near?'<button type="button" class="vyl8 w" data-per="toggle">Not yet</button>':'')+'<p class="vyp" style="font-size:12.5px">Your plan goes a little lighter on heavy days if it starts. Nothing else changes.</p>';
+  else h='<div class="vyperb"><span class="dt"></span><div class="t">Period started?<small>'+(nx?'Next one expected around '+sDay(D(nx.start)):'Tap when it does')+'</small></div><button type="button" class="go" data-per="toggle">Tap</button></div>';
+  if(!c){c=document.createElement('section');c.id='vyper';c.setAttribute('aria-label','Period');c.addEventListener('click',e=>{const b=e.target.closest('[data-per]');if(b){perOpen=!perOpen;c.__h='';renderPeriodBar();return}
+      if(e.target.closest('[data-cyd]')){perOpen=false;setTimeout(()=>{c.__h='';renderPeriodBar()},300)}if(e.target.closest('[data-cyf]'))setTimeout(()=>{c.__h='';renderPeriodBar()},300)})}
+  c.className=(ask&&!open)?'card glow pk':'vyperwrap';if(c.__h!==h){c.innerHTML=h;c.__h=h}
+  const w=document.getElementById('vyweigh'),anchor=w&&w.parentNode===tv?w.nextSibling:tv.firstChild;if(c.previousSibling!==(w&&w.parentNode===tv?w:null)||c.parentNode!==tv)tv.insertBefore(c,anchor);
+  const nav=document.getElementById('nav');c.hidden=!!(nav&&nav.hidden)}
+
+/* ---------- "Add a weigh-in" under the weight graph on Body: the same stepper, any day ---------- */
+function bodyAdd(h){const host=h.querySelector('.vyc');if(!host||host.querySelector('#vyaddw'))return;const W=wtsS(),lw=W[W.length-1],Z=waistS(),lz=Z[Z.length-1];
+  const box=document.createElement('div');box.innerHTML='<button type="button" class="vylink" id="vyaddw">＋ Add a weigh-in</button><div id="vyaddf" hidden><div class="vsl">Weight</div>'+stepper('vya-kg',lw?r1(+lw.kg):'','kg',0.1,'Weight in kg')+
+    '<div class="vsl">Waist (optional)</div>'+stepper('vya-waist','','cm',0.5,'Waist in cm')+'<div class="vybtns"><button type="button" class="vysave" id="vya-save">Save</button><button type="button" class="vyl8" id="vya-x">Cancel</button></div><p class="msg" id="vya-msg" role="status"></p></div>';
+  host.appendChild(box);bindSteppers(box);const f=box.querySelector('#vyaddf'),btn=box.querySelector('#vyaddw');
+  btn.onclick=()=>{f.hidden=false;btn.hidden=true};box.querySelector('#vya-x').onclick=()=>{f.hidden=true;btn.hidden=false};
+  box.querySelector('#vya-save').onclick=async()=>{const m=box.querySelector('#vya-msg'),a=box.querySelector('#vya-kg').value,z=box.querySelector('#vya-waist').value;if(a===''&&z===''){m.textContent='Enter a number first.';return}
+    if(await saveWeigh(a!==''?+a:null,z!==''?+z:null,m)){m.textContent='Saved.';setTimeout(()=>{try{renderP2()}catch(_){}},400)}}}
 window.renderVoyageHome=renderHome;
 function statsQuests(){try{const sv=document.getElementById('view-badges'),q=document.getElementById('quests');if(!sv||!q||!q.innerHTML.trim())return;let c=document.getElementById('vyquests');
   if(!c||!sv.contains(c)){c=document.createElement('section');c.id='vyquests';c.className='card';sv.prepend(c)}const h=q.innerHTML;if(c.__h!==h){c.innerHTML=h;c.__h=h;c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('.foldb').forEach(b=>b.remove())}}catch(e){}}
 try{const sv=document.getElementById('view-badges');if(sv)new MutationObserver(()=>{if(!document.getElementById('vyquests'))statsQuests()}).observe(sv,{childList:true})}catch(e){}
-window.renderVoyage=function(L){arrange();let C=null;try{C=composite(L)}catch(e){}overview(L,C);strength(L,C);recovery();body();renderHome()};
+window.renderVoyage=function(L){arrange();let C=null;try{C=composite(L)}catch(e){}overview(L,C);strength(L,C);recovery();body();try{renderLog()}catch(e){}renderHome()};
 /* keep Home fresh: after the page draws, when the day changes and when the app comes back */
 function tick(){try{if(typeof view!=='undefined'&&view==='today')renderHome()}catch(e){}}
 setTimeout(tick,600);setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){togAt=0;tick()}});
