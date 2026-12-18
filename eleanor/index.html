@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '777f37e9e8', seen: '777f37e9e8', away: 0 };
+  const U = window.__upd = { mine: '7d2659605c', seen: '7d2659605c', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -4360,7 +4360,7 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
   /* 17 Dec 2026: a day cancelled ahead of time from Elle's chat (log.cancelled), until it's logged */
   if(l&&l.cancelled&&!['done','partial','in_progress','recovery','skipped'].includes(l.status))return{...base,type:'rest',optional:false,cancelled:true,title:'Cancelled: '+(l.cancelled.was||base.title),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   /* 18 Dec 2026 (his screenshot): a day logged as a rest day (he or the coach made it one) is a rest day, whatever session was planned or moved there */
-  if(l&&l.type==='rest'&&['done','recovery'].includes(l.status)&&base.type!=='rest')return{...base,type:'rest',optional:false,rested:true,title:l.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
+  if(l&&l.type==='rest'&&['done','recovery'].includes(l.status))return base.type==='rest'&&!base.optional?base:{...base,type:'rest',optional:false,rested:true,title:l.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};   /* also when the plan was rest but the log kept a moved session's key (his Thu 17 Dec) */
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
   if(l&&l.hostKey&&SESS_KEYS.includes(l.hostKey)&&!['done','partial','in_progress','recovery','skipped'].includes(l.status)&&(l.hostKey!==base.key||l.pinned))return planOfKey(l.hostKey,d);   /* pinned: a switch back to the planned session beats a coach change (2 Dec 2026) */
   if(L===logs&&coach&&coach.date===k){if(coach.rest===true&&base.type!=='rest'&&!(l&&l.readiness&&l.readiness.override==='go'))return{...base,type:'rest',optional:false,title:coach.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
