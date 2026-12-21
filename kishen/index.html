@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '58db08dd95', seen: '58db08dd95', away: 0 };
+  const U = window.__upd = { mine: '9f38abcfc9', seen: '9f38abcfc9', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6839,6 +6839,7 @@ function strength(L,C){const h=document.getElementById('p2st');if(!h)return;
   o+=card('<div class="vykk"><span class="vyh">Your lifts</span><span>best set as a 1-rep max</span></div>'+rows.map(r=>{const c=r.status==='stalled'?['Stalled','w']:r.status==='rebuilding'?['Rebuilding','g']:r.status==='steady'?['Steady','g']:[(r.chg>=0?'+':'')+Math.round(r.chg*100)+'%','b'];
     return'<div class="vyrow"><div class="n">'+E(r.name)+'<small>since '+sDay(D(r.v[0][0]))+'</small></div>'+mini(r.v.map(p=>p[1]),r.status==='stalled'?'vyW':'vyA',62,24)+'<div class="val">'+Math.round(r.now)+'<small> kg</small></div>'+chip(c[0],c[1])+'</div>'}).join('')+
     '<p class="vyp" style="font-size:12.5px">The kg is your estimated one-rep max, worked out from your best set (weight and reps), so lifts done at different reps compare fairly. Stalled means no progress in 3 sessions.</p>');
+  o+=ttCard();
   h.innerHTML='<div class="vy">'+o+'</div>';
   const s=flow(C.pts,{label:'Strength, all main lifts, % since start',total:n,fc,fct:fc?(fc[1]>=0?'+':'')+Math.round(fc[1])+'% by '+sDay(fcD):'',bg,ref:0,refl:'where you started',hl:C.pts.length-1,hlt:'',noWave:false,win:2,xl:[sDay(C.ws[0]),fc?sDay(fcD):'this week'],H:150,extra:fc?[fc[1]]:[]});put('vys1',s)}
 
@@ -7084,6 +7085,14 @@ function bodyAdd(h){const host=h.querySelector('.vyc');if(!host||host.querySelec
   btn.onclick=()=>{f.hidden=false;btn.hidden=true};box.querySelector('#vya-x').onclick=()=>{f.hidden=true;btn.hidden=false};
   box.querySelector('#vya-save').onclick=async()=>{const m=box.querySelector('#vya-msg'),a=box.querySelector('#vya-kg').value,z=box.querySelector('#vya-waist').value;if(a===''&&z===''){m.textContent='Enter a number first.';return}
     if(await saveWeigh(a!==''?+a:null,z!==''?+z:null,m)){m.textContent='Saved.';setTimeout(()=>{try{renderP2()}catch(_){}},400)}}}
+
+/* 5 km time trials (21 Dec 2026, Elle's running): one per 7-week cycle; the card shows each time and the change */
+function mmss(m){const t=Math.round(m*60);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function ttCard(){const LG=H.LOGS(),T=Object.keys(LG).sort().map(k=>{const l=LG[k],r=l&&l.run&&l.run.done;if(!l||!['done','partial'].includes(l.status)||!(l.tt||/time trial/i.test(l.title||''))||!r||!(+r.mins>0))return null;return{k,m:+r.mins,km:+r.km||5}}).filter(Boolean);
+  if(!T.length)return'';const last=T[T.length-1],first=T[0],best=T.reduce((a,b)=>a.m<=b.m?a:b),d=T.length>1?last.m-first.m:null;
+  return card('<div class="vykk"><span class="vyh">5 km time trial</span><span>one per block</span></div><div class="vybig">'+mmss(last.m)+'<small>'+sDay(D(last.k))+'</small></div>'+
+    '<p class="vyp">'+(d==null?'Your starting time. The next one shows how much faster you\u2019ve got.':d<0?'<b>'+mmss(-d)+' faster</b> than your first, on '+sDay(D(first.k))+'.':'About the same as your first. Intervals and the run finishers will bring it down.')+'</p>'+
+    stats([[mmss(best.m),'best'],[T.length+'','time trials'],[mmss(last.m/5)+'<small>/km</small>','last pace']]))}
 window.renderVoyageHome=renderHome;
 /* the tab highlight follows the active word */
 function placePill(){const p=document.getElementById('ptabs');if(!p)return;const b=p.querySelector('[aria-selected="true"]')||p.querySelector('[data-pt]');if(!b)return;
