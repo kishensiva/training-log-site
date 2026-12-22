@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '88a6dda753', seen: '88a6dda753', away: 0 };
+  const U = window.__upd = { mine: '07e8f103b8', seen: '07e8f103b8', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1755,7 +1755,7 @@ const FREE_BRAIN=c=>{const up=k=>k==='A'||k==='B',arms=(c.mus.Shoulders||0)+(c.m
   if(!c.ext.Z&&c.cardio<90)return{key:'Z',by:'app',why:(c.cardio?'Only '+c.cardio+' min':'No')+' cardio in the last 7 days. 35 min easy adds to your fat loss without tiring your lifting.'};
   if(!c.ext.K)return{key:'K',by:'app',why:'No core session in the last week. Core for posture and a stronger middle; the cardio and lifting do the fat loss.'};
   return{key:'Z',by:'app',why:'Your main days are on track. Easy cardio is the extra that helps fat loss most.'}};
-const weekGoal=d=>{const s=wkStart(d);let n=0;for(let i=0;i<7;i++){const p=planFor(addDays(s,i));if(p&&p.type!=='rest'&&!p.optional)n++}return n};
+const weekGoal=d=>{const s=wkStart(d);let n=0;for(let i=0;i<7;i++){const p=planFor(addDays(s,i));if(p&&p.type!=='rest'&&!p.optional)n++}return Math.max(0,n-cxCount(d))};
 /* moving days: no moves on or after MV_LOCK; MV_LOCK_CLASS: a gym-class day can't move; MV_HEAVY: two of these back to back gets a warning */
 const MV_LOCK=null,MV_LOCK_CLASS=true,MV_HEAVY=new Set(['A','B']),MV_BLOCK=d=>isHoliday(d); /* A and C both load shoulders and triceps; no moves in or out of a holiday */
 /* end-of-workout form: no aches rows (removed 10 Nov: they were Kishen's; she uses the note box or Tell your coach) */
@@ -2475,7 +2475,7 @@ function mvBaseKey(d){const b=planFor(d);return(b.type==='rest'||b.optional)?'S'
 function mvTitle(k,d){if(k==='S')return'Rest day';return planOfKey(k,d).title}
 function mvCanDst(s,d){if(iso(d)===iso(today)&&new Date().getHours()>=20)return false;return iso(s)!==iso(d)&&iso(wkStart(s))===iso(wkStart(d))&&mvFree(d)}
 function mvWrite(d,nk,from,to){const k=iso(d),o=logs[k]||{},bk=mvBaseKey(d),l={...o},prev=o.status==='moved'?o.movedPrev:o.status;
-  MV_F.forEach(f=>delete l[f]);delete l.pinned;if(prev)l.status=prev;else delete l.status;
+  MV_F.forEach(f=>delete l[f]);delete l.pinned;delete l.cancelled;if(prev)l.status=prev;else delete l.status;
   if(nk!==bk){if(nk==='S'){if(l.status)l.movedPrev=l.status;l.status='moved';l.movedTo=to}else{l.hostKey=nk;l.movedFrom=from}
    l.movedBy='app';l.movedAt=new Date().toISOString()}
   l.date=k;l.week=weekOf(d);
@@ -2517,12 +2517,18 @@ function openCal(){const op=document.activeElement,old=$('calsheet');let keep=fa
     const n=e.target.closest('[data-calnav]');if(n){const k=+n.dataset.calnav;CAL.anchor=CAL.mode==='week'?addDays(CAL.anchor,7*k):new Date(CAL.anchor.getFullYear(),CAL.anchor.getMonth()+k,1);CAL.pick=null;CAL.mv=null;renderCal();return}
     const mb=e.target.closest('[data-mv]');if(mb){const a=mb.dataset.mv;
       if(a==='start'){CAL.mv={src:null,dst:null};renderCal();return}
+      if(a==='cstart'){CAL.mv={cx:true,src:null};renderCal();return}
+      if(a==='cfrom'){CAL.mode='week';CAL.anchor=parse(mb.dataset.d);CAL.pick=null;CAL.mv={cx:true,src:mb.dataset.d};renderCal();cxShow();return}
+      if(a==='cgo'){mb.disabled=true;cxApply(CAL.mv&&CAL.mv.src);return}
+      if(a==='cback'){mb.disabled=true;cxRestore(mb.dataset.d);return}
+      if(a==='cmove'){CAL.mv={src:CAL.mv.src,dst:null};renderCal();return}
       if(a==='from'){CAL.mode='week';CAL.anchor=parse(mb.dataset.d);CAL.pick=null;CAL.mv={src:mb.dataset.d,dst:null};renderCal();return}
       if(a==='x'){CAL.mv=null;renderCal();return}
       if(a==='back'){CAL.mv.dst=null;renderCal();return}
       if(a==='go'){mb.disabled=true;mvApply();return}
       if(a==='reset'){mvReset();return}return}
     if(CAL.mv&&CAL.mode==='week'){const r=e.target.closest('[data-cal]');if(!r)return;const d=parse(r.dataset.cal),k=r.dataset.cal,mv=CAL.mv;
+      if(mv.cx){if(cxIs(d)){cxRestore(k);return}if(cxCan(d)){mv.src=mv.src===k?null:k;renderCal();if(mv.src)cxShow()}return}
       if(!mv.src){if(mvCanSrc(d)){mv.src=k;renderCal()}return}
       if(k===mv.src){CAL.mv={src:null,dst:null};renderCal();return}
       if(mvCanDst(parse(mv.src),d)){mv.dst=k;renderCal();setTimeout(()=>{const o=$('mvok');if(o){o.scrollIntoView({block:'nearest',behavior:'smooth'});try{o.querySelector('h4').focus({preventScroll:true})}catch(_){}}},40)}return}
@@ -2651,7 +2657,28 @@ async function mvReset(){const ws=wkStart(CAL.anchor);if(!db||!mvResetOk(ws))ret
   try{for(const x of A)await mvWrite(x,mvBaseKey(x))}catch(e){toast('Couldn\'t save. Check your connection and try again');return}
   mvTell('Put back in the app: week of '+mvLbl(ws)+' is back to the original plan ('+A.map(mvLbl).join(', ')+TXT.mvReset,A.map(x=>({date:iso(x),key:mvBaseKey(x)})));
   CAL.mv=null;renderCal();toast('Week put back as planned')}
+/* 22 Dec 2026 (Kishen): cancel a session from the calendar, both apps. Saved as log/<date>.cancelled like Elle's chat does: the day is a rest
+   day, not a miss, and Put back undoes it. Today works too, until the session is started. */
+function cxIs(d){const l=logs[iso(d)],p=effPlan(d);return!!(l&&l.cancelled&&p.cancelled&&dayDiff(d,today)>=0)}
+function cxCan(d){if(!db||cxIs(d)||!mvFree(d))return false;const p=effPlan(d);return p.type!=='rest'&&!p.optional&&!p.race}
+function cxShow(){setTimeout(()=>{const o=$('cxok');if(o){const n=o.closest('.in');if(n)n.scrollTop+=Math.max(0,o.getBoundingClientRect().bottom+14-n.getBoundingClientRect().bottom);try{o.querySelector('h4').focus({preventScroll:true})}catch(_){}}},40)}
+/* cancelled days come off the week's goal, so Home and the calendar say the same number */
+function cxCount(d){const ws=wkStart(d);let n=0;for(let i=0;i<7;i++){const x=addDays(ws,i),l=logs[iso(x)];if(l&&l.cancelled&&effPlan(x).cancelled)n++}return n}
+function cxDone(d){CAL.mv=null;if(iso(d)===iso(sel)&&mode==='preview'){try{loadSession()}catch(e){}}renderAll(mode==='preview');if($('calsheet'))renderCal()}
+async function cxApply(k){if(!k||!db)return;const d=parse(k);if(!cxCan(d)){CAL.mv=null;renderCal();toast('That day has already started or changed');return}
+  const was=effPlan(d).title,v={...(logs[k]||{}),date:k,week:weekOf(d),cancelled:{was,by:'app',at:new Date().toISOString(),note:'Cancelled on purpose: a rest day, not a miss'}};
+  try{await db.doc('log/'+k).set(v)}catch(e){renderCal();toast('Couldn\'t cancel it. Check your connection and try again');return}
+  logs[k]=v;mvTell('Cancelled in the app: '+was+' on '+mvLbl(d)+'. That day is now a rest day on purpose: not missed, don\'t move it or put it back. If it has a calendar event, keep it and put "cancelled" in its title.',[{cancel:k,was}]);
+  cxDone(d);toast(was+' on '+mvLbl(d)+' cancelled',{undo:()=>cxRestore(k)})}
+async function cxRestore(k){if(!k||!db)return;const d=parse(k),o=logs[k];if(!o||!o.cancelled)return;const v={...o};delete v.cancelled;const keep=Object.keys(v).some(x=>!['date','week'].includes(x));
+  try{if(keep)await db.doc('log/'+k).set(v);else await db.doc('log/'+k).delete()}catch(e){renderCal();toast('Couldn\'t put it back. Check your connection and try again');return}
+  if(keep)logs[k]=v;else delete logs[k];const t=effPlan(d).title;mvTell('Put back in the app: '+t+' on '+mvLbl(d)+' is on again (the cancel was undone).',[{restore:k,title:t}]);
+  cxDone(d);toast(t+' on '+mvLbl(d)+' is back on')}
+function cxConfirmHtml(){const d=parse(CAL.mv.src),t=effPlan(d).title;
+  return'<div class="mvok" id="cxok"><h4 tabindex="-1">Cancel '+esc(t)+' on '+esc(mvLbl(d))+'?</h4><p>It becomes a rest day and won\'t count as missed. You can put it back any time before the day is over.</p>'+
+    '<div class="row"><button type="button" class="primary" data-mv="cgo">Cancel this session</button><button type="button" data-mv="x">Keep it</button></div>'+(mvCanSrc(d)?'<button type="button" class="ghost" data-mv="cmove">Move it to another day instead</button>':'')+'</div>'}
 function mvRow(d,f){const m=CAL.mv;if(!m)return null;const k=iso(d);
+  if(m.cx){if(k===m.src)return{cls:' mvsrc',chip:['mvgo','Selected']};if(cxIs(d))return{cls:'',chip:['mvgo','Put back']};return cxCan(d)?{cls:'',chip:['mvgo','Cancel']}:{cls:' off'}}
   if(!m.src)return mvCanSrc(d)?{cls:'',chip:['mvgo','Move']}:{cls:' off'};
   if(k===m.src)return{cls:' mvsrc',chip:['mvgo','Moving']};
   if(!mvCanDst(parse(m.src),d))return{cls:' off'};
@@ -2812,10 +2839,10 @@ function calWeekHtml(){const ws=wkStart(CAL.anchor),w=weekOf(ws),we=addDays(ws,6
     const mr=mvRow(d,f);if(mr&&mr.chip)[sc,st]=mr.chip;else if(mr)st=st||'';const l=logs[iso(d)],mf=l&&l.movedFrom&&l.hostKey?'Moved from '+l.movedFrom:'';
     return'<button type="button" class="cwr'+(f.p.type==='rest'?' rest':'')+(f.today?' today':'')+(mr?mr.cls:'')+'" data-cal="'+iso(d)+'"'+(mr&&mr.cls===' off'?' aria-disabled="true"':'')+' style="--ty:'+CTY[f.ty]+'" aria-label="'+DN[d.getDay()]+' '+short(d)+': '+esc(f.p.title)+(st?', '+st:'')+(mr&&mr.warn?', '+mr.warn:'')+'"><span class="cd"><small>'+DN[d.getDay()]+'</small><b>'+d.getDate()+'</b></span><span class="ct"><b>'+esc(f.p.title)+(f.p.optional?' (optional)':'')+'</b>'+(mf?'<small>'+esc(mf)+'</small>':'')+(f.det?'<small>'+esc(f.det)+'</small>':'')+(mr&&mr.warn?'<small class="mvw">'+esc(mr.warn)+'</small>':'')+'</span>'+(st?'<span class="cst '+sc+'">'+st+'</span>':'<span></span>')+'</button>'}).join('');
   const nav='<div class="calnav"><button type="button" data-calnav="-1" aria-label="Previous week">‹</button><div><b>'+(w<1?'Before week 1':weekLabel(w))+'</b><small>'+short(ws)+' – '+short(we)+'</small></div><button type="button" data-calnav="1" aria-label="Next week">›</button></div>';
-  const mvb=CAL.mv?'<div class="mvbar" role="status"><b>'+(CAL.mv.src?'Move '+esc(mvTitle(mvKey(parse(CAL.mv.src)),parse(CAL.mv.src)))+' to which day?':'Tap the session to move')+'</b><button type="button" class="ghost" data-mv="x">Cancel</button></div>':'';
-  const canMv=!CAL.mv&&db&&[...Array(7)].some((_,i)=>mvCanSrc(addDays(ws,i))),canRs=!CAL.mv&&db&&mvResetOk(ws);
-  const foot=(canMv||canRs)?'<div class="mvfoot">'+(canMv?'<button type="button" data-mv="start">Move a session</button>':'')+(canRs?'<button type="button" class="ghost" data-mv="reset">Put this week back</button>':'')+'</div>':'';
-  return nav+mvb+'<div class="cwk">'+rows+'</div>'+(CAL.mv&&CAL.mv.dst?mvConfirmHtml():'')+'<p class="cwsum">'+(n?dn+' of '+n+' sessions done'+(light(w)?' · lighter week':''):'No sessions this week')+((()=>{for(let i=0;i<7;i++){const x=addDays(ws,i);if(isCheckDay(x))return' · '+CHK_LBL+' check-in on '+x.toLocaleDateString('en-GB',{weekday:'long'})}return''})())+(RACE&&w>=1&&w<=RACE_WEEKS?' · '+Math.max(0,dayDiff(parse(RACE),today))+' days to race day':'')+'</p>'+foot}
+  const mvb=CAL.mv&&CAL.mv.cx?'<div class="mvbar" role="status"><b>'+(CAL.mv.src?'Check below, then cancel':'Tap the session to cancel')+'</b><button type="button" class="ghost" data-mv="x">Close</button></div>':CAL.mv?'<div class="mvbar" role="status"><b>'+(CAL.mv.src?'Move '+esc(mvTitle(mvKey(parse(CAL.mv.src)),parse(CAL.mv.src)))+' to which day?':'Tap the session to move')+'</b><button type="button" class="ghost" data-mv="x">Cancel</button></div>':'';
+  const canMv=!CAL.mv&&db&&[...Array(7)].some((_,i)=>mvCanSrc(addDays(ws,i))),canRs=!CAL.mv&&db&&mvResetOk(ws),canCx=!CAL.mv&&db&&[...Array(7)].some((_,i)=>cxCan(addDays(ws,i))),cxd=!CAL.mv&&db?[...Array(7)].map((_,i)=>addDays(ws,i)).filter(cxIs):[];
+  const foot=(canMv||canRs||canCx||cxd.length)?'<div class="mvfoot">'+(canMv?'<button type="button" data-mv="start">Move a session</button>':'')+(canCx?'<button type="button" data-mv="cstart">Cancel a session</button>':'')+cxd.map(x=>'<button type="button" class="ghost" data-mv="cback" data-d="'+iso(x)+'">Put back '+DN[x.getDay()]+'’s session</button>').join('')+(canRs?'<button type="button" class="ghost" data-mv="reset">Put this week back</button>':'')+'</div>':'';
+  return nav+mvb+'<div class="cwk">'+rows+'</div>'+(CAL.mv&&CAL.mv.cx?(CAL.mv.src?cxConfirmHtml():''):CAL.mv&&CAL.mv.dst?mvConfirmHtml():'')+'<p class="cwsum">'+(n?dn+' of '+n+' sessions done'+(light(w)?' · lighter week':''):'No sessions this week')+((()=>{for(let i=0;i<7;i++){const x=addDays(ws,i);if(isCheckDay(x))return' · '+CHK_LBL+' check-in on '+x.toLocaleDateString('en-GB',{weekday:'long'})}return''})())+(RACE&&w>=1&&w<=RACE_WEEKS?' · '+Math.max(0,dayDiff(parse(RACE),today))+' days to race day':'')+'</p>'+foot}
 function renderReview(){
   const el=$('view-review');let L=logs,rep=blockRep,T=targets||RV_DEFAULT_T,w1,w2,isS=rvMode==='sample';
   if(isS){const s=sampleData();L=s.L;rep=s.rep;T=s.prev;w1=1;w2=4}
@@ -2854,7 +2881,7 @@ function calMonthHtml(){const a=CAL.anchor,m0=new Date(a.getFullYear(),a.getMont
   const nav='<div class="calnav"><button type="button" data-calnav="-1" aria-label="Previous month">‹</button><div><b>'+['January','February','March','April','May','June','July','August','September','October','November','December'][m0.getMonth()]+' '+m0.getFullYear()+'</b><small>'+(n?dn+' of '+n+' sessions done':'Nothing planned')+'</small></div><button type="button" data-calnav="1" aria-label="Next month">›</button></div>';
   const leg=CAL_LEGEND;
   let det='<div class="cdet" id="caldet"><small>Tap a day to see the session.</small></div>';
-  if(CAL.pick){const d=parse(CAL.pick),f=calInfo(d),[,st]=calStatus(f,d);det='<div class="cdet" id="caldet"><b>'+DN[d.getDay()]+' '+short(d)+' · '+esc(f.p.title)+(f.p.optional?' (optional)':'')+'</b>'+(f.det?'<small>'+esc(f.det)+'</small>':'')+(st?'<small>'+st+'</small>':'')+'<button type="button" class="primary" data-calopen="'+CAL.pick+'">Open this day</button>'+(mvCanSrc(d)?'<button type="button" data-mv="from" data-d="'+CAL.pick+'">Move this session</button>':'')+'</div>'}
+  if(CAL.pick){const d=parse(CAL.pick),f=calInfo(d),[,st]=calStatus(f,d);det='<div class="cdet" id="caldet"><b>'+DN[d.getDay()]+' '+short(d)+' · '+esc(f.p.title)+(f.p.optional?' (optional)':'')+'</b>'+(f.det?'<small>'+esc(f.det)+'</small>':'')+(st?'<small>'+st+'</small>':'')+'<button type="button" class="primary" data-calopen="'+CAL.pick+'">Open this day</button>'+(mvCanSrc(d)?'<button type="button" data-mv="from" data-d="'+CAL.pick+'">Move this session</button>':'')+(cxCan(d)?'<button type="button" data-mv="cfrom" data-d="'+CAL.pick+'">Cancel this session</button>':cxIs(d)?'<button type="button" data-mv="cback" data-d="'+CAL.pick+'">Put this session back</button>':'')+'</div>'}
   return nav+h+leg+det}
 function mvConfirmHtml(){const m=CAL.mv,s=parse(m.src),d=parse(m.dst),ks=mvKey(s),kd=mvKey(d),ts=mvTitle(ks,s),td=mvTitle(kd,d),W=mvWarn(s,d);
   const chk=[s,d].filter(isCheckDay)[0];
