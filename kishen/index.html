@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '6089ed02a2', seen: '6089ed02a2', away: 0 };
+  const U = window.__upd = { mine: 'aeaaa997e2', seen: 'aeaaa997e2', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -5183,7 +5183,7 @@ body:not([data-vyl]) #view-today>#ready{visibility:hidden}
 .vynote{font-size:12.5px;line-height:1.45;background:color-mix(in srgb,var(--p2b) 12%,transparent);border-radius:12px;padding:8px 10px;margin:10px 0 0;position:relative}
 #vyweigh.slim{padding:11px 14px}.vydone{display:flex;align-items:center;gap:10px}.vydone>div{flex:1}.vydone b{display:block;font-size:14.5px}.vydone small{display:block;font-size:12.5px;color:var(--p2b);font-weight:700}
 .vydone button{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
-.dt{width:9px;height:9px;border-radius:50%;background:var(--p2b);box-shadow:0 0 12px var(--p2b);flex:none;display:inline-block}
+span.dt{width:9px;height:9px;border-radius:50%;background:var(--p2b);box-shadow:0 0 12px var(--p2b);flex:none;display:inline-block}
 .vylater{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;width:100%}.vylater b{color:var(--p2a)}
 #vyper .vyperb{display:flex;align-items:center;gap:10px;background:var(--kcard,var(--card));border-radius:18px;padding:11px 12px}
 #vyper .dt{background:#ff2d95;box-shadow:0 0 12px #ff2d95}
@@ -6363,14 +6363,14 @@ function odyRender(force){const el=$('odyMsgs');if(!el)return;const cm=!!ODY.com
     return h+'</div>'});
   /* compose layout: newest exchange first, right under the text box */
   let body=H.join('');if(cm){const G=[];ODY.msgs.forEach((m,i)=>{if(m.role==='user'||!G.length)G.push([]);G[G.length-1].push(H[i])});body=G.reverse().map(g=>'<div class="ody-ex">'+g.join('')+'</div>').join('')}
-  el.innerHTML=(ODY.msgs.length?'':'<p class="ody-empty">Ask Ody anything: "how\'s my hack squat going?", "has my HRV dropped this month?", "protein for today?", or change things: "drop the weights 10%", "move Lower A to Thursday". Bigger plan changes go to your coach.</p>')+body;
+  el.innerHTML=(ODY.msgs.length?'':'<p class="ody-empty">Ask about your lifts, your sleep or your plan, or tell me to change something. Bigger plan changes go to your coach.</p>')+body;
   if(atEnd)el.scrollTop=cm?0:el.scrollHeight}
 function odyCompose(on){const o=$('ody');on=!!on&&!!o&&!o.hidden&&!ODY.kbOK&&odyCoarse();if(!!ODY.compose===on)return;ODY.compose=on;if(o)o.classList.toggle('compose',on);odyRender(true);odyGrow()}
 function odyMaybeExit(){if(document.activeElement!==$('odyIn'))odyCompose(false)}
 function odyChips(){const s=$('odySug');if(s)s.innerHTML=ODY_CHIPS.map(([t,q])=>'<button type="button" data-odyq="'+odyEsc(q)+'">'+odyEsc(t)+'</button>').join('')}
 async function odyOpen(){if(!odyOn)return;ODY.open=true;ODY.op=document.activeElement;const o=$('ody');o.hidden=false;odyVV();document.documentElement.style.overflow='hidden';odyFab();odyChips();odyRender();
   if(!odyLoaded&&db){odyLoaded=odyK();try{const g=await db.doc('chat/'+odyLoaded).get();const T=g.exists&&Array.isArray((g.data()||{}).turns)?g.data().turns:[];ODY.turns=T.slice(-30);if(!ODY.msgs.length&&T.length){ODY.msgs=T.slice(-12).map(t=>({role:t.role==='assistant'?'assistant':'user',text:String(t.text||''),changes:t.changes?t.changes.map(x=>({tag:x.tag||'NOTE',text:x.text||''})):null}));odyRender()}}catch(e){}}
-  setTimeout(()=>{try{$('odyIn').focus({preventScroll:true})}catch(e){}},60)}
+  if(!odyCoarse())setTimeout(()=>{try{$('odyIn').focus({preventScroll:true})}catch(e){}},60)}
 function odyClose(){if(odyBusy)try{odyBusy.abort()}catch(e){}odyCompose(false);ODY.open=false;$('ody').hidden=true;document.documentElement.style.overflow='';odyFab();try{ODY.op&&ODY.op.focus&&ODY.op.focus()}catch(e){}}
 function odyOff(msg){odyOn=false;if(ODY.open){ODY.open=false;$('ody').hidden=true;document.documentElement.style.overflow=''}odyFab();if(msg)toast(msg)}
 const ODY_ERR={cut:'The connection dropped before I finished. Ask again for the rest.',rate_limited:'I\'ve hit the limit for now. Try again in a little while.',session_expired:'Sign in to Claude again, then ask me again.',refused:'I can\'t help with that one. Ask me about your training.',empty_completion:'I didn\'t get that. Try saying it another way.',prompt_too_large:'That was too much at once. Try a shorter message.'};
@@ -7439,7 +7439,7 @@ function draw(t,dt){const ez=calm.matches?1:1-Math.exp(-dt*4.2);settle(ez);lit0+
   const pa=(t-pulse)/.8;if(pa>0&&pa<1&&!calm.matches){const c=dot*W*(1-Math.pow(1-pa,2));for(let i=0;i<9;i++){const x=c-i*7;if(x<0)break;g.beginPath();g.arc(x,hy(x/W,t),9-i*.8,0,7);g.fillStyle=`rgba(${B},${(.5-i*.05)*(1-pa*.5)})`;g.fill()}}
   if(kind==='home')days.forEach(d=>{const x=d.u*W,y=hy(d.u,t);if(d.sel)return;g.beginPath();if(d.st==='done'){g.arc(x,y,6,0,7);g.fillStyle=`rgb(${B})`;g.fill()}else if(d.core){g.arc(x,y,5.5,0,7);g.fillStyle=col.bg;g.fill();g.lineWidth=2.5;g.strokeStyle=d.st==='missed'||d.st==='skipped'?`rgba(${F},.55)`:`rgb(${A})`;g.stroke()}else{g.arc(x,y,3.5,0,7);g.fillStyle=`rgba(${F},.5)`;g.fill()}});
   if(dotG>=0){const u=Math.max(.03,Math.min(.97,dot)),x=u*W,y=hy(u,t),r=calm.matches?0:(t*.8)%1;g.beginPath();g.arc(x,y,9+r*16,0,7);g.fillStyle=`rgba(${A},${.45*(1-r)})`;g.fill();[[16,.14],[12,.3]].forEach(([q,a])=>{g.beginPath();g.arc(x,y,q,0,7);g.fillStyle=`rgba(${F},${a})`;g.fill()});const sd=days.find(d=>d.sel);g.beginPath();g.arc(x,y,7.5,0,7);g.fillStyle=kind==='home'&&sd&&sd.st==='done'?`rgb(${B})`:`rgb(${F})`;g.fill()}}
-function loop(ms){raf=0;const t=ms/1000,dt=Math.min(.07,Math.max(0,t-now));if(document.hidden||!cv.isConnected||!cv.offsetWidth)return;if((skip^=1)&&t<awake){raf=requestAnimationFrame(loop);return}   /* about 30 pictures a second */
+function loop(ms){raf=0;const t=ms/1000,dt=Math.min(.07,Math.max(0,t-now));if(document.hidden||window.__odyOpen||!cv.isConnected||!cv.offsetWidth)return;if((skip^=1)&&t<awake){raf=requestAnimationFrame(loop);return}   /* about 30 pictures a second */
   now=t;size();draw(t,dt);if(t<awake)raf=requestAnimationFrame(loop)}
 /* moves for a while after a touch, then rests */
 function wake(s){const t=performance.now()/1000;awake=Math.max(awake,t+(s||9));if(!raf){now=t;raf=requestAnimationFrame(loop)}}
@@ -7513,6 +7513,132 @@ new MutationObserver(()=>{if(document.body.classList.contains('fl-home'))dayLine
 if(document.fonts)document.fonts.ready.then(()=>wake(2));
 window.__flow={get segs(){return segs},get kind(){return kind},get lit(){return lit0},wake,goEx};
 flow();
+})();
+/* ---------- The chat in the Flow look (23 Dec 2026, his pick: C, the wave behind the text box). Both apps. ----------
+   A layer over the chat: sending, tools, Apply, Undo, memory and saving are untouched.
+   - Opening: one slide, nothing else. The keyboard waits until the box is tapped (calling it mid-slide was the stutter), the box
+     stays at the bottom, and closing slides back down. The old box-on-top layout is kept only for a phone that never tells us its
+     keyboard is up (checked 1.2 s after the box is tapped), so the keyboard can never hide what he types.
+   - Replies: text arrives in uneven bursts; words leave a queue at a steady pace and fade in, and the list glides down. Only the
+     message that changed is redrawn. Scrolling up is left alone.
+   - The wave is calm at rest, swells while Ody thinks and talks, and every letter typed drops a ripple in it. */
+(function(){
+const o=$('ody'),sh=o&&o.querySelector('.ody-sh'),ms=$('odyMsgs'),sug=$('odySug'),form=$('odyForm'),ta=$('odyIn'),go=$('odyGo');if(!sh||!ms||!sug||!form||!ta||typeof odyRender!=='function')return;
+const EL=window.P2APP==='eleanor',calm=matchMedia('(prefers-reduced-motion: reduce)'),root=document.documentElement;
+const css=`
+#ody.fo{--ome:#4b3fa8;--ogo:var(--fg);--ogt:var(--bg)}#ody.fo.elle{--ome:#a3125c;--ogo:#ff2d95;--ogt:#12000a}
+#ody.fo .ody-dim{background:#000;opacity:.55;animation:fodim .36s ease-out}@keyframes fodim{from{opacity:0}}
+#ody.fo .ody-sh{background:var(--kpage,var(--bg));padding:0;padding-top:env(safe-area-inset-top,0px);overflow:hidden;animation:foup .46s cubic-bezier(.2,.85,.2,1);will-change:transform}
+@keyframes foup{from{transform:translateY(102%)}}@keyframes fodown{to{transform:translateY(102%)}}@keyframes foout{to{opacity:0}}
+#ody.fo.bye[hidden]{display:block;pointer-events:none}#ody.fo.bye .ody-sh{animation:fodown .28s cubic-bezier(.4,0,.8,.4) both}#ody.fo.bye .ody-dim{animation:foout .28s both}
+#ody.fo .ody-sh>*{position:relative;z-index:1}
+#ody.fo #foWave{position:absolute;left:0;bottom:0;width:100%;height:320px;z-index:0;pointer-events:none}
+#ody.fo .ody-hd{gap:12px;margin:0;border:0;padding:14px 16px 8px 20px}
+#ody.fo .ody-hd .ody-orb{width:32px;height:32px;box-shadow:inset 0 0 0 4px var(--fg),0 0 18px color-mix(in srgb,var(--p2a) 90%,transparent)!important}
+#ody.fo .ody-hd b{font:800 34px/1 var(--display,'Barlow Condensed'),'Barlow Condensed',sans-serif;letter-spacing:-.005em}
+#ody.fo .ody-hd small{font-size:12.5px}#ody.fo:not(.elle) .ody-hd small{display:none}
+#ody.fo .ody-x{width:44px;height:44px;min-height:44px;background:color-mix(in srgb,var(--fg) 12%,transparent);display:grid;place-items:center;border:0}
+#ody.fo.busy .ody-hd .ody-orb{animation:foth 1.1s ease-in-out infinite}@keyframes foth{50%{box-shadow:inset 0 0 0 4px var(--fg),0 0 30px var(--p2a),0 0 54px color-mix(in srgb,var(--p2b) 55%,transparent)}}
+#ody.fo .ody-msgs{gap:18px;padding:12px 20px 58px;scrollbar-width:none;overflow-anchor:none;-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 14px),transparent)}
+#ody.fo .ody-msgs::-webkit-scrollbar{display:none}#ody.fo:not(.compose) .ody-msgs::before{content:"";margin-top:auto}
+#ody.fo .ody-me{border-radius:22px 22px 6px 22px;padding:11px 16px;font-size:16px;line-height:1.45;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--ome) 88%,#fff 12%),var(--ome));box-shadow:0 10px 30px -14px var(--p2a)}
+#ody.fo .ody-ai{align-self:stretch;max-width:100%;background:none;border-radius:0;padding:0;font-size:16.5px;line-height:1.5}
+#ody.fo .ody-tx.wait{animation:fowt 1.3s ease-in-out infinite}@keyframes fowt{50%{opacity:.45}}
+#ody.fo .ody-tx i{font-style:normal;animation:fowd .42s ease-out both}@keyframes fowd{from{opacity:0}}
+#ody.fo .foin{animation:foin .4s cubic-bezier(.2,.85,.2,1) both}@keyframes foin{from{opacity:0;transform:translateY(14px)}}
+#ody.fo .focd,#ody.fo .ody-pv{margin-top:12px;border-radius:20px;padding:13px 16px;background:color-mix(in srgb,var(--kcard,var(--card)) 95%,var(--fg) 5%);box-shadow:0 14px 36px -20px var(--p2a)}
+#ody.fo .focd{display:flex;gap:12px;align-items:center}#ody.fo .focd .ody-chg{flex:1;min-width:0;margin:0;padding:0;border:0}#ody.fo .ody-chg div{font-size:15px;line-height:1.4;font-weight:600}
+#ody.fo .ody-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ody.fo .ody-undo{margin:0;flex:none;align-self:center;min-height:44px;padding:0 16px;border-radius:22px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);text-decoration:none;font-size:14px}
+#ody.fo .ody-pv b{font-size:16px}#ody.fo .ody-pv p{font-size:14.5px}#ody.fo .ody-pv .row{margin-top:8px}
+#ody.fo .ody-pv .row button{border:0;border-radius:22px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg)}#ody.fo .ody-pv .row .ody-ok{background:var(--ogo);color:var(--ogt)}
+#ody.fo .ody-empty{font-size:16px;line-height:1.5;margin:0}
+#ody.fo .ody-sug{gap:8px;padding:4px 20px 10px}#ody.fo .ody-sug button{min-height:44px;padding:0 16px;border:0;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--kcard,var(--card)) 90%,var(--fg) 10%)}
+#ody.fo .ody-in{margin:0 12px calc(12px + env(safe-area-inset-bottom,0px));padding:6px 6px 6px 20px;border-radius:30px;background:color-mix(in srgb,var(--kcard,var(--card)) 94%,var(--fg) 6%);box-shadow:0 18px 50px -20px var(--p2a);transition:box-shadow .25s}
+#ody.fo.kb .ody-in{margin-bottom:10px}
+#ody.fo .ody-in:focus-within{box-shadow:0 0 0 1.5px var(--p2a),0 0 34px -6px var(--p2a)}
+#ody.fo .ody-in textarea{height:46px;min-height:46px;max-height:142px;padding:11px 0;border:0;border-radius:0;background:none;box-shadow:none;font-size:16.5px;line-height:24px}
+#ody.fo .ody-go{margin:0;background:var(--ogo);color:var(--ogt)}#ody.fo .ody-go:not(.stop) svg{transform:rotate(-90deg)}#ody.fo .ody-go svg{stroke-width:2.6}#ody.fo .ody-go.stop svg{fill:currentColor}
+#ody.fo.compose #foWave{display:none}#ody.fo.compose .ody-in{margin:0 12px 8px}#ody.fo.compose .ody-msgs{border:0;padding-bottom:16px}
+#foRing{position:fixed;z-index:47;left:0;top:0;width:32px;height:32px;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 4px var(--fg),0 0 18px var(--p2a)}
+@media (prefers-reduced-motion:reduce){#ody.fo,#ody.fo *,#ody.fo.bye .ody-sh{animation:none!important;transition:none!important}}`;
+const st=document.createElement('style');st.id='odyflowcss';st.textContent=css;document.head.appendChild(st);
+o.classList.add('fo');if(EL)o.classList.add('elle');sh.tabIndex=-1;sh.style.outline='none';
+{const T=$('odyT');if(T&&!EL)T.textContent='Ody';const sm=sh.querySelector('.ody-hd small');if(sm&&EL)sm.textContent='AI version';
+ const x=sh.querySelector('.ody-x');if(x)x.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 6.5 9 12l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ ta.placeholder=EL?'Ask or tell Kishen':'Ask or tell Ody'}
+const cv=document.createElement('canvas');cv.id='foWave';cv.setAttribute('aria-hidden','true');sh.prepend(cv);const g=cv.getContext('2d');
+
+/* ---------- messages: only what changed is redrawn ---------- */
+const esc=odyEsc,render0=odyRender;let S=null,stick=true;
+const extra=(m,i)=>{let h='';if(m.pv){const p=m.pv;h+='<div class="ody-pv"><b>'+esc(p.title)+'</b>'+(p.lines||[]).map(x=>'<p>'+esc(x)+'</p>').join('')+(p.warn?'<p class="w">'+esc(p.warn)+'</p>':'')+
+   (p.state==='wait'?'<div class="row"><button type="button" class="ody-ok" data-odypv="'+i+'">Apply</button><button type="button" data-odypc="'+i+'">Cancel</button></div>':'<span class="st">'+(p.state==='done'?'Applied':p.state==='busy'?'Applying…':p.state==='err'?esc(p.err||'Couldn\'t apply that'):'Cancelled')+'</span>')+'</div>'}
+  if(m.changes&&m.changes.length)h+='<div class="focd"><div class="ody-chg'+(m.undone?' off':'')+'">'+m.changes.map(c=>'<div><span class="ody-k '+esc(c.tag)+'">'+esc(c.tag)+'</span><span>'+esc(c.text)+'</span></div>').join('')+'</div>'+(m.undos&&m.undos.length&&!m.undone?'<button type="button" class="ody-undo" data-odyu="'+i+'">Undo</button>':m.undone?'<span class="st" style="font-size:13px;color:var(--muted)">Undone</span>':'')+'</div>';
+  return h};
+const waitTxt=EL?'Typing…':'Thinking…',scrollEnd=()=>{ms.scrollTop=ms.scrollHeight};
+/* tell a finished message from the one still being written out */
+function finish(now){if(!S)return;const s=S;S=null;ms.removeAttribute('aria-busy');s.tx.textContent=s.m.text||'';s.tx.classList.remove('wait');s.box.__k='';if(!now)odyRender()}
+function build(m,i,box,live){const k=JSON.stringify([m.role,live?0:m.text||'',live?0:extra(m,i)]);if(box.__m===m&&box.__k===k)return;const first=!box.__m;box.__k=k;box.__m=m;
+  if(m.role==='user'){box.className='ody-me';box.textContent=m.text;return}
+  box.className='ody-ai';let tx=box.firstChild;if(!tx||!tx.classList||!tx.classList.contains('ody-tx')){box.textContent='';tx=document.createElement('div');tx.className='ody-tx';box.appendChild(tx)}
+  if(live){if(first||!S||S.m!==m){tx.className='ody-tx wait';tx.textContent=waitTxt;S={m,box,tx,n:0,acc:0};ms.setAttribute('aria-busy','true')}return}
+  tx.className='ody-tx'+(m.text?'':' wait');if(tx.textContent!==(m.text||waitTxt)||tx.firstElementChild)tx.textContent=m.text||waitTxt;
+  const h=extra(m,i),had=tx.nextSibling;while(tx.nextSibling)tx.nextSibling.remove();if(h){tx.insertAdjacentHTML('afterend',h);if(!had&&box.__seen)[...box.children].slice(1).forEach(c=>c.classList.add('foin'))}box.__seen=1}
+odyRender=function(force){if(!ms)return;if(ODY.compose||calm.matches){if(S){S=null;ms.removeAttribute('aria-busy')}ms.__f=0;return render0(force)}
+  if(!ms.__f){ms.textContent='';ms.__f=1}
+  const L=ODY.msgs,last=L[L.length-1];if(S&&S.m!==last)finish(true);
+  let e=ms.querySelector(':scope>.ody-empty');if(L.length){if(e)e.remove()}else if(!e){render0(force);ms.__open=1;return}
+  L.forEach((m,i)=>{let b=ms.children[i];if(!b||(b.__m&&b.__m!==m&&b.__m.role!==m.role)){const n=document.createElement('div');if(b)b.replaceWith(n);else ms.appendChild(n);b=n;if(ms.__open)b.classList.add('foin')}
+    const live=m===last&&m.role!=='user'&&(!!odyBusy||(S&&S.m===m));const inn=b.classList.contains('foin');build(m,i,b,live);if(inn)b.classList.add('foin')});
+  while(ms.children.length>L.length)ms.lastChild.remove();
+  if(force)stick=true;if(!ms.__open)scrollEnd();ms.__open=1;wake()};
+/* words leave at about 13 a second, faster when a lot is waiting; the last word waits until it is whole */
+function pump(dt){const s=S;if(!s)return;const t=s.m.text||'';if(/\(stopped\)$|^Stopped\.$/.test(t)&&!odyBusy){finish();return}
+  if(!t.startsWith((s.shown||''))){s.n=0;s.shown='';s.tx.textContent=''}
+  const rest=t.slice(s.n),W=rest.match(/\s*\S+(?=\s)|\s*\S+\s*$/g)||[];if(odyBusy&&W.length&&!/\s$/.test(rest))W.pop();
+  if(!W.length){if(!odyBusy){s.end=(s.end||0)+dt;if(s.end>.3)finish()}return}
+  s.end=0;s.acc+=dt*(12+W.length*.45);while(s.acc>=1&&W.length){s.acc--;const w=W.shift();if(!s.n){s.tx.textContent='';s.tx.classList.remove('wait')}s.n+=w.length;s.shown=t.slice(0,s.n);const i=document.createElement('i');i.textContent=w;s.tx.appendChild(i);kick=Math.min(1,kick+.3)}
+  if(s.acc>1)s.acc=1}
+ms.addEventListener('pointerdown',()=>{stick=false;wake()},{passive:true});ms.addEventListener('wheel',()=>{stick=false},{passive:true});ms.addEventListener('scroll',()=>{if(ms.scrollHeight-ms.scrollTop-ms.clientHeight<30)stick=true},{passive:true});
+const glide=dt=>{if(!stick||ODY.compose)return;const d=ms.scrollHeight-ms.clientHeight-ms.scrollTop;if(d>.5)ms.scrollTop+=Math.max(.6,d*(1-Math.exp(-dt*9)))};
+
+/* ---------- opening, closing, the box ---------- */
+ODY.kbOK=true;   /* box stays at the bottom unless a phone never reports its keyboard */
+const kbUp=()=>{const v=window.visualViewport;return!!((v&&innerHeight-v.height>120)||(ODY.h0&&ODY.h0-innerHeight>120))};
+let chk=0;ta.addEventListener('focus',()=>{clearTimeout(chk);o.classList.add('kb');Eg=.55;stick=true;wake();if(odyCoarse())chk=setTimeout(()=>{if(document.activeElement===ta&&!o.hidden&&!kbUp()){ODY.kbOK=false;odyCompose(true)}},1200)});
+ta.addEventListener('blur',()=>{clearTimeout(chk);o.classList.remove('kb');Eg=.3});
+odyGrow=function(){ta.style.height='46px';const mx=ODY.compose?118:142,n=ta.scrollHeight;ta.style.height=Math.max(46,Math.min(mx,n))+'px';ta.style.overflowY=n>mx+1?'auto':'hidden';odyVV()};
+const open0=odyOpen,close0=odyClose;let bye=0;
+odyOpen=function(){if(!odyOn)return open0.apply(this,arguments);clearTimeout(bye);o.classList.remove('bye');ms.__open=0;ms.__f=0;S=null;stick=true;const tab=document.querySelector('.nav .ody-tab .ody-orb'),a=tab&&tab.offsetParent!==null?tab.getBoundingClientRect():null;
+  const r=open0.apply(this,arguments);window.__odyOpen=true;size();odyGrow();Eg=.75;setTimeout(()=>{if(!odyBusy)Eg=.3},520);
+  /* the glowing O flies from the tab bar to the top */
+  const orb=sh.querySelector('.ody-hd .ody-orb');if(a&&a.width&&orb&&!calm.matches){const ring=document.createElement('div');ring.id='foRing';document.body.appendChild(ring);const sx=sh.getBoundingClientRect().left,tx=sx+orb.offsetLeft,ty=orb.offsetTop;orb.style.visibility='hidden';
+    const an=ring.animate([{transform:'translate('+a.left+'px,'+a.top+'px) scale('+(a.width/32)+')'},{transform:'translate('+tx+'px,'+ty+'px)'}],{duration:460,easing:'cubic-bezier(.2,.85,.2,1)',fill:'both'}),end=()=>{ring.remove();orb.style.visibility=''};an.onfinish=an.oncancel=end;setTimeout(end,700)}
+  if(odyCoarse())try{sh.focus({preventScroll:true})}catch(e){}wake();return r};
+odyClose=function(){const was=!o.hidden;const r=close0.apply(this,arguments);window.__odyOpen=false;clearTimeout(chk);if(S){S=null;ms.removeAttribute('aria-busy')}if(was&&!calm.matches){o.classList.add('bye');bye=setTimeout(()=>o.classList.remove('bye'),300)}try{window.__flow&&window.__flow.wake(6)}catch(e){}return r};
+try{$('odyFab').onclick=()=>odyOpen()}catch(e){}
+
+/* ---------- the wave ---------- */
+let W=0,H=0,T=0,E=.3,Eg=.3,kick=0,heat=0,base=0,last=0,raf=0,until=0,len0=0,col=null;const R=[];
+const rgb=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;const h=x.fillStyle;return h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','):(h.match(/[\d.]+/g)||[139,124,246]).slice(0,3).join(',')};
+function size(){const k=Math.min(devicePixelRatio||1,2),r=[cv.offsetWidth,cv.offsetHeight];if(r[0]&&(r[0]!==W||r[1]!==H)){W=r[0];H=r[1];cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0)}const s=getComputedStyle(root);col={a:rgb(s.getPropertyValue('--p2a').trim()||'#8b7cf6'),b:rgb(s.getPropertyValue('--p2b').trim()||'#2fbfb2'),f:rgb(getComputedStyle(sh).color)}}
+const drop=(x,h)=>{R.push({x,h,t:performance.now()/1000});if(R.length>14)R.shift();wake()};
+ta.addEventListener('input',()=>{const n=ta.value.length,up=n>=len0;len0=n;heat=Math.min(1,heat+.16);drop(.1+((n*.021)%.72),up?.75+heat*.5:-.7)});
+form.addEventListener('submit',()=>{if(len0){len0=0;drop(.85,1.7)}},true);
+const rip=(u,now)=>{let y=0;for(const q of R){const a=now-q.t;if(a<0||a>1.1)continue;const k=q.h*Math.min(1,a*12)*Math.pow(1-a/1.1,1.6);for(const s of[-1,1]){const d=(u-q.x-s*a*.42)/.06;y+=k*.6*Math.exp(-d*d)}}return y>0?1.9*Math.tanh(y/1.9):1.1*Math.tanh(y/1.1)};
+const hum=(u,n)=>(Math.sin(u*5.1+T*.9+n)*.5+Math.sin(u*11.7-T*1.5+n*2.1)*.32+Math.sin(u*19.3+T*2.3+n)*.18)*(.55+.45*Math.sin(u*2.9-T*.6+n*1.7));
+function draw(){const now=performance.now()/1000,e=E+kick*.12+heat*.22,a=34*(.35+e),b=base-e*10,A=col.a,B=col.b,F=col.f;g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
+  const mk=(b,a,n,rs)=>{const P=[];for(let x=-2;x<=W+4;x+=4)P.push([x,b-(hum(x/W,n)+.25)*a-rip(x/W,now)*rs]);return P},ln=P=>{g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]))};
+  const sh2=(P,b,a,c,op,dep)=>{ln(P);g.lineTo(W+4,b+dep);g.lineTo(-4,b+dep);g.closePath();const q=g.createLinearGradient(0,b-a*.8,0,b+dep);q.addColorStop(0,'rgba('+c+','+op+')');q.addColorStop(1,'rgba('+c+',0)');g.fillStyle=q;g.fill()};
+  const P2=mk(b+26,a*.8,2.4,9),P1=mk(b,a,0,22);sh2(P2,b+26,a*.8,B,.32+e*.2,(H-b)*.8);sh2(P1,b,a,A,.7,H-b);
+  ln(P2);g.lineWidth=2;g.strokeStyle='rgba('+B+',.8)';g.stroke();[[22,.07],[14,.13],[8,.3]].forEach(([w,x])=>{ln(P1);g.lineWidth=w;g.strokeStyle='rgba('+A+','+x*(.7+e*.6)+')';g.stroke()});ln(P1);g.lineWidth=3.5;g.strokeStyle='rgb('+F+')';g.stroke()}
+/* runs while the chat is open; rests after a while with nothing happening, to save battery */
+function wake(){until=performance.now()+20000;if(!raf&&!o.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
+function frame(ts){raf=0;if(o.hidden||document.hidden)return;const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;const busy=!!odyBusy||!!S;o.classList.toggle('busy',busy);if(busy)Eg=1;else if(Eg===1)Eg=document.activeElement===ta?.55:.3;
+  pump(dt);glide(dt);if(!ODY.compose&&W){const tg=H-(sh.clientHeight-sug.offsetTop)+2;base=base?base+(tg-base)*(1-Math.exp(-dt*14)):tg;if(!calm.matches)T+=dt*(.45+E*1.5);E+=(Eg-E)*(1-Math.exp(-dt*4));kick*=Math.exp(-dt*7);heat*=Math.exp(-dt*1.4);draw()}
+  if(busy||ts<until)raf=requestAnimationFrame(frame)}
+sh.addEventListener('pointerdown',wake,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('resize',()=>{if(!o.hidden){size();wake()}});
+window.__odyflow={get streaming(){return!!S},wake};
 })();
 
 }catch(e){}
