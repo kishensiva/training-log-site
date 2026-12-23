@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'e953cb805f', seen: 'e953cb805f', away: 0 };
+  const U = window.__upd = { mine: '6089ed02a2', seen: '6089ed02a2', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1037,7 +1037,7 @@ body.glinked #ready:not(.collapsed) .gfixb{display:block}
     KEYS.forEach(([k]) => { if (typeof R[k] === 'number') v[k] = R[k] });               // what he typed wins
     linkedUI(true);
     if (!el) { el = document.createElement('section'); el.className = 'card'; el.id = 'gbody'; el.setAttribute('aria-label', 'Your body today') }
-    { const ses = document.getElementById('session'), at = ses && ses.parentNode === strip.parentNode ? ses : strip;     // under the session card (19 Nov: briefing, check-in, session, then the numbers)
+    { const ses = document.getElementById('session'), at = ses && ses.parentNode === host ? ses : strip;     // under the session card (19 Nov: briefing, check-in, session, then the numbers)
       if (at.nextSibling !== el) at.parentNode.insertBefore(el, at.nextSibling) }
     const lg = (typeof logs !== 'undefined' && logs && logs[td]) || {}, trained = /^(done|partial|skipped|recovery)$/.test(lg.status || '');
     if (trained && !slimOpen) {                                    // after today's session: one line, tap for the full card
@@ -1353,7 +1353,7 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
       '<p class="hi">' + esc(w.g) + '</p>' + body;
     if (!e) { e = document.createElement('section'); e.className = 'card'; e.id = 'gbrief'; e.setAttribute('aria-label', 'Odysseus briefing');
  }
-    if (strip.nextSibling !== e) strip.parentNode.insertBefore(e, strip.nextSibling);   // first under the day strip
+    { const a = strip.parentNode === host ? strip : document.getElementById('session') || host.lastChild; if (e.parentNode !== host || (a === strip ? a.nextSibling !== e : a.previousSibling !== e)) host.insertBefore(e, a === strip ? a.nextSibling : a) }   /* 23 Dec 2026: the strip lives inside the wave now; the card stays on the page itself (CSS sets the order) */   // first under the day strip
     /* 19 Nov: the check-in comes straight after the briefing (the voice waits for it), then the session card;
        "Your body today" sits under the session (garmin.js). The page itself puts the session first. */
     { const rd = document.getElementById('ready'); if (rd && rd.parentNode === e.parentNode && e.nextSibling !== rd) e.parentNode.insertBefore(rd, e.nextSibling) }
@@ -1489,7 +1489,7 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
     const body = at ? '<p class="ln">' + esc(at) + '</p>' : w.lines.map(x => '<p class="ln">' + x + '</p>').join('');   // one paragraph: it reads like a message from him
     const h = '<div class="bl"><i aria-hidden="true"></i>Kishen · briefing</div><p class="hi">' + esc(w.g) + '</p>' + body;
     if (!e) { e = document.createElement('section'); e.className = 'card'; e.id = 'ebrief'; e.setAttribute('aria-label', 'Kishen’s briefing'); lastHtml = '' }
-    if (strip.nextSibling !== e) strip.parentNode.insertBefore(e, strip.nextSibling);
+    { const a = strip.parentNode === host ? strip : document.getElementById('session') || host.lastChild; if (e.parentNode !== host || (a === strip ? a.nextSibling !== e : a.previousSibling !== e)) host.insertBefore(e, a === strip ? a.nextSibling : a) }   /* 23 Dec 2026: the strip lives inside the wave now; the card stays on the page itself (CSS sets the order) */
     if (h !== lastHtml) { e.classList.toggle('fresh', !shownOnce && !window.__introOn); e.innerHTML = h; lastHtml = h; shownOnce = true }
   }
   window.ebriefRender = () => { try { render() } catch (e) {} };
@@ -7331,6 +7331,7 @@ body.fl-home #session>.hero>.flplan{order:4;flex:0 0 96px!important;width:auto!i
 body.fl-home #session>.hero>.planl,body.fl-home #session>.hero>.plann{order:5}
 body.fl-home #session>.hero>.uxunder{order:6}
 body.fl-home #session>.flcard{background:color-mix(in srgb,var(--kcard,var(--card)) 92%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:0;border-radius:28px;padding:16px 18px 18px;box-shadow:0 24px 60px -26px color-mix(in srgb,var(--fla,#8b7cf6) 85%,transparent)}
+#view-today.pk-prev>#session>.flcard.flcard{order:2;position:relative;z-index:1}
 body.fl-home .flhid{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the live workout */
 body.fl-live #session{display:flex;flex-direction:column;gap:12px}
