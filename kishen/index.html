@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'aeaaa997e2', seen: 'aeaaa997e2', away: 0 };
+  const U = window.__upd = { mine: '03bc925124', seen: '03bc925124', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -3243,8 +3243,8 @@ const WT_GOAL='loss'; /* 7 Dec 2026, his call: fat loss, mainly lower-belly fat,
 const bmiOf=kg=>kg>0?Math.round(kg/(HEIGHT_M*HEIGHT_M)*10)/10:null;
 const CHK_LBL='4-week'; /* what his check-in is called in shared text */
 const chkAfter=w=>w<4?0:(w%4===0?w:Math.floor(w/4)*4); /* which 4-week block a check-in belongs to */
-/* first check-in moved from Wed 11 Nov to Tue 24 Nov, end of November (his call, 9 Nov 21:04); it still counts as 'after-4'. 8 Dec dropped (his call, 9 Nov 21:09): next is Tue 5 Jan */
-const CHECK_SKIP=new Set(['2026-11-11','2026-12-08']),CHECK_ADD=new Set(['2026-11-24']);
+/* first check-in moved from Wed 11 Nov to Tue 24 Nov, end of November (his call, 9 Nov 21:04); it still counts as 'after-4'. 8 Dec dropped (his call, 9 Nov 21:09): next was Tue 5 Jan, moved to Sun 3 Jan so the waist is measured once, with the Sunday weigh-in (his call, 24 Dec) */
+const CHECK_SKIP=new Set(['2026-11-11','2026-12-08','2027-01-05']),CHECK_ADD=new Set(['2026-11-24','2027-01-03']);
 const isCheckDay=d=>{const k=iso(d);if(CHECK_ADD.has(k))return true;if(CHECK_SKIP.has(k))return false;const w=weekOf(d);return w>1&&(w-1)%4===0&&layoutOf(d)[mdow(d)]==='A'}; /* the Lower A day after weeks 4, 8, 12 (was always Tuesday; week 5 moved it to Wed 11 Nov) */
 const nextCheck=()=>{let d=wkStart(today);if(d<START)d=new Date(START);for(let i=0;i<120;i++){const x=addDays(d,i);if(x>=today&&isCheckDay(x))return x}return null};
 /* his days off (no 8:50 deadline; sessions there are planned for 9:00): October Fri and Sat, then the November dates he gave */
@@ -4768,7 +4768,7 @@ function renderProgress(){renderMindCard();try{window.renderP2&&renderP2()}catch
   {const nc=nextCheck();if($('nextchk'))$('nextchk').textContent=nc?DN[nc.getDay()]+' '+short(nc)+' (after week '+(weekOf(nc)-1)+')':'—';
    /* the card only shows from 3 days before a check-in Tuesday until it's logged (or 10 days pass); past check-ins stay visible as a table */
    let lc=null;for(let i=0;i<=10;i++){const x=addDays(today,-i);if(isCheckDay(x)){lc=x;break}}
-   const owed=lc&&!tests.some(t=>t.id==='after-'+chkAfter(weekOf(lc))),soon=nc&&dayDiff(nc,today)<=3,due=!!(owed||soon),had=tests.some(t=>t.after||t.waist!=null);
+   const owed=lc&&!tests.some(t=>t.id==='after-'+chkAfter(weekOf(lc))||(t.waist!=null&&t.date>=iso(lc))),soon=nc&&dayDiff(nc,today)<=3,due=!!(owed||soon),had=tests.some(t=>t.after||t.waist!=null);
    $('chkcard').hidden=!(due||had);$('chkhow').hidden=!due;$('testform').hidden=!due}
   const ck=tests.filter(t=>t.kg!=null||t.waist!=null);
   $('testtable').innerHTML=ck.length?'<div style="overflow-x:auto"><table class="tests num"><tr><th>When</th><th>Weight</th><th>BMI</th><th>Waist</th></tr>'+ck.map(t=>{const a=t.after!=null?+t.after:chkAfter(+t.week||0);return'<tr><td>'+(/^waist-/.test(t.id||'')?short(parse(t.date)):a?'Wk '+a:'Start')+'</td><td>'+(t.kg!=null?esc(t.kg)+' kg':'–')+'</td><td>'+(t.bmi!=null?esc(t.bmi):t.kg!=null?bmiOf(+t.kg):'–')+'</td><td>'+(t.waist!=null?esc(t.waist)+' cm':'–')+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Starting point on file: weight 62 kg (BMI '+bmiOf(62)+'), grip right 56 kg, left 52 kg. '+(today<parse('2026-11-09')?'Your first check-in is after week 4.':'No check-ins logged yet. Add your numbers below.')+'</p>';
@@ -7639,6 +7639,60 @@ function frame(ts){raf=0;if(o.hidden||document.hidden)return;const dt=Math.min(.
   if(busy||ts<until)raf=requestAnimationFrame(frame)}
 sh.addEventListener('pointerdown',wake,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});addEventListener('resize',()=>{if(!o.hidden){size();wake()}});
 window.__odyflow={get streaming(){return!!S},wake};
+})();
+/* ---------- Hold timer (24 Dec 2026, Kishen: "No timer for this timed workout"). Both apps, every exercise counted in seconds. ----------
+   A button under the sets. 3-2-1 to get in position, then it counts up on a full screen: a beep every 10 s, a double beep at the target,
+   tap anywhere to stop. The measured seconds go into the next set. If the weight is already keyed in (or it's bodyweight) the set is
+   ticked and the rest starts; if not, the cursor waits in the kg box: the app never fills in a weight (his standing rule).
+   Per-side holds run left then right and log the shorter one. Replaces his old hold timer (off since 28 Nov) and her hang/stopwatch
+   buttons for seconds; her run stopwatch (minutes) is untouched. */
+(function(){
+const css=`
+.htb1{order:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--fg);color:var(--bg);font:700 17px var(--body,Inter),sans-serif;box-shadow:0 0 34px -8px var(--fla,var(--p2a))}
+.htb1 svg{width:20px;height:20px}
+body.fl-live .exc.focus>.htb1{order:2}
+.elle-ht .htb1{background:#ff2d95;color:#12000a}
+.ht-on .hangb[data-hang],.ht-on .hangb[data-hold],.ht-on .hangb[data-sw]{display:none!important}
+#hold2{position:fixed;inset:0;z-index:60;background:var(--kpage,var(--bg));color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px 20px 96px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:h2in .22s ease-out}
+@keyframes h2in{from{opacity:0}}
+#hold2 h2{margin:0;font:800 clamp(30px,9vw,42px)/1 var(--display,'Barlow Condensed'),'Barlow Condensed',sans-serif;color:var(--fg);text-wrap:balance}
+#hold2 p{margin:0;font:600 16px/1.4 var(--body,Inter),sans-serif;color:color-mix(in srgb,var(--fg) 78%,transparent);min-height:23px}
+#hold2 .rg{position:relative;width:min(78vw,320px,46vh);aspect-ratio:1}
+#hold2 .rg::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--hc) 42%,transparent),transparent);opacity:.7;transition:opacity .4s}
+#hold2 svg.r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#hold2 circle{fill:none;stroke-width:9;stroke-linecap:round}#hold2 .tr{stroke:color-mix(in srgb,var(--fg) 13%,transparent)}#hold2 .pg{stroke:var(--fg);filter:drop-shadow(0 0 7px var(--hc)) drop-shadow(0 0 16px var(--hc))}
+#hold2 b{position:absolute;inset:0;display:grid;place-items:center;font:800 min(33vw,136px,20vh)/1 var(--display,'Barlow Condensed'),'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#hold2{--hc:var(--p2a)}#hold2.hit{--hc:var(--p2b)}#hold2.hit .pg{stroke:var(--p2b)}#hold2.hit .rg::before{opacity:1}
+#hold2.get b{color:color-mix(in srgb,var(--fg) 70%,transparent)}
+#hold2 button{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));min-height:48px;padding:0 24px;border:0;border-radius:24px;background:color-mix(in srgb,var(--fg) 12%,transparent);color:var(--fg);font:600 15px var(--body,Inter),sans-serif}
+@media (prefers-reduced-motion:reduce){#hold2{animation:none}}`;
+const st=document.createElement('style');st.id='holdcss';st.textContent=css;document.head.appendChild(st);
+document.body.classList.add('ht-on');if(window.P2APP==='eleanor')document.body.classList.add('elle-ht');
+const xOf=n=>X[n]||{},isS=n=>xOf(n).unit==='s',buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},C=2*Math.PI*46;
+const word=n=>/carry|walk/i.test(n)?'Walk':/hang/i.test(n)?'Hang':/pinch/i.test(n)?'Pinch':/jump rope|drive/i.test(n)?'Go':'Hold';
+const next=e=>e.sets.findIndex(z=>z.t!=='W'&&!z.done);
+let h=null;
+/* the button, in every open card whose exercise counts seconds */
+function put(){if(!cur||mode!=='live')return;document.querySelectorAll('#session .exc.focus').forEach(c=>{const ei=+c.dataset.fx,e=cur.exercises[ei];if(!e||!isS(e.name)||c.querySelector('.htb1'))return;const si=next(e);if(si<0)return;
+  const n=e.sets.slice(0,si+1).filter(z=>z.t!=='W').length,b=document.createElement('button');b.type='button';b.className='htb1';b.dataset.h2=ei;
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.800h5"/></svg>Start timer, set '+n;const s=c.querySelector('.sets');if(s)s.after(b);else c.appendChild(b)})}
+function start(ei){if(h||!cur)return;const e=cur.exercises[ei];if(!e)return;const si=next(e);if(si<0)return;ensureAudio();try{stopRest()}catch(x){}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  const x=xOf(e.name),W=e.sets.filter(z=>z.t!=='W'),n=e.sets.slice(0,si+1).filter(z=>z.t!=='W').length,el=document.createElement('div');el.id='hold2';el.setAttribute('role','timer');el.setAttribute('aria-label','Hold timer');
+  el.innerHTML='<h2></h2><div class="rg"><svg class="r" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="46"/><circle class="pg" cx="50" cy="50" r="46"/></svg><b></b></div><p></p><button type="button">Cancel</button>';document.body.appendChild(el);
+  const Q=s=>el.querySelector(s);h={ei,si,name:e.name,el,t:Q('h2'),b:Q('b'),p:Q('p'),pg:Q('.pg'),tg:+e.sets[si].treps||x.lo||0,set:'Set '+n+' of '+W.length,sides:x.per==='side'?['Left side','Right side']:x.per==='hand'?['Left hand','Right hand']:null,side:0,res:[],t0:0,last:0,iv:0};
+  h.pg.style.strokeDasharray=C;el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('button')){close();return}if(h&&h.t0&&Date.now()-h.t0>900)lap()});count()}
+function count(){const o=h;o.t0=0;o.last=0;let cd=3;o.el.classList.add('get');o.el.classList.remove('hit');o.pg.style.strokeDashoffset=C;o.pg.style.opacity=0;o.t.textContent=o.sides?o.sides[o.side]:'Get in position';o.b.textContent=cd;o.p.textContent=o.res.length?o.res[0]+' s on the left. Now the right':o.set+(o.tg?', aim for '+o.tg+' s':'');tick1(660);clearInterval(o.iv);
+  o.iv=setInterval(()=>{if(h!==o)return clearInterval(o.iv);if(--cd>0){o.b.textContent=cd;tick1(660);return}clearInterval(o.iv);o.t0=Date.now();o.el.classList.remove('get');o.pg.style.opacity=1;o.b.textContent='0';o.t.textContent=word(o.name)+(o.sides?', '+o.sides[o.side].toLowerCase():'');o.p.textContent='Tap anywhere to stop';tick1(990,.3);buzz(80);o.iv=setInterval(run,100)},1000)}
+function run(){const o=h;if(!o||!o.t0)return;const s=(Date.now()-o.t0)/1000,n=Math.floor(s);o.pg.style.strokeDashoffset=C*(1-Math.min(1,o.tg?s/o.tg:(s%60)/60));if(n<=o.last)return;o.last=n;o.b.textContent=n;
+  if(o.tg&&n>=o.tg&&!o.el.classList.contains('hit')){o.el.classList.add('hit');o.p.textContent='Target reached. Tap to stop when you’re done';tick1(1180,.15);setTimeout(()=>tick1(1180,.15),220);buzz([60,60,60])}else if(n%10===0)tick1(880)}
+function close(){if(!h)return;clearInterval(h.iv);h.el.remove();h=null}
+function lap(){const o=h;clearInterval(o.iv);o.res.push(Math.max(1,Math.floor((Date.now()-o.t0)/1000)));o.t0=0;if(o.sides&&o.side<1){o.side=1;count();return}
+  close();const secs=Math.min(...o.res),e=cur&&cur.exercises[o.ei],s=e&&e.name===o.name&&e.sets[o.si];if(!s||s.done)return;s.reps=secs;persist();renderSession();buzz(60);const x=xOf(e.name),lr=o.res.length>1?'Left '+o.res[0]+' s, right '+o.res[1]+' s. ':'',q='[data-e="'+o.ei+'"][data-s="'+o.si+'"]';
+  if(!x.bw&&s.kg==null){const k=document.querySelector('#session input[data-cell="kg"]'+q);if(k)k.focus();setTimeout(()=>toast(lr+secs+' s is in. Key in the kg, then tick the set'),60);return}
+  const b=document.querySelector('#session button[data-a="ok"]'+q);if(b)b.click();setTimeout(()=>toast(lr+secs+' s logged. Untick the set to change it'),400)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-h2]');if(b){e.preventDefault();start(+b.dataset.h2)}});
+addEventListener('keydown',e=>{if(!h)return;if(e.key==='Escape')close();else if((e.key===' '||e.key==='Enter')&&h.t0){e.preventDefault();lap()}});
+const _r=renderSession;renderSession=function(){const r=_r.apply(this,arguments);try{put()}catch(e){console.error(e)}return r};put();
 })();
 
 }catch(e){}
