@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'edb2714372', seen: 'edb2714372', away: 0 };
+  const U = window.__upd = { mine: '04eb652d7f', seen: '04eb652d7f', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6338,12 +6338,12 @@ function odyTuck(){const f=$('odyFab');if(!f||f.hidden)return;const l=f.querySel
 addEventListener('scroll',()=>{if(!odyOn)return;odyMove();clearTimeout(window._odyI);window._odyI=setTimeout(odyTuck,140)},{passive:true});addEventListener('resize',()=>{odyTuck();odyVV()});
 function odyVV(){const sh=$('ody');if(!sh||sh.hidden)return;const v0=window.visualViewport,t0=$('odyIn'),foc=t0&&document.activeElement===t0;if(!foc)ODY.h0=Math.max(ODY.h0||0,innerHeight);
   if(foc&&((v0&&innerHeight-v0.height>120)||(ODY.h0&&ODY.h0-innerHeight>120))){ODY.kbOK=true;if(ODY.compose)setTimeout(()=>odyCompose(false),0)}
-  const v=window.visualViewport,h=v?v.height:innerHeight,top=v?v.offsetTop:0,off=v?Math.max(0,innerHeight-(h+top)):0,el=$('odyMsgs'),atEnd=el&&!ODY.compose&&el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  const v=window.visualViewport,h=v?v.height:innerHeight,top=v?v.offsetTop:0,off=v?Math.max(0,innerHeight-(h+top)):0,el=$('odyMsgs'),atEnd=el&&!ODY.compose&&!ODY.free&&el.scrollHeight-el.scrollTop-el.clientHeight<40;
   sh.style.setProperty('--kb',off+'px');sh.style.setProperty('--vh',h+'px');
   const t=$('odyIn');if(t&&document.activeElement===t&&v&&innerHeight-v.height>120&&!sh.querySelector('.ody-sh').getAnimations().length){const ov=t.getBoundingClientRect().bottom-(top+h-6);if(ov>0)sh.style.setProperty('--kb',Math.round(off+ov)+'px')}
   if(atEnd)el.scrollTop=el.scrollHeight}
 try{visualViewport.addEventListener('resize',odyVV);visualViewport.addEventListener('scroll',odyVV)}catch(e){}
-function odyKeep(){odyVV();const t=$('odyIn'),el=$('odyMsgs');if(!t||document.activeElement!==t||$('ody').hidden)return;if(el)el.scrollTop=ODY.compose?0:el.scrollHeight;try{t.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+function odyKeep(){odyVV();const t=$('odyIn'),el=$('odyMsgs');if(!t||document.activeElement!==t||$('ody').hidden)return;if(el&&!ODY.free)el.scrollTop=ODY.compose?0:el.scrollHeight;try{t.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
 function odyGrow(){const t=$('odyIn');if(!t)return;t.style.height='auto';const cs=getComputedStyle(t),lh=parseFloat(cs.lineHeight)||22,pb=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),bd=parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth),mx=Math.round(lh*(ODY.compose?4:8)+pb+bd),need=t.scrollHeight+bd,mn=Math.round(lh*3+pb+bd);
   t.style.height=Math.max(mn,Math.min(mx,need))+'px';t.style.overflowY=need>mx+1?'auto':'hidden';odyVV()}
 const odyCoarse=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
@@ -6575,6 +6575,8 @@ const css=`
 #ody.fo .ody-in textarea{height:46px;min-height:46px;max-height:142px;padding:11px 0;border:0;border-radius:0;background:none;box-shadow:none;font-size:16.5px;line-height:24px}
 #ody.fo .ody-go{margin:0;background:var(--ogo);color:var(--ogt)}#ody.fo .ody-go:not(.stop) svg{transform:rotate(-90deg)}#ody.fo .ody-go svg{stroke-width:2.6}#ody.fo .ody-go.stop svg{fill:currentColor}
 #ody.fo.compose #foWave{display:none}#ody.fo.compose .ody-in{margin:0 12px 8px}#ody.fo.compose .ody-msgs{border:0;padding-bottom:16px}
+#restbar #rody{order:-1;display:flex;align-items:center;gap:8px;min-height:44px;height:44px;padding:0 15px 0 10px;border-radius:22px;font-weight:700}#restbar #rody[hidden]{display:none}#rody .ody-orb{width:22px;height:22px;box-shadow:inset 0 0 0 3px var(--fg),0 0 14px var(--p2a)!important}
+#restbar.restbar .in:has(#rody:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px 8px}#restbar.restbar #rlabel{grid-column:1/3;grid-row:1}#restbar.restbar #rody{grid-column:3/5;grid-row:1;justify-self:end}#restbar.restbar #rtime{grid-column:1;grid-row:2}
 #foRing{position:fixed;z-index:47;left:0;top:0;width:32px;height:32px;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 4px var(--fg),0 0 18px var(--p2a)}
 @media (prefers-reduced-motion:reduce){#ody.fo,#ody.fo *,#ody.fo.bye .ody-sh{animation:none!important;transition:none!important}}`;
 const st=document.createElement('style');st.id='odyflowcss';st.textContent=css;document.head.appendChild(st);
@@ -6585,7 +6587,10 @@ o.classList.add('fo');if(EL)o.classList.add('elle');sh.tabIndex=-1;sh.style.outl
 const cv=document.createElement('canvas');cv.id='foWave';cv.setAttribute('aria-hidden','true');sh.prepend(cv);const g=cv.getContext('2d');
 
 /* ---------- messages: only what changed is redrawn ---------- */
-const esc=odyEsc,render0=odyRender;let S=null,stick=true;
+const esc=odyEsc,render0=odyRender;let S=null,stick=true,held=false,nMsg=0,topY=0;
+/* 25 Dec 2026 ("if I scroll to go up, it keeps floating back down"): the list follows the newest words only while he is at the bottom.
+   Any scroll up lets go; reaching the bottom again, sending, or opening the box takes hold. ODY.free tells the page's own scrolling. */
+const stay=v=>{stick=v;ODY.free=!v},gap=()=>ms.scrollHeight-ms.scrollTop-ms.clientHeight;
 const extra=(m,i)=>{let h='';if(m.pv){const p=m.pv;h+='<div class="ody-pv"><b>'+esc(p.title)+'</b>'+(p.lines||[]).map(x=>'<p>'+esc(x)+'</p>').join('')+(p.warn?'<p class="w">'+esc(p.warn)+'</p>':'')+
    (p.state==='wait'?'<div class="row"><button type="button" class="ody-ok" data-odypv="'+i+'">Apply</button><button type="button" data-odypc="'+i+'">Cancel</button></div>':'<span class="st">'+(p.state==='done'?'Applied':p.state==='busy'?'Applying…':p.state==='err'?esc(p.err||'Couldn\'t apply that'):'Cancelled')+'</span>')+'</div>'}
   if(m.changes&&m.changes.length)h+='<div class="focd"><div class="ody-chg'+(m.undone?' off':'')+'">'+m.changes.map(c=>'<div><span class="ody-k '+esc(c.tag)+'">'+esc(c.tag)+'</span><span>'+esc(c.text)+'</span></div>').join('')+'</div>'+(m.undos&&m.undos.length&&!m.undone?'<button type="button" class="ody-undo" data-odyu="'+i+'">Undo</button>':m.undone?'<span class="st" style="font-size:13px;color:var(--muted)">Undone</span>':'')+'</div>';
@@ -6606,7 +6611,7 @@ odyRender=function(force){if(!ms)return;if(ODY.compose||calm.matches){if(S){S=nu
   L.forEach((m,i)=>{let b=ms.children[i];if(!b||(b.__m&&b.__m!==m&&b.__m.role!==m.role)){const n=document.createElement('div');if(b)b.replaceWith(n);else ms.appendChild(n);b=n;if(ms.__open)b.classList.add('foin')}
     const live=m===last&&m.role!=='user'&&(!!odyBusy||(S&&S.m===m));const inn=b.classList.contains('foin');build(m,i,b,live);if(inn)b.classList.add('foin')});
   while(ms.children.length>L.length)ms.lastChild.remove();
-  if(force)stick=true;if(!ms.__open)scrollEnd();ms.__open=1;wake()};
+  if(force&&L.length!==nMsg)stay(true);nMsg=L.length;if(!ms.__open)scrollEnd();ms.__open=1;wake()};
 /* words leave at about 13 a second, faster when a lot is waiting; the last word waits until it is whole */
 function pump(dt){const s=S;if(!s)return;const t=s.m.text||'';if(/\(stopped\)$|^Stopped\.$/.test(t)&&!odyBusy){finish();return}
   if(!t.startsWith((s.shown||''))){s.n=0;s.shown='';s.tx.textContent=''}
@@ -6614,17 +6619,18 @@ function pump(dt){const s=S;if(!s)return;const t=s.m.text||'';if(/\(stopped\)$|^
   if(!W.length){if(!odyBusy){s.end=(s.end||0)+dt;if(s.end>.3)finish()}return}
   s.end=0;s.acc+=dt*(12+W.length*.45);while(s.acc>=1&&W.length){s.acc--;const w=W.shift();if(!s.n){s.tx.textContent='';s.tx.classList.remove('wait')}s.n+=w.length;s.shown=t.slice(0,s.n);const i=document.createElement('i');i.textContent=w;s.tx.appendChild(i);kick=Math.min(1,kick+.3)}
   if(s.acc>1)s.acc=1}
-ms.addEventListener('pointerdown',()=>{stick=false;wake()},{passive:true});ms.addEventListener('wheel',()=>{stick=false},{passive:true});ms.addEventListener('scroll',()=>{if(ms.scrollHeight-ms.scrollTop-ms.clientHeight<30)stick=true},{passive:true});
-const glide=dt=>{if(!stick||ODY.compose)return;const d=ms.scrollHeight-ms.clientHeight-ms.scrollTop;if(d>.5)ms.scrollTop+=Math.max(.6,d*(1-Math.exp(-dt*9)))};
+ms.addEventListener('touchstart',()=>{held=true;wake()},{passive:true});['touchend','touchcancel'].forEach(e=>ms.addEventListener(e,()=>{held=false;if(gap()<8)stay(true)},{passive:true}));
+ms.addEventListener('scroll',()=>{const y=ms.scrollTop,d=y-topY;topY=y;if(d<-1&&gap()>2)stay(false);else if(d>0&&!held&&gap()<8)stay(true)},{passive:true});
+const glide=dt=>{if(!stick||held||ODY.compose)return;const d=ms.scrollHeight-ms.clientHeight-ms.scrollTop;if(d>.5)ms.scrollTop+=Math.max(.6,d*(1-Math.exp(-dt*9)))};
 
 /* ---------- opening, closing, the box ---------- */
 ODY.kbOK=true;   /* box stays at the bottom unless a phone never reports its keyboard */
 const kbUp=()=>{const v=window.visualViewport;return!!((v&&innerHeight-v.height>120)||(ODY.h0&&ODY.h0-innerHeight>120))};
-let chk=0;ta.addEventListener('focus',()=>{clearTimeout(chk);o.classList.add('kb');Eg=.55;stick=true;wake();if(odyCoarse())chk=setTimeout(()=>{if(document.activeElement===ta&&!o.hidden&&!kbUp()){ODY.kbOK=false;odyCompose(true)}},1200)});
+let chk=0;ta.addEventListener('focus',()=>{clearTimeout(chk);o.classList.add('kb');Eg=.55;stay(true);wake();if(odyCoarse())chk=setTimeout(()=>{if(document.activeElement===ta&&!o.hidden&&!kbUp()){ODY.kbOK=false;odyCompose(true)}},1200)});
 ta.addEventListener('blur',()=>{clearTimeout(chk);o.classList.remove('kb');Eg=.3});
 odyGrow=function(){ta.style.height='46px';const mx=ODY.compose?118:142,n=ta.scrollHeight;ta.style.height=Math.max(46,Math.min(mx,n))+'px';ta.style.overflowY=n>mx+1?'auto':'hidden';odyVV()};
 const open0=odyOpen,close0=odyClose;let bye=0;
-odyOpen=function(){if(!odyOn)return open0.apply(this,arguments);clearTimeout(bye);o.classList.remove('bye');ms.__open=0;ms.__f=0;S=null;stick=true;const tab=document.querySelector('.nav .ody-tab .ody-orb'),a=tab&&tab.offsetParent!==null?tab.getBoundingClientRect():null;
+odyOpen=function(){if(!odyOn)return open0.apply(this,arguments);clearTimeout(bye);o.classList.remove('bye');ms.__open=0;ms.__f=0;S=null;held=false;stay(true);const tab=document.querySelector('.nav .ody-tab .ody-orb'),a=tab&&tab.offsetParent!==null?tab.getBoundingClientRect():null;
   const r=open0.apply(this,arguments);window.__odyOpen=true;size();odyGrow();Eg=.75;setTimeout(()=>{if(!odyBusy)Eg=.3},520);
   /* the glowing O flies from the tab bar to the top */
   const orb=sh.querySelector('.ody-hd .ody-orb');if(a&&a.width&&orb&&!calm.matches){const ring=document.createElement('div');ring.id='foRing';document.body.appendChild(ring);const sx=sh.getBoundingClientRect().left,tx=sx+orb.offsetLeft,ty=orb.offsetTop;orb.style.visibility='hidden';
@@ -6632,6 +6638,10 @@ odyOpen=function(){if(!odyOn)return open0.apply(this,arguments);clearTimeout(bye
   if(odyCoarse())try{sh.focus({preventScroll:true})}catch(e){}wake();return r};
 odyClose=function(){const was=!o.hidden;const r=close0.apply(this,arguments);window.__odyOpen=false;clearTimeout(chk);if(S){S=null;ms.removeAttribute('aria-busy')}if(was&&!calm.matches){o.classList.add('bye');bye=setTimeout(()=>o.classList.remove('bye'),300)}try{window.__flow&&window.__flow.wake(6)}catch(e){}return r};
 try{$('odyFab').onclick=()=>odyOpen()}catch(e){}
+
+/* 25 Dec 2026: the rest timer covers the bar with the Ody button, so the timer carries one too */
+{const rb=document.querySelector('#restbar .in');if(rb){const b=document.createElement('button');b.type='button';b.id='rody';b.hidden=true;b.setAttribute('aria-label','Ask Ody');b.innerHTML='<span class="ody-orb" aria-hidden="true"></span>'+'Ody';b.onclick=()=>odyOpen();rb.appendChild(b);
+ const see=()=>{b.hidden=!odyOn},f0=odyFab;odyFab=function(){const r=f0.apply(this,arguments);see();return r};see()}}
 
 /* ---------- the wave ---------- */
 let W=0,H=0,T=0,E=.3,Eg=.3,kick=0,heat=0,base=0,last=0,raf=0,until=0,len0=0,col=null;const R=[];
@@ -7299,7 +7309,8 @@ body.fl-on .tick input[type=checkbox]:checked{background:var(--p2b);border-color
 .restbar.restbar .bar{background:color-mix(in srgb,var(--fg) 16%,transparent)}.restbar.restbar .bar i{background:var(--fg)}
 /* all exercises */
 .flveil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);border:0;padding:0;width:100%}
-.flsh{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto!important;max-height:84dvh;overflow-y:auto;background:var(--kcard,var(--card));color:var(--fg);border-radius:28px 28px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px -10px color-mix(in srgb,var(--fla,#8b7cf6) 55%,transparent);animation:flup .32s cubic-bezier(.2,.85,.2,1)}
+.flsh{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto!important;max-height:84dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--kcard,var(--card));color:var(--fg);border-radius:28px 28px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px -10px color-mix(in srgb,var(--fla,#8b7cf6) 55%,transparent);animation:flup .32s cubic-bezier(.2,.85,.2,1)}
+html:has(#restbar:not([hidden])) .flsh{max-height:92dvh;padding-bottom:calc(var(--rbh,150px) + 18px)}   /* 25 Dec 2026: the rest timer sat on the end of the list */
 @keyframes flup{from{transform:translateY(60%);opacity:0}}
 .flsh h2{margin:0 6px;font:800 30px/1 var(--display,'Barlow Condensed'),'Barlow Condensed',sans-serif;color:var(--fg)}.flsh p{margin:6px 6px 10px;font-size:14px;color:var(--muted)}
 .flsh button{display:flex;width:100%;align-items:center;gap:12px;min-height:54px;padding:6px 12px;border:0;border-radius:16px;background:none;color:var(--fg);text-align:left;font:600 16px var(--body,Inter),sans-serif;box-shadow:none}
