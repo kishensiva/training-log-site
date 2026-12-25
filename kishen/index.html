@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'bbd1947fbe', seen: 'bbd1947fbe', away: 0 };
+  const U = window.__upd = { mine: '1f42003936', seen: '1f42003936', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -2603,6 +2603,8 @@ async function finishSave(status,quick){
   const st=setsDone();cur.volume=st.vol;cur.setsDone=st.d;
   cur.skippedEx=[];cur.cutEx=[];if(cur.type==='lift'&&status!=='skipped')(cur.exercises||[]).forEach(e=>{const w=e.sets.filter(s=>s.t!=='W'&&s.t!=='D'),d=w.filter(s=>s.done).length;if(!w.length)return;if(d===0)cur.skippedEx.push(e.name);else if(d<w.length)cur.cutEx.push(e.name+' '+d+'/'+w.length)});
   cur.prs=[];(cur.exercises||[]).forEach(e=>{const b=bestE1(e.name,cur.date),x=X[e.name];if(!x||x.unit||x.bw)return;let top=0;e.sets.forEach(s=>{if(s.t!=='W'&&s.done)top=Math.max(top,e1rm(s.kg,s.reps))});if(b.e1&&prBeats(e.name,cur.date,top,b.e1))cur.prs.push({name:e.name,e1:Math.round(top)})});
+  /* a combined day (tweaks op run): the run after the lifts counts as running once it's ticked */
+  if(cur.type==='lift'){const er=(cur.checks||[]).map(c=>[c,/^Easy run, (\d+) min/.exec(c)]).find(x=>x[1]);if(er){if(status!=='skipped'&&cur.checked&&cur.checked[slug(er[0])])cur.run={name:'Easy run',mins:+er[1][1],done:{mins:+er[1][1],mode:'run'}};else delete cur.run}}
   const g0=game();ANIM.date=cur.practice?null:cur.date;ANIM.xp0=xpPct(g0);ANIM.lv0=g0.lv;stopRest();await persist(true);if(!cur.practice)logs[cur.date]=bodyOf(cur);const g1=game();mode='summary';renderAll(true);
   if(!cur.practice&&db){const st={lv:g1.lv,title:g1.title,xp:g1.xp,streak:g1.streak,updatedAt:new Date().toISOString()};if(g1.lv>g0.lv)st.lastLevelUp={lv:g1.lv,title:g1.title,on:cur.date,reward:rewardFor(g1.lv)||null};
     db.doc('game/state').update(st).catch(()=>db.doc('game/state').set(st)).catch(()=>{})}
@@ -7348,7 +7350,7 @@ body.fl-home .flhid{position:absolute!important;width:1px;height:1px;overflow:hi
 body.fl-live #session{display:flex;flex-direction:column;gap:12px}
 body.fl-live #session>*{order:6;margin-top:0;margin-bottom:0}
 body.fl-live #session>#flx{order:0}body.fl-live #session>.exmini{order:1}body.fl-live #session>.exc.focus,body.fl-live #session>.ssg{order:2}
-body.fl-live #session>.warm,body.fl-live #session>.card{order:4}body.fl-live #session>.addex{order:3}body.fl-live #session>.wu{order:5}body.fl-live #session>.note{order:7}body.fl-live #session>.undobar,body.fl-live #session>.undook{order:8}body.fl-live #session>.livebar{order:9}
+body.fl-live #session>.warm,body.fl-live #session>.card{order:4}body.fl-live #session>.addex{order:3}body.fl-live #session>.card.fllast{order:0}body.fl-live #session>.wu{order:5}body.fl-live #session>.note{order:7}body.fl-live #session>.undobar,body.fl-live #session>.undook{order:8}body.fl-live #session>.livebar{order:9}
 body.fl-live.fl-warm #session>.wu,body.fl-live.fl-warm #session>.card{order:2}body.fl-live.fl-warm #session>.upnext{order:3}body.fl-live.fl-warm #session>#toWork{order:4}body.fl-live.fl-warm #session>.wustep{display:none}
 body.fl-live #session>.flhide{display:none!important}
 body.fl-live #view-today>#strip{order:30;margin-top:20px}
@@ -7481,6 +7483,11 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 let sheet=false;
 const work=e=>(e.sets||[]).filter(s=>s.t!=='W'),fin=e=>{const w=work(e);return w.length>0&&w.every(s=>s.done)};
 const press=(el,q)=>{const b=el.querySelector(q);if(b){b.click();return true}return false};
+/* 25 Dec 2026: after the last lift the finisher (or the run on a combined day) comes to the top and has the title. It sat far below "All done" and was easy to miss */
+function lastBit(el){const C=cur.checks||[],c=C.find(x=>!(cur.checked||{})[slug(x)]),b=C.length&&el.querySelector('input[data-chk="'+slug(C[0])+'"]'),card=b&&b.closest('section');if(!card)return;
+  FX.after(card);card.classList.add('fllast');const run=c&&/^Easy run/.test(c);FX.querySelector('.flt').textContent=!c?'All done':run?'Now your run':'Finisher';
+  FX.querySelector('.fls').textContent=!c?'Finish when you’re ready':run?'Tick it when you’re back':'Tick it when it’s done'}
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#session input[data-chk]')&&mode==='live'&&cur&&(cur.exercises||[]).length&&cur.exercises.every(fin))setTimeout(()=>{try{lastBit($i('session'))}catch(_){}},0)});
 function live(el){const X0=cur.exercises||[],warm=cur.phase==='warmup',F=[...el.querySelectorAll('.exc.focus')],on=F.map(x=>+x.dataset.fx),k='w'+cur.date+(cur.key||'')+(cur.startedAt||'').slice(0,10);
   if(FX.parentNode!==el)el.prepend(FX);const w=FX.querySelector('.flw');if(cv.parentNode!==w)w.prepend(cv);const strip=$i('strip'),tv=$i('view-today');if(strip.parentNode!==tv)tv.appendChild(strip);
   document.body.classList.toggle('fl-warm',warm);const i0=on.length?on[0]:X0.findIndex(e=>!fin(e)),e0=X0[Math.max(0,i0)]||{name:cur.title,sets:[]};
@@ -7488,6 +7495,7 @@ function live(el){const X0=cur.exercises||[],warm=cur.phase==='warmup',F=[...el.
   FX.querySelector('.flt').textContent=warm?'Warm up':on.length>2?on.length+' back to back':on.length>1?on.map(i=>X0[i].name).join(' + '):on.length?e0.name:'All done';
   FX.querySelector('.flt').style.fontSize=on.length===2?'clamp(27px,8.2vw,36px)':'';
   const sm=F[0]&&F[0].querySelector('.exh small');FX.querySelector('.fls').textContent=warm?(cur.express?'3':'8')+' minutes, then '+e0.name:on.length>1?txt(el.querySelector('.ssh>span')).replace(/\s*(Why\?|Evidence)\s*$/,''):sm?txt(sm):'Finish when you’re ready';
+  if(!warm&&!on.length)lastBit(el);
   const st=setsDone(),nx=X0.findIndex((e,i)=>!on.includes(i)&&!fin(e)&&i>Math.max(-1,...on)),n2=nx>=0?nx:X0.findIndex((e,i)=>!on.includes(i)&&!fin(e)),S=FX.querySelectorAll('.flst span');S[0].textContent=st.d+' of '+st.t+' sets done';S[1].textContent=on.length?(n2>=0?'Next: '+X0[n2].name:'Last one'):'';
   /* humps */
   const old=lastK===k?segs:[];let last=.6;const nowI=on.find(i=>!fin(X0[i])&&on.every(j=>work(X0[j]).filter(s=>s.done).length>=work(X0[i]).filter(s=>s.done).length));
