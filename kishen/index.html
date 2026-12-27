@@ -13,7 +13,7 @@ body.fl-home .hero .kspark path{filter:drop-shadow(0 0 5px #f0b55c) drop-shadow(
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '8addfd3198', seen: '8addfd3198', away: 0 };
+  const U = window.__upd = { mine: 'ec036462f9', seen: 'ec036462f9', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1846,6 +1846,8 @@ function stateOf(d){const l=logs[iso(d)],p=effPlan(d);
   if(l&&l.status&&l.status!=='open')return l.status;
   if(p.type==='rest'||p.optional)return'rest';
   if(dayDiff(d,today)<0&&weekOf(d)>=1)return'missed';return'open'}
+/* what a day's dot and tick show: a rest or free day that was only ticked off is not a workout (27 Dec 2026), same as the Calendar */
+function dayMark(d){const s=stateOf(d),l=logs[iso(d)]||{};if(s!=='done'&&s!=='partial')return s;const p=effPlan(d);return l.type==='rest'||((p.type==='rest'||p.optional)&&!['lift','cardio'].includes(l.type))?'rest':s}
 function streaks(){const g=game();return{cur:g.streak,best:g.best,total:g.workouts}}
 function renderReady(){
   const l=logs[iso(sel)]||{};ready={...(l.readiness||{})};if(ready.tr!=null&&!ready.trl)ready.trl=trBand(ready.tr);
@@ -2040,7 +2042,7 @@ function addExercise(nm,custom){const x=X[nm];if(!x)return;const ne=mkEx(nm,x.s|
     setTimeout(()=>{const c=document.querySelector('#session .ssg');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80);return}}
   persist();renderSession();toast(nm+' added');
   setTimeout(()=>{const cs=document.querySelectorAll('#session .exc');const c=cs[cs.length-1];if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},80)}
-function bodyOf(c){const b={...c};delete b.plan;delete b.wuOpen;b.savedAt=new Date().toISOString();const lg=logs[c.date];if(lg&&lg.hostKey&&!b.hostKey)b.hostKey=lg.hostKey;if(lg&&lg.xw&&!b.xw)b.xw=lg.xw;if(lg&&lg.readiness&&!b.readiness)b.readiness=lg.readiness;
+function bodyOf(c){const b={...c};delete b.plan;delete b.wuOpen;b.savedAt=new Date().toISOString();const lg=logs[c.date];if(lg&&lg.hostKey&&!b.hostKey)b.hostKey=lg.hostKey;if(lg&&lg.xw&&!b.xw)b.xw=lg.xw;if(lg&&lg.movedFrom&&!b.movedFrom)b.movedFrom=lg.movedFrom;if(lg&&lg.cancelled&&!b.cancelled&&b.type==='rest')b.cancelled=lg.cancelled;if(lg&&lg.readiness&&!b.readiness)b.readiness=lg.readiness;
   try{const gh=ghostOf(b);if(gh)b.ghost={vs:gh.date,won:gh.w,lost:gh.l};else delete b.ghost}catch(e){}return JSON.parse(JSON.stringify(b))}
 function cmode(l,d){const r=(l&&l.run)||{},dn=r.done||{};if(dn.mode)return dn.mode;
   const t=((l&&l.title)||'').toLowerCase();if(/bike|cycl/.test(t))return'bike';if(/walk/.test(t))return'walk';if(/row/.test(t))return'row';if(/stair/.test(t))return'stairs';
@@ -2508,7 +2510,7 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
   /* 26 Dec 2026: a past free day he is filling in from the calendar shows the workout he picked. Nothing is written until he logs it. */
   if(window.__logDay&&window.__logDay.k===k&&!(l&&['done','partial','in_progress','recovery','skipped'].includes(l.status)))return planOfKey(window.__logDay.key,d);
   /* 17 Dec 2026: a day cancelled ahead of time from Elle's chat (log.cancelled), until it's logged */
-  if(l&&l.cancelled&&!['done','partial','in_progress','recovery','skipped'].includes(l.status))return{...base,type:'rest',optional:false,cancelled:true,title:'Cancelled: '+(l.cancelled.was||base.title),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
+  if(l&&l.cancelled&&(l.type==='rest'||!['done','partial','in_progress','recovery','skipped'].includes(l.status)))return{...base,type:'rest',optional:false,cancelled:true,title:'Cancelled: '+(l.cancelled.was||base.title),checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};
   /* 18 Dec 2026 (his screenshot): a day logged as a rest day (he or the coach made it one) is a rest day, whatever session was planned or moved there */
   if(l&&l.type==='rest'&&['done','recovery'].includes(l.status))return base.type==='rest'&&!base.optional?base:{...base,type:'rest',optional:false,rested:true,title:l.title||'Rest day',checks:['Easy walk, 20–30 min','Mobility routine, 10 min']};   /* also when the plan was rest but the log kept a moved session's key (his Thu 17 Dec) */
   if(l&&l.key&&['done','partial','in_progress','recovery','skipped'].includes(l.status)&&l.key!==base.key)return planOfKey(l.key,d);
@@ -2629,7 +2631,7 @@ function renderSummary(el){
      if(rest.length&&gh)h+='<p class="msg" style="margin:14px 0 4px">Not in the race: you didn\'t do '+(rest.length>1?'these':'this')+' on '+short(parse(gh.date))+', so there\'s no ghost to beat. '+(rest.length>1?'They race':'It races')+' next time.</p>';
      if(rest.length)h+='<div class="plist">'+rest.map(e=>'<div class="pl"><div class="l"><b>'+esc(e.name)+'</b><small class="num">'+setsOf(e)+'</small></div></div>').join('')+'</div>'}
   }else if(cur.type==='cardio'&&cur.run){const d=cur.run.done||{};h+='<div class="sum num"><div><b>'+(d.mins||'–')+' min</b><span>time</span></div><div><b>'+(d.hr||'–')+'</b><span>avg bpm</span></div><div><b>'+(d.km||'–')+'</b><span>km</span></div></div>'}
-  else h+='<p class="msg">Logged.</p>';
+  else h+='<p class="msg">'+(cur.type==='rest'?'Rest day ticked off.':'Logged.')+'</p>';
   if(WATCH_CARD&&!cur.practice&&cur.status!=='skipped')h+=stvHtml(cur.date);
   if(!cur.practice)h+='<p class="msg" style="color:var(--done)">'+(db?SAVED_MSG:'Kept on this phone. Open the tracker in the Claude app to sync.')+'</p>';
   h+=(CLASS_DAYS&&cur.class?'':'<button id="editW">Edit this log</button>')+'</section>';
@@ -2836,10 +2838,12 @@ function keyLiftHtml(ex,date){const k=keyLift(ex,date);if(!k)return'';
     '<div class="kst"><small>Last time</small><b class="num">'+kSet(k.last)+'</b></div><div class="kst"><small>Best</small><b class="num">'+kSet(k.best)+'</b></div>'+
     '<div class="kst"><small>Trend</small><b class="ktr '+(k.dir>0?'up':k.dir<0?'dn':'')+'">'+k.trend+'</b></div></div>'+
     '<svg class="kspark" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="'+flowD(P)+'"/><path class="kdot" d="M'+L[0].toFixed(1)+' '+L[1].toFixed(1)+'h.01"/></svg></div>'+chips}
-function tdLine(){try{const r=((logs[iso(sel)]||{}).readiness)||{},v=verdictOf(r),wc=weekCounts(today),wg=weekGoal(today),bits=[];
+function tdLine(){try{const r=((logs[iso(sel)]||{}).readiness)||{},v=verdictOf(r),wc=weekCounts(sel),wg=weekGoal(sel),dw=Math.round(dayDiff(wkStart(sel),wkStart(today))/7),wn=dw===0?'this week':dw===1?'next week':dw===-1?'last week':'that week',bits=[];
   if(typeof r.sleepScore==='number')bits.push('Sleep '+r.sleepScore);if(typeof r.hrv==='number')bits.push('HRV '+r.hrv);
   return'<div class="tdline" id="tdline">'+(v?'<span class="tdv tdv-'+v+'">'+({go:'Go',trim:'Trim',recover:'Recovery'})[v]+'</span>':'')+
-    (bits.length?'<span class="tdb">'+bits.join(' · ')+'</span>':'')+'<span class="tdw num">'+Math.min(wc.done,wg)+' of '+wg+' this week</span></div>'}catch(e){return''}}
+    (bits.length?'<span class="tdb">'+bits.join(' · ')+'</span>':'')+'<span class="tdw num">'+(wg?Math.min(wc.done,wg)+' of '+wg+' '+wn:wc.done?wc.done+' done '+wn:'')+'</span></div>'}catch(e){return''}}
+/* the first drawing can come before all his numbers are in: put it right when they are (27 Dec 2026, it said Go on a Trim day) */
+setInterval(()=>{try{const e=$('tdline');if(document.hidden||!e||!e.offsetParent)return;const h=tdLine();if(h&&h!==e.__h){if(e.outerHTML!==h){const t=document.createElement('template');t.innerHTML=h;if(t.content.firstChild.outerHTML!==e.outerHTML){e.replaceWith(t.content.firstChild);const n=$('tdline');if(n)n.__h=h;return}}e.__h=h}}catch(x){}},1500);
 /* ---------- Ody points + Ody Wrapped (13 Dec 2026, both apps): the Stats tab opens with a points card, like card reward
    points, earned from real training in the saved days, so past training counts. Rewards are his own (name + points),
    kept in rewards/list beside the old level rewards; claiming takes points off the balance, the tier keeps lifetime points.
@@ -3517,13 +3521,13 @@ function renderGame(){
 /* header, strip, stats */
 function renderTop(){
   const w=weekOf(sel),diff=dayDiff(sel,today);
-  $('wklabel').textContent=w<1?'Before week 1':'Week '+w+(phaseTag(w)?' · '+PHN[PHASE(w)]+((q=>q.n>1?' ('+q.i+' of '+q.n+')':'')(phaseWeek(w))):'')+(isCheckDay(sel)?' · Check-in':'');
+  $('wklabel').textContent=w<1?'Before week 1':'Week '+w+(phaseTag(w)?' · '+PHN[PHASE(w)]+((q=>q.n>1?' '+q.i+' of '+q.n:'')(phaseWeek(w))):'')+(isCheckDay(sel)?' · Check-in':'');
   {const pk=w>=1&&['hyp','str','del'].includes(PHASE(w))?PHASE(w):null,el=$('wklabel');if(pk)el.dataset.ph=pk;else delete el.dataset.ph}   /* Graphite Neon dot (13 Dec 2026) */
   $('datelabel').textContent=(diff===0?'Today':diff===-1?'Yesterday':diff===1?'Tomorrow':DN[sel.getDay()])+', '+short(sel);
   const s=streaks(),wc=weekCounts(sel);
   
   const sun=wkStart(sel),el=$('strip');el.innerHTML='';
-  for(let i=0;i<7;i++){const d=addDays(sun,i),st=stateOf(d),b=document.createElement('button');
+  for(let i=0;i<7;i++){const d=addDays(sun,i),st=dayMark(d),b=document.createElement('button');
     b.className='day'+(iso(d)===iso(sel)?' sel':'');b.setAttribute('aria-label',DN[d.getDay()]+' '+short(d)+', '+st);
     b.innerHTML='<span class="dn">'+DN[d.getDay()]+'</span><span class="dot num '+st+(iso(d)===iso(today)?' today':'')+'">'+(st==='done'||st==='partial'?'✓':st==='skipped'||st==='missed'?'✕':st==='recovery'?'<svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>':d.getDate())+'</span>';
     b.onclick=()=>iso(d)===iso(sel)?openCal():go(d);el.appendChild(b)}
@@ -3673,7 +3677,7 @@ function renderLive(el){
     let hw=(cur.practice?'<div class="note trim">Practice run. Nothing is saved, so tap around freely.</div>':'')+'<div class="livebar" style="--p:0%"><div class="lv num"><span><b id="lvt">0:00</b>time</span><span><b>'+wd+'/'+wl.length+'</b>warm-up</span><span id="svst" style="align-self:center">'+(saveState||'')+'</span></div><button id="finW" class="q">Finish</button></div>'+noteHtml()+
       '<section class="wustep"><span class="wsk">Step 1 of 2 · '+mins+' min</span><h2>Warm up first</h2><p>Tick each one as you go. Your working sets open as soon as the last one is done.</p></section>'+warmHtml()+
       
-      (ex0?'<section class="card upnext"><div class="head"><h2>Up next</h2><button class="swapb" data-a="swapopen" data-e="0" aria-expanded="'+(swapOpen===0)+'">'+icn('swap')+'Taken?</button></div>'+(ex0.swappedFrom?'<div class="swnote">'+icn('swap')+'Swapped for '+esc(ex0.swappedFrom)+' today · <button class="linkb" data-a="unswap" data-e="0">Undo</button></div>':'')+'<div class="pl"><div class="l"><b>'+esc(ex0.name)+'</b><small class="num">'+w0.length+' sets'+(w0[0]?' · '+(X[ex0.name]&&X[ex0.name].bw?'':+kgOf(w0[0])?r1(kgOf(w0[0]))+' kg × ':'your weight × ')+repsOf(w0[0]):'')+'</small></div></div>'+(swapOpen===0?swapPanel(ex0,0,false):'')+'<p class="msg" style="margin:0">'+(cur.exercises.length-1)+' more after that.</p></section>':'')+
+      (ex0?'<section class="card upnext"><div class="head"><h2>Up next</h2><button class="swapb" data-a="swapopen" data-e="0" aria-expanded="'+(swapOpen===0)+'">'+icn('swap')+'Taken?</button></div>'+(ex0.swappedFrom?'<div class="swnote">'+icn('swap')+'Swapped for '+esc(ex0.swappedFrom)+' today · <button class="linkb" data-a="unswap" data-e="0">Undo</button></div>':'')+'<div class="pl"><div class="l"><b>'+esc(ex0.name)+'</b><small class="num">'+w0.length+' sets'+(w0[0]?' · '+(X[ex0.name]&&X[ex0.name].bw?'':+kgOf(w0[0])?r1(kgOf(w0[0]))+' kg × ':'you pick the weight, × ')+repsOf(w0[0]):'')+'</small></div></div>'+(swapOpen===0?swapPanel(ex0,0,false):'')+'<p class="msg" style="margin:0">'+(cur.exercises.length-1)+' more after that.</p></section>':'')+
       '<button class="primary" id="toWork">'+(wd>=wl.length?'Start working sets':'Start working sets now')+'</button>';
     el.innerHTML=hw;
     $('finW').onclick=()=>{mode='feedback';stopRest();renderFeedback()};
@@ -5176,8 +5180,8 @@ function renderHome(){try{const tv=document.getElementById('view-today');if(!tv)
   const tt=!p||p.type==='rest'?'Rest day':p.optional?'Free day':(p.title||'Session'),ts=!p||p.type==='rest'?(p&&p.cancelled?'cancelled':'recover well'):p.optional?'your pick':(p.mins?'~'+p.mins+' min':(p.ex&&p.ex.length?p.ex.length+' exercises':'')),T=together();
   const meC=EL?'#ff2d95':'var(--p2a)',thC=EL?'#5d8fac':'#ff2d95';
   g.innerHTML='<button type="button" id="vyTom"><b>Tomorrow</b><span>'+E(tt)+(ts?' · '+E(ts):'')+'</span></button>'+
-    '<div id="vyTog" aria-label="You and '+THEM+' this week"><b>You &amp; '+THEM+' <em>· '+(T.streak?T.streak+'-week streak':'3 each starts a streak')+'</em></b><div class="tgr"><div>'+ring(T.mine,meC)+'<span>You<br>'+T.mine+' of 4</span></div>'+
-    '<div>'+(T.them==null?ring(0,'var(--soft)')+'<span>'+THEM+'<br>syncing…</span>':ring(T.them,thC)+'<span>'+THEM+'<br>'+T.them+' of 4</span>')+'</div></div></div>';
+    '<div id="vyTog" aria-label="You and '+THEM+' this week"><b>You &amp; '+THEM+' <em>· '+(T.streak?T.streak+'-week streak':'3 each starts a streak')+'</em></b><div class="tgr"><div>'+ring(T.mine,meC)+'<span>You<br>'+T.mine+' done</span></div>'+
+    '<div>'+(T.them==null?ring(0,'var(--soft)')+'<span>'+THEM+'<br>syncing…</span>':ring(T.them,thC)+'<span>'+THEM+'<br>'+T.them+' done</span>')+'</div></div></div>';
   const tb=document.getElementById('vyTom');if(tb)tb.onclick=()=>{try{if(typeof openCal==='function')openCal()}catch(e){}};
   const nav=document.getElementById('nav');g.hidden=!!(nav&&nav.hidden);togFetch();renderDay();renderWeigh();renderPeriodBar()}catch(e){try{window.reportError&&reportError(e)}catch(_){}}}
 
@@ -6644,7 +6648,7 @@ try{
   /* today's summary: a quiet way back in, all day */
   const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);
     try{const el=document.getElementById('session');if(el&&mode==='summary'&&cur&&!cur.practice&&['done','partial'].includes(cur.status)&&cur.date===todayIso()&&!el.querySelector('.ux3re')){
-      const d=document.createElement('div');d.className='ux3re';d.innerHTML='<button type="button">Finished by mistake? Reopen the workout</button>';d.querySelector('button').onclick=reopen;el.appendChild(d)}}catch(e){}
+      const d=document.createElement('div');d.className='ux3re';d.innerHTML='<button type="button">'+(cur&&cur.type==='rest'?'Ticked by mistake? Reopen this day':'Finished by mistake? Reopen the workout')+'</button>';d.querySelector('button').onclick=reopen;el.appendChild(d)}}catch(e){}
     return r};
   window.UX3={reopen,bestSet,nextUp};
 })();
@@ -7018,7 +7022,7 @@ const root=document.documentElement,cvar=n=>getComputedStyle(root).getPropertyVa
 const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');const main=cv.getContext('2d'),lay=document.createElement('canvas'),lg=lay.getContext('2d');
 let g=main,W=0,H=0,K=1,kind='',segs=[],P=[],lit0=0,litG=0,dot=0,dotG=0,pulse=-9,now=0,awake=0,raf=0,skip=0,ph=[1,2,3,4,5,6],col={a:'93,143,172',b:'240,181,92',fg:'255,255,255',bg:'#0f1014'},days=[];
 const rgb=c=>{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#000';x.fillStyle=c;const h=x.fillStyle;if(h[0]==='#')return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');const m=h.match(/[\d.]+/g);return m?m.slice(0,3).join(','):'93,143,172'};
-const colours=()=>{const w=$i('wklabel'),p=(cur&&['G','F','Z','M','K','C'].includes(cur.key))?'lgt':(w&&w.dataset.ph)||'';let a=p&&p!=='hyp'?cvar('--n-'+p):cvar('--p2a');if(!a)a=cvar('--p2a')||'#5d8fac';let b=cvar('--p2b')||'#f0b55c';if(p==='del')b=cvar('--n-lgt')||b;
+const colours=()=>{const w=$i('wklabel'),p=(cur&&['G','F','Z','M','K','C'].includes(cur.key))?'lgt':(w&&w.dataset.ph)||'';let a=p&&p!=='hyp'?cvar('--n-'+p):cvar('--p2a');if(!a)a=cvar('--p2a')||'#5d8fac';let b=cvar('--p2b')||'#f0b55c';if(p==='del')b=cvar('--n-lgt')||b;if(window.P2APP==='eleanor')b='#ff8fc8';
   col={a:rgb(a),b:rgb(b),fg:rgb(getComputedStyle(document.body).color),bg:cvar('--bg')||'#0f1014'};root.style.setProperty('--fla',a)};
 /* the same random wave for the same day, exercise by exercise */
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0},rnd=(s,k)=>{let h=hash(s+'|'+k);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)/4294967296};
@@ -7060,7 +7064,7 @@ function home(el){const tv=$i('view-today'),h0=el.querySelector(':scope>.hero'),
   const t=txt(ht),h=FH.querySelector('.flt');if(h.textContent!==t){h.textContent=t;h.style.fontSize=t.length>16?'clamp(38px,12vw,58px)':t.length>7?'clamp(48px,'+Math.max(13,Math.round(150/t.length))+'vw,86px)':''}
   const s=[...hero.querySelectorAll(':scope>.metas span')].map(txt).filter(Boolean),p=FH.querySelector('.fls');p.textContent=s.join(', ').replace('~','about ');p.hidden=!s.length;
   const pb=hero.querySelector(':scope>.plantg,:scope>.pksum');if(pb&&!pb.classList.contains('flplan')){const o=()=>pb.getAttribute('aria-expanded')==='true';pb.classList.add('flplan');pb.setAttribute('aria-label','Full plan');pb.innerHTML='Plan <span aria-hidden="true">'+(o()?'▴':'▾')+'</span>'}
-  const ws=wkStart(sel),A=[];for(let i=0;i<7;i++){const d=addDays(ws,i);let c=false,x='';try{const e=effPlan(d);c=e.type!=='rest'&&!e.optional;x=stateOf(d);if(x==='partial')x='done'}catch(e){}   /* part done counts as done, as in the Calendar */
+  const ws=wkStart(sel),A=[];for(let i=0;i<7;i++){const d=addDays(ws,i);let c=false,x='';try{const e=effPlan(d);c=e.type!=='rest'&&!e.optional;x=dayMark(d);if(x==='partial')x='done'}catch(e){}   /* part done counts as done, as in the Calendar */
     A.push({u:(i+.5)/7,st:x,core:c,sel:iso(d)===iso(sel)})}days=A;
   const k='h'+iso(ws);P=[[0,.3]].concat(A.map((d,i)=>[d.u,i%2?.55+rnd(k,i)*.45:.08+rnd(k,i)*.5]),[[1,.45]]);ph=ph.map((_,i)=>rnd(k,'p'+i)*6.28);
   const n=dayDiff(today,ws);litG=n<0?0:n>6?1.02:(n+.5)/7;dotG=A.find(d=>d.sel).u;if(lastK!==k){lit0=0;dot=lastK[0]==='h'?dot:0;lastK=k}kind='home';return true}
@@ -7306,6 +7310,7 @@ const flowSheet=(()=>{
 .cfs .cfbar{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--kpage,var(--bg))}.cfs .cfbar button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--kcard,var(--card));font-weight:600;font-size:16px}.cfs .cfbar span{display:flex;gap:8px}.cfs .cfbar span button{width:46px;padding:0;text-align:center;font-size:20px}.cfs button:disabled{opacity:.35}
 html.cal-open body{overflow:hidden}`;document.head.appendChild(css);
   /* one full page over the app with the tab bar still on top. onTab(id) returns true when it handled a tap on the bar itself. */
+  if(window.P2APP==='eleanor')css.textContent+='.cfs{--cta:var(--p2a);--ctat:#fff}';
   return function(o){
     const nav=document.getElementById('nav'),op=document.activeElement,w=document.createElement('div');w.id=o.id;w.className='cfs '+(o.cls||'');w.setAttribute('role','dialog');w.setAttribute('aria-label',o.label);
     if(nav)w.style.setProperty('--navh',nav.getBoundingClientRect().height+'px');document.body.appendChild(w);document.documentElement.classList.add('cal-open');
@@ -7398,7 +7403,7 @@ function head(){if(!S)return;const M=CAL.mode==='month',q0=ql(),x=!M&&phz(weekOf
 /* the month as one wave: a hill for every workout, taller when it was longer */
 function wave(){const L=mdays(),N=L.length,W=Math.min(560,S.root.clientWidth||390),u=(W-40)/N,base=112,SG=W/22,i0=dayDiff(L[0],W0),hill=o=>o.kind==='d'||o.kind==='p'?.55+Math.min(1,(o.m||55)/85)*.45:0,NB=[];for(let i=-4;i<N+4;i++){const d=addDays(L[0],i);if(inR(d)){const a=hill(info(d));if(a)NB.push({x:20+(i+.5)*u,a})}}
   const f=x=>{let q=0;for(const p of NB){const v=(x-p.x)/SG;q+=p.a*Math.exp(-v*v)}return base-72*(1-Math.exp(-q*.95))+Math.sin(x/40)*2},ln=(a,b)=>{const o=[];for(let x=a;;x=Math.min(x+2,b)){o.push(x.toFixed(1)+','+f(x).toFixed(1));if(x>=b)break}return o.join('L')},ti=dayDiff(today,L[0]),ed=ti>=0&&ti<N,now=ed?20+(ti+.5)*u:ti>=N?W+4:-4,a=-4,b=W+4,fill=(x,y)=>'M'+x+',130L'+ln(x,y)+'L'+y+',130Z';
-  let s='<svg viewBox="0 0 '+W+' 148" preserveAspectRatio="none" role="img" aria-label="'+FM[mon.getMonth()]+' as a wave"><defs><linearGradient id="cfv" x1="0" x2="'+W+'" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--p2a)"/><stop offset="1" stop-color="var(--p2b)"/></linearGradient><linearGradient id="cfy" x1="0" x2="0" y1="36" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient><mask id="cfz" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="148"><rect width="'+W+'" height="148" fill="url(#cfy)"/></mask><linearGradient id="cfe" gradientUnits="userSpaceOnUse" y1="0" y2="0" x1="'+(now-60)+'" x2="'+now+'"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient><mask id="cfn" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="148"><rect width="'+W+'" height="148" fill="'+(ed?'url(#cfe)':'#fff')+'"/></mask></defs>';
+  let s='<svg viewBox="0 0 '+W+' 148" preserveAspectRatio="none" role="img" aria-label="'+FM[mon.getMonth()]+' as a wave"><defs><linearGradient id="cfv" x1="0" x2="'+W+'" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--p2a)"/><stop offset="1" stop-color="'+(window.P2APP==='eleanor'?'#ff8fc8':'var(--p2b)')+'"/></linearGradient><linearGradient id="cfy" x1="0" x2="0" y1="36" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient><mask id="cfz" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="148"><rect width="'+W+'" height="148" fill="url(#cfy)"/></mask><linearGradient id="cfe" gradientUnits="userSpaceOnUse" y1="0" y2="0" x1="'+(now-60)+'" x2="'+now+'"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient><mask id="cfn" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="148"><rect width="'+W+'" height="148" fill="'+(ed?'url(#cfe)':'#fff')+'"/></mask></defs>';
   if(now>a){const e=Math.min(b,now),l='M'+ln(a,e);s+='<g mask="url(#cfz)"><path d="'+fill(a,e)+'" fill="url(#cfv)" mask="url(#cfn)"/></g>';for(let w=26;w>4;w-=3)s+='<path d="'+l+'" fill="none" stroke="url(#cfv)" stroke-width="'+w+'" stroke-linejoin="round" opacity=".08"/>';s+='<path d="'+l+'" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linejoin="round"/>'}
   if(now<b){const c=Math.max(a,now);s+='<g mask="url(#cfz)"><path d="'+fill(c,b)+'" fill="url(#cfv)" opacity=".28"/></g><path d="M'+ln(c,b)+'" fill="none" stroke="var(--fg)" stroke-opacity=".42" stroke-width="2.4"/>'}
   L.forEach((d,i)=>{if(i%7===0)s+='<text x="'+Math.max(20,20+(i+.5)*u-4)+'" y="145">'+(i+1)+'</text>'});return s+'</svg><p class="cap">Higher means more training around those days</p>'+(ed?'<i class="dot" style="left:'+now+'px;top:'+f(now)+'px"></i>':'')}
@@ -7435,7 +7440,7 @@ function dayPage(k,re){const d=parse(k),o=info(d),l=o.l,past=dayDiff(d,today)<0,
   if(o.kind==='m')w.push(o.f.st==='skipped'?'Skipped.':'Not logged. If you did it, open it and add your sets.');
   h+=(w.concat(o.ev).length?'<p class="sub" style="margin-top:12px">'+w.concat(o.ev).map(esc).join('<br>')+'</p>':'')+'</div><div class="ntw"></div>';
   if(o.kind==='d'){const pb=(l.prs||[]).map(x=>x&&x.name||x),L=(l.exercises||[]).map(e=>{const a=(e.sets||[]).filter(z=>z.done),wk=a.filter(z=>z.t!=='W'),wu=a.length-wk.length,v=wk.reduce((s,z)=>s+(+z.kg||0)*(holdN(e.name)?8:+z.reps||0),0)||(wk.length?60*wk.length:0);return'<div class="e'+(wk.length?'':' sk')+'" data-v="'+v+'" data-p="'+(pb.includes(e.name)?1:0)+'"><b>'+esc(e.name)+'</b>'+(pb.includes(e.name)?'<div class="pb">Personal best</div>':'')+(wk.length?'<div class="ch">'+wk.map(z=>'<i>'+setT(e.name,z)+'</i>').join('')+'</div>'+(wu?'<small>After '+plur(wu,'warm-up set')+'</small>':''):'<small>Skipped</small>')+'</div>'});if(L.length)h+=listHtml(L.join(''))}
-  else if(o.kind==='p'||o.kind==='m')h+=planHtml(o.p);
+  else if(o.kind==='p'||o.kind==='m'){let p=o.p;if(td&&p.type==='lift')try{const c=cur&&cur.date===k&&(cur.exercises||[]).length?cur:buildSession(d);if((c.exercises||[]).length)p={...p,ex:c.exercises}}catch(e){}h+=planHtml(p)}
   const free=!o.kind&&!o.p.cancelled&&!o.p.holiday&&!o.p.pre&&!o.p.tbd&&(past?weekOf(d)>=1&&dayDiff(today,d)<=14&&!l.status:mvFree(d));
   if(!o.kind&&past){const near=s=>{for(let x=addDays(d,s),n=0;n<21&&inR(x);x=addDays(x,s),n++){const q=info(x);if(q.kind==='d'||q.kind==='p')return q}},row=(q,em)=>q?'<button type="button" class="op" data-day="'+q.k+'"><em>'+em+'</em><b>'+esc(q.title)+'</b><span>'+FD[q.d.getDay()]+' '+short(q.d)+(q.kind==='p'?', planned':q.m?', '+q.m+' min':'')+'</span></button>':'';h+='<div style="height:8px"></div>'+row(near(-1),'Workout before')+row(near(1),'Next workout')}
   if(free)h+=optHtml(d);
@@ -7590,7 +7595,7 @@ opSave=function(items,claims){try{rewards={...(rewards||{}),items,claims,updated
 #owcard .go b{display:block;font:800 29px/1.05 var(--display);margin-bottom:5px;text-wrap:balance}#owcard .x{position:absolute;right:8px;top:8px;width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--fg);display:grid;place-items:center;z-index:1}#owcard .x svg{width:18px;height:18px}
 @media(prefers-reduced-motion:no-preference){#owcard .r{animation:owr 5s ease-in-out infinite alternate}@keyframes owr{to{transform:translateY(-4px)}}}`;document.head.appendChild(cs);
 const seen=y=>{try{if(y)localStorage.setItem('owSeen',y);return localStorage.getItem('owSeen')}catch(e){return y||null}};
-const card=()=>{const tv=$('view-today'),W=wrapState();let c=$('owcard');if(!tv)return;if(!W.open||seen()===String(W.Y)||cur&&mode==='live'){if(c)c.remove();return}const put=()=>{const v=$('vyweigh'),p=v&&v.parentNode===tv?v:null;if(p?c.previousElementSibling!==p:tv.firstElementChild!==c)p?p.after(c):tv.prepend(c)};if(c&&c.dataset.y===String(W.Y)){put();return}if(c)c.remove();
+const card=()=>{const tv=$('view-today'),W=wrapState();let c=$('owcard');if(!tv)return;if(!W.open||seen()===String(W.Y)||iso(sel)!==iso(today)||cur&&mode==='live'){if(c)c.remove();return}const put=()=>{const v=$('vyweigh'),p=v&&v.parentNode===tv?v:null;if(p?c.previousElementSibling!==p:tv.firstElementChild!==c)p?p.after(c):tv.prepend(c)};if(c&&c.dataset.y===String(W.Y)){put();return}if(c)c.remove();
   c=document.createElement('section');c.id='owcard';c.dataset.y=W.Y;c.setAttribute('aria-label','Ody Wrapped');const d='M-4 66C50 66 74 30 128 34S214 62 262 42S330 10 394 16';
   c.innerHTML='<svg class="w" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="owg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--p2a)" stop-opacity=".55"/><stop offset="1" stop-color="'+(window.P2APP==='eleanor'?'#ff8fc8':'var(--p2b)')+'" stop-opacity=".75"/></linearGradient><linearGradient id="owf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient><mask id="owm"><rect width="390" height="92" fill="url(#owf)"/></mask></defs><g class="r"><path d="'+d+'V100H-4Z" fill="url(#owg)" mask="url(#owm)"/>'+[[14,.1],[8,.22]].map(q=>'<path d="'+d+'" fill="none" stroke="var(--p2a)" stroke-width="'+q[0]+'" opacity="'+q[1]+'"/>').join('')+'<path d="'+d+'" fill="none" stroke="var(--fg)" stroke-width="3.4"/></g></svg><button type="button" class="go"><b>Your '+W.Y+' Wrapped is ready</b>Tap to play your year</button><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>';
   c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('x')){seen(String(W.Y));c.remove();toast('It stays in Stats until the end of January');return}openPage('w');setTimeout(()=>{const p=document.querySelector('#opsheet [data-play]');if(p)p.click()},30)};put()};
