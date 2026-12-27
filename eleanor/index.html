@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '83fb32707b', seen: '83fb32707b', away: 0 };
+  const U = window.__upd = { mine: 'c6855e8fe0', seen: 'c6855e8fe0', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -5770,6 +5770,16 @@ function oaTools(tools,msg){const add=(line,undo)=>{msg.changes=(msg.changes||[]
       o.coach=a.status==='same'?'not told, nothing changed':'told, reads it at 6:30am';return o}}])}
 /* after an answer that carried CHECK DUE: don't ask again today */
 async function oaAsked(){try{const d=mode==='live'?null:oaDue();if(!d||d.askedOn===iso(today))return;const L=(oaInj.list||[]).map(x=>x.id===d.id?{...x,askedOn:iso(today)}:x);await oaSave(L)}catch(e){}}
+
+/* ---------- warm-ups (27 Dec 2026, his ask): a move that loads an active injury is swapped for one that doesn't, and comes back by itself once healed.
+   [move, injured area, what to do instead]. The number of moves stays the same, so ticks keep their place. ---------- */
+const OA_AREA={arm:/bicep|elbow|forearm/i,wrist:/wrist|hand|thumb|finger/i,shoulder:/shoulder|rotator|cuff/i,knee:/knee|patell|quad/i,back:/back|spine|lumbar|disc/i,ham:/hamstring/i,ankle:/ankle|achilles|calf|calves|shin|foot|heel|plantar/i,hip:/hip|groin|adductor|glute/i};
+const OA_SQZ=['Shoulder blade squeezes','12 slow, standing','Wakes up your upper back without gripping anything.'],OA_BIKE=['Bike, easy','3 min','Raises your temperature.'];
+const OA_WARM=[[/^(Rower|Easy row)\b/i,['arm','wrist','shoulder','back'],OA_BIKE],[/^(Easy (row or )?jog|Easy bike or jog)/i,['knee','ankle','hip'],OA_BIKE],[/^High knees/i,['knee','ankle','hip'],['Bike, a little harder','1 min','Lifts your heart rate without impact.']],[/^Build-ups/i,['knee','ankle','hip'],['Bike, quick bursts','2 × 20 s','So the first hard part isn\'t a shock.']],
+  [/face pull/i,['arm','wrist','shoulder'],['Wall slides','8 slow','Gets your shoulder blades moving before you press.']],[/^(Scapular )?pull-up|dead hang|sets of (lat pulldown|one-arm row)|^Practice burpees/i,['arm','wrist','shoulder'],OA_SQZ],[/^Shoulder press/i,['shoulder','arm','wrist'],['Wall slides','8 slow','Gets your shoulder blades moving before you press.']],[/^Scapular push-up/i,['wrist'],OA_SQZ],
+  [/^(Split squat|Bodyweight squats|Wall sit)/i,['knee'],['Straight-leg raise, lying down','10 per side, slow','Wakes up your thighs without bending the knee.']],[/^Hip hinge/i,['back','ham'],['Bird dog, 3 s hold','5 per side','Practises bracing without bending over.']],
+  [/^(Active straight-leg raise|Leg swings)/i,['ham','hip'],['Glute squeezes, standing','10, hold 5 s','Wakes up your hips without a stretch.']],[/^Slow calf raises/i,['ankle'],['Seated toe raises','15 slow','Wakes up your lower legs without load.']],[/^Ankle rocks/i,['ankle'],['Ankle circles','10 each way, both feet','Gets the ankles moving without load.']]];
+{const wl0=warmList;warmList=function(){const w=wl0.apply(this,arguments);try{const A=oaOn();if(!A.length)return w;return w.map(x=>{for(const[re,areas,to]of OA_WARM){if(!re.test(x[0]+' '+x[1]))continue;const i=A.find(q=>areas.some(a=>OA_AREA[a].test(q.name)));if(i)return[to[0],/2 min/.test(x[1])&&to===OA_BIKE?'2 min':to[1],to[2]+' Swapped in while your '+oaLow(i.name)+(oaIs(i.name)==='are'?' settle.':' settles.')]}return x})}catch(e){return w}}}
 
 /* ---------- Home: "How is it today?" one card, one tap, every 3 days ---------- */
 {const cs=document.createElement('style');cs.textContent=`#view-today>#oacard,#view-today.pk-prev>#oacard{order:-1!important}#oacard{position:relative;overflow:hidden;background:var(--kcard,var(--card));border-radius:22px;padding:18px 16px 16px;box-shadow:var(--ksh,none)}
