@@ -13,7 +13,7 @@ body.fl-home .hero .kspark path{filter:drop-shadow(0 0 5px #f0b55c) drop-shadow(
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '6dfac1a691', seen: '6dfac1a691', away: 0 };
+  const U = window.__upd = { mine: '16e07c4627', seen: '16e07c4627', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1933,35 +1933,15 @@ function burst(n){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:
   let t=0;(function f(){x.clearRect(0,0,W,H);t++;ps.forEach(p=>{p.vy+=0.45*dpr;p.x+=p.vx;p.y+=p.vy;x.save();x.translate(p.x,p.y);x.scale(1,p.s);x.beginPath();x.arc(0,0,p.r,0,7);x.fillStyle=p.c;x.fill();x.beginPath();x.arc(0,0,p.r*0.28,0,7);x.fillStyle='rgba(0,0,0,.35)';x.fill();x.restore()});
     if(t<90)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})()}catch(e){}}
 function fitW(t){return Math.max(6,...String(t||'').split(/[\s·+]+/).map(w=>w.length))}
-function footstep(k){try{if(!audio)return;const t=audio.currentTime+0.005,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(45,t+0.07);
-  g.gain.setValueAtTime(0.14*Math.max(0.3,Math.min(1,k)),t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+0.1)}catch(e){}}
-function cheer(){try{if(!audio)return;const t=audio.currentTime+0.01,len=2.2,buf=audio.createBuffer(1,Math.floor(audio.sampleRate*len),audio.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<d.length;i++){const s=i/audio.sampleRate,clap=Math.random()<0.0009?6:1;d[i]=(Math.random()*2-1)*clap*(0.6+0.4*Math.sin(s*17+Math.sin(s*5)*3))}
-  const src=audio.createBufferSource(),bp=audio.createBiquadFilter(),g=audio.createGain();src.buffer=buf;bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=0.6;
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.14,t+0.3);g.gain.exponentialRampToValueAtTime(0.0001,t+len);src.connect(bp);bp.connect(g);g.connect(audio.destination);src.start(t)}catch(e){}}
-function clink(){try{if(!audio)return;const t=audio.currentTime+0.01;[[1870,0.09],[2990,0.06],[4630,0.03],[6200,0.015]].forEach(([f,v])=>{const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+1)});clank(2)}catch(e){}}
-function clank(i){try{if(!audio)return;const t=audio.currentTime+0.01,len=0.14,buf=audio.createBuffer(1,Math.floor(audio.sampleRate*len),audio.sampleRate),d=buf.getChannelData(0);
-  for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,3);
-  const ns=audio.createBufferSource(),bp=audio.createBiquadFilter(),ng=audio.createGain();ns.buffer=buf;bp.type='bandpass';bp.frequency.value=1500+i*350;bp.Q.value=4;ng.gain.value=0.35;ns.connect(bp);bp.connect(ng);ng.connect(audio.destination);ns.start(t);
-  const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(120-i*12,t);o.frequency.exponentialRampToValueAtTime(48,t+0.18);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+0.25);
-  const m=audio.createOscillator(),mg=audio.createGain();m.type='triangle';m.frequency.value=2400+i*220;mg.gain.setValueAtTime(0.05,t);mg.gain.exponentialRampToValueAtTime(0.0001,t+0.35);m.connect(mg);mg.connect(audio.destination);m.start(t);m.stop(t+0.4)}catch(e){}}
-function sfxBus(){if(sfx&&sfx.a===audio)return sfx;const c=audio.createDynamicsCompressor();c.connect(audio.destination);const dry=audio.createGain();dry.gain.value=.85;dry.connect(c);
-  const len=Math.floor(audio.sampleRate*3.2),ir=audio.createBuffer(2,len,audio.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  const cv=audio.createConvolver();cv.buffer=ir;const rg=audio.createGain();rg.gain.value=.55;cv.connect(rg);rg.connect(dry);const wet=audio.createGain();wet.connect(dry);wet.connect(cv);return sfx={a:audio,dry,wet}}
-function sfxTone(type,f,t,dur,v,att,dest,f2){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
-function sfxNoise(t,dur,v,ft,ff,q,env,dest){const b=audio.createBuffer(1,Math.max(1,Math.floor(audio.sampleRate*dur)),audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*env(i/d.length);
-  const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=b;f.type=ft;f.frequency.value=ff;f.Q.value=q;g.gain.value=v;s.connect(f);f.connect(g);g.connect(dest);s.start(t);return f}
-function trailerHit(sw,mile){try{if(!audio)return;const B=sfxBus(),now=audio.currentTime+.02,h=now+sw;
-  sfxNoise(now,sw,.22,'highpass',5000,.5,x=>Math.pow(x,3),B.wet);
-  if(sw>.4){const ws=Math.max(now,h-.8),f=sfxNoise(ws,h-ws,.07,'bandpass',300,2.5,x=>Math.sin(Math.PI*x),B.wet);f.frequency.setValueAtTime(300,ws);f.frequency.exponentialRampToValueAtTime(2400,h)}
-  sfxTone('sine',62,h,1.5,.75,.01,B.dry,34);sfxNoise(h,.15,.3,'lowpass',300,.7,x=>Math.pow(1-x,3),B.dry);
-  sfxTone('sine',146.83,h,2.4,.06,.02,B.wet);sfxTone('sine',220,h,2.4,.03,.02,B.wet);sfxNoise(h,2,.05,'highpass',6000,.5,x=>Math.pow(1-x,2),B.wet);
-  if(mile)[1174.66,1479.98,1760,2349.32].forEach((f,i)=>sfxTone('sine',f,h+.5+i*.07,1.6,.02,.01,B.wet))}catch(e){}}
-function fanfare(m){m=m||1;try{if(!audio)return;const t=audio.currentTime+0.02,lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(audio.destination);
-  [[220,0],[277.18,0.07],[329.63,0.14],[440,0.21],[554.37,0.28]].forEach(([f,d])=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.value=f*m;
-    g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.05,t+d+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d+1.4);o.connect(g);g.connect(lp);o.start(t+d);o.stop(t+d+1.5)})}catch(e){}}
+
+
+
+
+
+
+
+
+
 function exHabits(L,from,to){const m={};Object.keys(L).sort().forEach(k=>{if(from&&k<from)return;if(to&&k>to)return;const l=L[k];if(!l||l.express||l.type!=='lift'||!['done','partial'].includes(l.status))return;
     (l.exercises||[]).forEach((e,i,a)=>{const w=(e.sets||[]).filter(s=>s.t!=='W'&&s.t!=='D');if(!w.length)return;const d=w.filter(s=>s.done).length,o=m[e.name]=m[e.name]||{n:e.name,sess:0,plan:0,done:0,skip:0,cut:0,tail:0};
       o.sess++;o.plan+=w.length;o.done+=d;if(d===0){o.skip++;if(i>=a.length-3)o.tail++}else if(d<w.length)o.cut++})});
@@ -2182,7 +2162,7 @@ function propHtml(p){return'<div class="prop"><div class="head"><b>'+esc(p.title
   '<div class="rotb"><button class="primary" data-prop="accepted" data-id="'+esc(p.id)+'">Yes, try it</button><button data-prop="declined" data-id="'+esc(p.id)+'">Not now</button></div></div>'}
 function renderProposals(){const P=propPending(),c=$('propcard'),el=$('c-prop');if(c)c.hidden=!P.length;if(el)el.innerHTML=P.map(propHtml).join('')}
 function weekSun(w){return addDays(START,(w-1)*7)}
-function chapterOpen(w){return dayDiff(today,addDays(weekSun(w),6))>=0}
+
 function latest(arr){return arr.length?arr[arr.length-1]:null}
 function liftE1(n){let b=0;Object.keys(logs).forEach(d=>{if(!['done','partial'].includes((logs[d]||{}).status))return;(logs[d].exercises||[]).forEach(e=>{if(e.name!==n)return;(e.sets||[]).forEach(s=>{if(s.t!=='W'&&s.done)b=Math.max(b,e1rm(s.kg,s.reps))})})});return b}
 function hackE1(){let b=0;Object.keys(logs).forEach(d=>(logs[d].exercises||[]).forEach(e=>{if(e.name!=='Hack squat')return;e.sets.forEach(s=>{if(s.t!=='W'&&s.done)b=Math.max(b,e1rm(s.kg,s.reps))})}));return b}
@@ -2230,7 +2210,7 @@ function recoveryOf(m,now){now=now||Date.now();const h=lastHit(m,now);if(!h)retu
     if(jt&&['sore','pain'].includes(fl[jt])&&hrs<72){state='recovering';why.push((jt==='knees'?'knees or calves':jt==='back'?'lower back':'right shoulder')+' '+fl[jt]+' after that session')}}
   const g=h.l.type==='lift'?ghostOf(h.l):null,rows=g?g.rows.filter(r=>h.exs.includes(r.name)):[];
   return{m,state,why,hrs:Math.round(hrs),sets:h.sets,date:h.date,title:h.l.title||'',near:h.near,fresh:h.fresh,exs:h.exs,perf:rows.length?{beat:rows.filter(r=>r.r>0).length,tie:rows.filter(r=>r.r===0).length,lost:rows.filter(r=>r.r<0).length}:null}}
-function weekSetsOf(m){const ws=iso(wkStart(today));let n=0;Object.keys(logs).filter(k=>k>=ws&&k<=iso(today)).forEach(k=>(logs[k].exercises||[]).forEach(e=>{const x=X[e.name];if(x&&x.m.includes(m))n+=wsets(e).length}));return n}
+
 function sets7(m){const lo=iso(addDays(today,-6));let n=0;Object.keys(logs).filter(k=>k>=lo&&k<=iso(today)).forEach(k=>{const l=logs[k];if(!['done','partial','in_progress'].includes(l.status))return;(l.exercises||[]).forEach(e=>{const x=X[e.name];if(x&&x.m.includes(m))n+=wsets(e).length})});return n}
 function recFlags(m,r,wk){const f=[],t=TARGET[m];
   if(t&&wk>Math.max(t[1]*1.25,t[1]+3))f.push('Above your range: '+wk+' sets in the last 7 days against a top of '+t[1]+'.');
@@ -2286,17 +2266,14 @@ function stRange(r){const t=today;if(r==='week'){const a=wkStart(t),n=dayDiff(t,
     return{a,b:t,pa,pb,cmp:'last month'}}
   let a=new Date(START);Object.keys(logs).forEach(k=>{const d=parse(k);if(d<a)a=d});return{a,b:t,pa:null,pb:null,cmp:''}}
 function stKg(kg){return kg>=1000?{n:(kg/1000).toFixed(kg>=100000?0:1),u:'t'}:{n:kg.toLocaleString(),u:'kg'}}
-function stHm(m){const h=Math.floor(m/60),mm=Math.round(m%60);return h?{n:h,u:'h'+(mm?' '+mm+'m':'')}:{n:mm,u:'min'}}
-function stDelta(c,p,fmt){if(p==null||!c)return'';if(!p)return'<em class="up">new</em>';const d=c-p,pc=Math.round(d/p*100);
-  if(Math.abs(pc)<1)return'<em>same as before</em>';return'<em class="'+(d>0?'up':'dn')+'">'+(d>0?'▲ ':'▼ ')+(fmt?fmt(Math.abs(d)):Math.abs(pc)+'%')+'</em>'}
+
+
 function stWeekTile(cls){const r=stRange('week'),c=stCalc(r.a,r.b),p=stCalc(r.pa,r.pb),k=stKg(c.kg);
   const pc=p.kg&&c.kg?Math.round((c.kg-p.kg)/p.kg*100):null;
   return'<div class="'+(cls||'kt')+' st-kt" aria-label="'+k.n+' '+(k.u==='t'?'tonnes':'kilograms')+' lifted this week"><b><span class="num">'+k.n+'</span><i>'+k.u+'</i></b><small>lifted this week'+(pc!=null&&Math.abs(pc)>=1?'<br><span class="'+(pc>0?'st-up':'st-dn')+'">'+(pc>0?'▲ ':'▼ ')+Math.abs(pc)+'% vs last</span>':'')+'</small></div>'}
-function stNext(v,L){for(const x of L)if(v<x)return x;return L[L.length-1]*2}
+
 function renderStats(){}   /* the Stats tab is shared/statsflow.js (26 Dec 2026) */
-function renderRewards(){const f=$('rwform');if(!f||f.contains(document.activeElement))return;
-  const ph={3:'New running socks',5:'New running shoes',7:'Sports massage',8:'Half-marathon race entry',9:'New Garmin strap'};
-  f.innerHTML=[2,3,4,5,6,7,8,9].map(l=>'<label for="rw'+l+'"><small>Level '+l+' · '+LVT[l-1]+'</small><input id="rw'+l+'" maxlength="60" value="'+esc(rewardFor(l))+'" placeholder="'+(ph[l]||'Your treat')+'"></label>').join('')+'<button type="submit" class="primary">Save rewards</button>'}
+
 function vo2Label(s){const d=parse(s);return short(d)+(d.getFullYear()!==today.getFullYear()?" '"+String(d.getFullYear()).slice(2):'')}
 function renderVo2(){if(window.vyVo2)window.vyVo2($('c-vo2'))}   /* 23 Dec 2026: the glow card, shared/voyage.js */
 function mvBaseKey(d){const b=planFor(d);return(b.type==='rest'||b.optional)?'S':b.key}
@@ -2313,7 +2290,7 @@ function mvWrite(d,nk,from,to,xw){const k=iso(d),o=logs[k]||{},bk=mvBaseKey(d),l
 function mvTell(text,moves){try{db.collection('requests').add({text,date:iso(today),status:'pending',createdAt:new Date().toISOString(),auto:true,kind:'move',moves}).catch(()=>{})}catch(e){}}
 function mvWeekApp(ws){return[...Array(7)].map((_,i)=>addDays(ws,i)).filter(x=>{const l=logs[iso(x)];return l&&l.movedBy==='app'})}
 function mvResetOk(ws){const A=mvWeekApp(ws);return A.length&&A.every(x=>{const l=logs[iso(x)];return!MV_DONE.includes(l.status)&&dayDiff(x,today)>=0})}
-function calStatus(i,d){if(CST[i.st])return[i.st,CST[i.st]];if(i.today&&i.p.type!=='rest')return['today','Today'];if(i.p.type==='rest'||i.p.optional)return['',''];return['',dayDiff(d,today)>0?'Planned':'']}
+
 /* a long reason stops at a whole sentence (or word), never in the middle of one */
 function cutSay(t,n){t=String(t||'').trim();if(t.length<=n)return t;const c=t.slice(0,n),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));return i>n*.45?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' ')).replace(/[,;: ]+$/,'')+'…'}
 function renderCal(){}function openCal(){}   /* the calendar itself is shared/calflow.js (26 Dec 2026) */
@@ -2434,7 +2411,7 @@ async function mvReset(){const ws=wkStart(CAL.anchor);if(!db||!mvResetOk(ws))ret
    day, not a miss, and Put back undoes it. Today works too, until the session is started. */
 function cxIs(d){const l=logs[iso(d)],p=effPlan(d);return!!(l&&l.cancelled&&p.cancelled&&dayDiff(d,today)>=0)}
 function cxCan(d){if(!db||cxIs(d)||!mvFree(d))return false;const p=effPlan(d);return p.type!=='rest'&&!p.optional&&!p.race}
-function cxShow(){setTimeout(()=>{const o=$('cxok');if(o){const n=o.closest('.in');if(n)n.scrollTop+=Math.max(0,o.getBoundingClientRect().bottom+14-n.getBoundingClientRect().bottom);try{o.querySelector('h4').focus({preventScroll:true})}catch(_){}}},40)}
+
 /* cancelled days come off the week's goal, so Home and the calendar say the same number */
 function cxCount(d){const ws=wkStart(d);let n=0;for(let i=0;i<7;i++){const x=addDays(ws,i),l=logs[iso(x)];if(!l)continue;if(l.cancelled&&effPlan(x).cancelled)n++;if(l.xw==='out')n++;if(l.xw==='in')n--}return n}
 function cxDone(d){CAL.mv=null;if(iso(d)===iso(sel)&&mode==='preview'){try{loadSession()}catch(e){}}renderAll(mode==='preview');if($('calsheet'))renderCal()}
@@ -2447,9 +2424,7 @@ async function cxRestore(k){if(!k||!db)return;const d=parse(k),o=logs[k];if(!o||
   try{if(keep)await db.doc('log/'+k).set(v);else await db.doc('log/'+k).delete()}catch(e){renderCal();toast('Couldn\'t put it back. Check your connection and try again');return}
   if(keep)logs[k]=v;else delete logs[k];const t=effPlan(d).title;mvTell('Put back in the app: '+t+' on '+mvLbl(d)+' is on again (the cancel was undone).',[{restore:k,title:t}]);
   cxDone(d);toast(t+' on '+mvLbl(d)+' is back on')}
-function cxConfirmHtml(){const d=parse(CAL.mv.src),t=effPlan(d).title;
-  return'<div class="mvok" id="cxok"><h4 tabindex="-1">Cancel '+esc(t)+' on '+esc(mvLbl(d))+'?</h4><p>It becomes a rest day and won\'t count as missed. You can put it back any time before the day is over.</p>'+
-    '<div class="row"><button type="button" class="primary" data-mv="cgo">Cancel this session</button><button type="button" data-mv="x">Keep it</button></div>'+(mvCanSrc(d)?'<button type="button" class="ghost" data-mv="cmove">Move it to another day instead</button>':'')+'</div>'}
+
 function mvRow(d,f){const m=CAL.mv;if(!m)return null;const k=iso(d);
   if(m.cx){if(k===m.src)return{cls:' mvsrc',chip:['mvgo','Selected']};if(cxIs(d))return{cls:'',chip:['mvgo','Put back']};return cxCan(d)?{cls:'',chip:['mvgo','Cancel']}:{cls:' off'}}
   if(!m.src)return mvCanSrc(d)?{cls:'',chip:['mvgo','Move']}:{cls:' off'};
@@ -2541,7 +2516,7 @@ function pushRefresh(t){try{if(typeof Notification==='undefined'||Notification.p
     if(!ns.length||ns.every(n=>norm(n.title)===norm(t.title)))return;ns.forEach(n=>{try{n.close()}catch(e){}});
     return reg.showNotification(t.title,{body:t.body,icon:'icon-192.png',tag:'morning',renotify:false,silent:true,data:{url:'./'}})})}).catch(()=>{})}catch(e){}}
 RENDER_EXTRA.push(()=>{clearTimeout(window.__psT);window.__psT=setTimeout(()=>{try{planSync()}catch(e){}},300)});
-function weekOutcome(w){const c=weekCounts(weekSun(w));return c.done>=weekGoal(weekSun(w))?'win':c.done>=3?'hold':'lose'}
+
 function mvFree(d){const k=iso(d),l=logs[k];if(weekOf(d)<1||(MV_LOCK&&k>=MV_LOCK)||(typeof MV_BLOCK==='function'&&MV_BLOCK(d))||dayDiff(d,today)<0)return false;if(MV_LOCK_CLASS&&l&&l.class)return false;if(l&&MV_DONE.includes(l.status))return false;if(cur&&cur.date===k&&cur.status==='in_progress')return false;return mvKey(d)!=null}
 function mvWarn(s,d){const ws=addDays(s<d?s:d,-1),K=[...Array(Math.abs(dayDiff(d,s))+3)].map((_,i)=>{const x=addDays(ws,i);return{x,k:mvKey(x)||'S'}});
   const a=K.findIndex(o=>iso(o.x)===iso(s)),b=K.findIndex(o=>iso(o.x)===iso(d));if(a<0||b<0)return[];const t=K[a].k;K[a].k=K[b].k;K[b].k=t;
@@ -2551,7 +2526,7 @@ function mvWarn(s,d){const ws=addDays(s<d?s:d,-1),K=[...Array(Math.abs(dayDiff(d
 function renderFeedback(){}   /* src/shared/pages.js */
 function addonHtml(){if(!cur||cur.key!=='C'||cur.express)return'';const A=addonList(),trio=A.length<ADDON.length,c=cur.checked||{},n=A.filter((_,i)=>c['addon-'+i]).length;
   return'<section class="card wu" id="addoncard"><div class="head"><h2>'+(trio?'After the cardio · core · 5 min':'After the cardio · core + grip · 15 min')+'</h2><span class="badge '+(n>=A.length?'done':'open')+'" id="addonbadge">'+n+'/'+A.length+'</span></div><p class="msg" style="margin:0">'+(trio?'Three core moves, about 5 minutes. Key in your best side plank so your coach can track it.':'Moved here from the lifting days so those finish by 8:00. Key in your best set for the timed and grip work so your coach can track it.')+'</p>'+A.map((x,i)=>tickRow(x,'addon-'+i,'data-chk',c['addon-'+i])+(x[3]?adlHtml(i,x[3]):'')).join('')+'</section>'}
-function rvHalf(x){return(Math.floor(x)||(x%1?'':'0'))+(x%1?'½':'')}
+
 function renderAll(full){RENDER_EXTRA.forEach(f=>{try{f()}catch(e){}});renderTop();renderGame();if(full||!readyBusy)renderReady();if(full)renderSession();renderReqs();try{renderInsights()}catch(e){}if(view==='prog')renderProgress()}
 /* Home (13 Dec 2026, his call: "Home is where we are the most"): the coach's swap recommendations for the session on
    screen, today or an upcoming day, up to two, each with Swap it in / Not now. Both apps. */
@@ -2582,14 +2557,7 @@ function cardioPreviewHtml(r){const row=PREVIEW_ROWS==='dose-right'?(a,b,c,d)=>'
 function rvT(T,w1){const o={...(T||{})};Object.keys(RV_DEFAULT_T).forEach(k=>{let v=o[k];if(v&&typeof v==='object')v=v.target;o[k]=typeof v==='number'&&isFinite(v)?v:RV_DEFAULT_T[k]});
   const n=[0,1,2,3].reduce((a,i)=>a+weekGoal(weekSun(w1+i)),0);if(n)o.workouts=Math.min(o.workouts,n);return o}
 function renderReview(){}   /* src/shared/pages.js */
-function mvConfirmHtml(){const m=CAL.mv,s=parse(m.src),d=parse(m.dst),ks=mvKey(s),kd=mvKey(d),ts=mvTitle(ks,s),td=mvTitle(kd,d),W=mvWarn(s,d);
-  const chk=[s,d].filter(isCheckDay)[0];
-  return'<div class="mvok" id="mvok"><h4 tabindex="-1">'+esc(ts)+' to '+esc(mvLbl(d))+'?</h4>'+
-    (kd==='S'?'<p>'+esc(mvLbl(s))+' becomes a rest day.</p>':'<p>'+esc(td)+' moves to '+esc(mvLbl(s))+'.</p>')+
-    (W.length?'<p class="w">Back to back: '+esc(W.join('; '))+'. Your plan keeps '+MV_APART+' apart so your legs recover.</p>':'')+
-    (chk?'<p class="n">The '+CHK_LBL+' check-in stays on '+esc(mvLbl(chk))+'.</p>':'')+
-    '<p class="n">Same exercises and weights. Your coach '+MV_COACH+'</p>'+
-    '<div class="row"><button type="button" class="primary" data-mv="go">'+(W.length?'Move anyway':'Move it')+'</button><button type="button" data-mv="back">Pick another day</button></div></div>'}
+
 function winData(status,g0,g1){
   const lift=cur.type==='lift',st=setsDone(),pr=cur.practice,stats=[],d=(cur.run&&cur.run.done)||{};
   if(lift){if(cur.durationMin)stats.push([cur.durationMin,'min']);stats.push([st.vol,'kg moved']);stats.push([st.d+'/'+st.t,'sets'])}
@@ -3631,7 +3599,7 @@ function phaseLook(c){if(!c||c.type==='rest'||!(c.week>=1))return null;
   const q=phaseWeek(c.week),P={str:['#ff3b5c','#ffa3b3','Strength','6–8 reps, 3-min rests'],hyp:['#5d8fac','#cdb6ff','Hypertrophy','8–12 reps, building size'],del:['#00d9a5','#8ff5da','Deload','half the sets, 10% lighter']}[q.p];if(!P)return null;
   const seg=q.p==='del'?'<i class="on w"></i>':[...Array(q.n)].map((_,i)=>'<i'+(i<q.i?' class="on"':'')+'></i>').join('');
   return{k:q.p,plate:P[0],pc:P[1],name:P[2],sub:q.p==='del'?'Recovery week':'Week '+q.i+' of '+q.n,seg,note:P[3]}}
-function phaseStrip(L){return'<div class="phs"><svg viewBox="0 0 32 32" style="color:'+L.plate+'" aria-hidden="true" focusable="false"><use href="#ph-pl"/></svg><span class="phn">'+esc(L.name)+'</span><span class="phd">'+esc(L.sub)+'</span>'+(L.seg?'<span class="phseg" aria-hidden="true">'+L.seg+'</span>':'')+'</div>'}
+
 const phaseOpen=L=>'<section class="hero'+(L?' ph ph-'+L.k+'" style="--pc:'+L.pc:'')+'">';   /* the block (e.g. Strength 2 of 3) is in the page header, not repeated on the card */
 function renderPreview(el){
   const future=sel>today,w=cur.week,isToday=dayDiff(sel,today)===0,ex=cur.exercises;
@@ -3952,10 +3920,7 @@ function forestSound(len){try{ensureAudio();if(!audio)return null;const now=audi
   const stop=now+len+.2;src.forEach(s=>{try{s.stop(stop)}catch(e){}});
   return()=>{try{const t=audio.currentTime;out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(.0001,t,.25);src.forEach(s=>{try{s.stop(t+1.2)}catch(e){}})}catch(e){}}}catch(e){return null}}
 /* a soft, slow chord under the goodnight scene */
-function chime(){try{ensureAudio();if(!audio)return;const now=audio.currentTime+0.05,out=audio.createGain();out.gain.value=0.9;out.connect(audio.destination);
-  [[130.81,0,0.03],[261.63,0.1,0.028],[329.63,0.35,0.024],[392,0.6,0.022],[493.88,0.85,0.018],[587.33,1.1,0.014]].forEach(([f,d,v])=>{
-    const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,now+d);
-    g.gain.exponentialRampToValueAtTime(v,now+d+0.9);g.gain.exponentialRampToValueAtTime(0.0001,now+d+6);o.connect(g);g.connect(out);o.start(now+d);o.stop(now+d+6.2)})}catch(e){}}
+
 
 /* workout done: what the finale shows, worked out at the moment of saving */
 /* finish screen extras for lifting days (his pick, 10 Nov): one-line story, volume vs last time, watch, PR detail, XP left */
@@ -4298,7 +4263,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
 
 /* ---------- shared helpers (weeks, weight, rewards) ---------- */
 let wts=[],rewards={};
-const hashN=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+
 const VO2P=[[39.7,50],[46.4,70],[50,80],[55.5,90]]; /* FRIEND registry 2022, men 30–39, treadmill */
 let vo2=[];
 
@@ -5094,48 +5059,7 @@ function arrange(){if(moved)return;const v=document.getElementById('view-prog');
 /* ---------- Log (18 Dec 2026, his ask: "the app doesn't allow me to key in waist circumference; one page where the user
    keys in everything apart from exercises, so it's easier to locate"). Both apps. The existing forms move here, so they
    save exactly as before; waist can now be logged any day; the morning numbers type into the same boxes as Home. ---------- */
-function buildLog(v,pt){if(document.getElementById('vylog'))return;
-  if(pt&&!pt.querySelector('[data-pt="log"]')){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.pt='log';b.setAttribute('aria-selected','false');b.textContent='Log';pt.appendChild(b)}
-  const L=document.createElement('section');L.id='vylog';L.className='p2wrap';L.dataset.pg='log';
-  const src=EL?'Google Health':'Garmin';
-  /* each tile: what it is, the last number and when, a little trend; tap it and it opens into a big entry box with − and + */
-  const T=[['wt','Weight','kg','','a','<div class="lgin"></div>','On waking, before food.'],
-    ['waist','Waist','cm','','b','<form id="vyl-waist" novalidate><div class="lgin"><input id="vyl-waistin" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="cm" aria-label="Waist in cm"></div><button type="submit" class="lgsave">Log waist</button></form><p class="msg" id="vyl-waistmsg" role="status"></p>','Relaxed, after breathing out, tape level at your belly button. Any day.'],
-    ['vo2','VO2 max','','','w','<div class="lgin"></div>',EL?'From Google Health: Cardio fitness.':'Your Garmin fills this in when it changes.'],
-    ['hrv','HRV','ms','','b','<div class="lgin"><input id="vyl-hrv" type="number" inputmode="numeric" min="5" max="250" data-to="g-hrv" placeholder="ms" aria-label="HRV this morning"></div><p class="msg" id="vyl-hmsg"></p>','This morning, from '+src+'. Saves as you type.'],
-    ['rhr','Resting HR','bpm','','a','<div class="lgin"><input id="vyl-rhr" type="number" inputmode="numeric" min="25" max="130" data-to="g-restingHR" placeholder="bpm" aria-label="Resting heart rate this morning"></div><p class="msg" id="vyl-rmsg"></p>','This morning, from '+src+'. Saves as you type.']];
-  L.innerHTML='<div class="vy"><div class="vyc glow lghead"><div class="vyverd" style="font-size:30px;margin:0"><span class="v">Log</span> <span class="w">your numbers</span></div><p class="vyp" style="font-size:13px">Tap a tile to add today’s number. Each one saves on its own.</p></div>'+
-    '<div class="lggrid">'+T.map(t=>'<div class="lgt '+t[4]+'" id="lgt-'+t[0]+'"><button type="button" class="lgh" aria-expanded="false" aria-controls="lgp-'+t[0]+'"><span class="lgi" aria-hidden="true">'+t[3]+'</span><span class="lgl">'+t[1]+'</span><span class="lgv" id="lgv-'+t[0]+'">—</span><span class="lgw" id="lgw-'+t[0]+'">not logged yet</span><span class="lgs" id="lgs-'+t[0]+'"></span></button>'+
-      '<div class="lgp" id="lgp-'+t[0]+'" hidden>'+t[5]+'<p class="lgn">'+E(t[6])+'</p></div></div>').join('')+'</div><div id="vyl-chk"></div></div>';
-  v.appendChild(L);
-  /* the existing weight and VO2 forms move in, so they save exactly as before */
-  const wi=document.getElementById('wtin'),vi=document.getElementById('vo2in');if(wi)wi.placeholder='kg';if(vi)vi.placeholder='e.g. 45';
-  const put2=(f,m,id)=>{const F=document.getElementById(f),M=document.getElementById(m),P=document.querySelector('#lgp-'+id+' .lgin');if(F&&P){P.after(F);F.querySelectorAll('small').forEach(x=>x.remove());const inp=F.querySelector('input'),lab=F.querySelector('label');if(inp&&P){P.appendChild(inp);if(lab)lab.remove()}const b=F.querySelector('button');if(b)b.className='lgsave';F.prepend(P)}if(M&&F)F.after(M)};
-  put2('wtform','wtmsg','wt');put2('vo2form','vo2msg','vo2');
-  const wc=document.getElementById('wtcard');if(wc)wc.classList.add('vy-off');
-  const ck=document.getElementById('chkcard');if(ck){ck.dataset.pg='log';v.appendChild(ck)}
-  /* − and + either side of every box */
-  L.querySelectorAll('.lgin').forEach(w=>{const i=w.querySelector('input');if(!i||w.querySelector('.lgst'))return;const st=+i.step||1;
-    const mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.className='lgst';b.textContent=t;b.setAttribute('aria-label',(d<0?'Less':'More'));
-      b.onclick=()=>{let x=parseFloat(i.value);if(!isFinite(x))x=parseFloat(i.dataset.last||'')||parseFloat(i.min)||0;x=Math.round((x+d*st)*100)/100;i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))};return b};
-    w.prepend(mk('−',-1));w.appendChild(mk('+',1))});
-  L.querySelectorAll('.lgh').forEach(h=>h.onclick=()=>{const t=h.parentElement,p=t.querySelector('.lgp'),open=h.getAttribute('aria-expanded')!=='true';
-    L.querySelectorAll('.lgt').forEach(o=>{if(o!==t){o.classList.remove('open');o.querySelector('.lgh').setAttribute('aria-expanded','false');o.querySelector('.lgp').hidden=true}});
-    t.classList.toggle('open',open);h.setAttribute('aria-expanded',String(open));p.hidden=!open;if(open){const i=p.querySelector('input');if(i){if(!i.value&&i.dataset.last)i.value=i.dataset.last;setTimeout(()=>{try{i.focus({preventScroll:true});t.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}}});
-  /* waist on any day: tests/waist-<date> {date, waist}; the waist tile, the Body graph and the check-in table read it */
-  document.getElementById('vyl-waist').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('vyl-waistmsg'),x=Math.round(+document.getElementById('vyl-waistin').value*2)/2;m.className='msg';
-    if(!(x>=40&&x<=200)){m.className='msg err';m.textContent='Waist should be in cm, between 40 and 200.';return}
-    if(typeof db==='undefined'||!db){m.className='msg err';m.textContent='Couldn\'t save. Try again.';return}
-    const k=K(today),d={date:k,waist:x,at:new Date().toISOString()};
-    try{await db.doc('tests/waist-'+k).set(d);if(typeof tests!=='undefined'){const i=tests.findIndex(t=>t.id==='waist-'+k);const row={id:'waist-'+k,...d};if(i>=0)tests[i]=row;else tests.push(row)}
-      m.textContent='Saved: '+x+' cm today.';document.getElementById('vyl-waistin').value='';try{renderLongevity()}catch(_){}try{renderP2()}catch(_){}renderLog()}
-    catch(err){m.className='msg err';m.textContent='Couldn\'t save. Try again.'}});
-  /* morning numbers: typed into the same boxes as Home's "How do you feel?", so they save the same way (today only) */
-  L.querySelectorAll('[data-to]').forEach(i=>i.addEventListener('input',()=>{const msg=document.getElementById(i.id==='vyl-hrv'?'vyl-hmsg':'vyl-rmsg');
-    try{if(typeof sel!=='undefined'&&K(sel)!==K(today)){msg.textContent='Go back to today on Home first, then type it here.';return}}catch(_){}
-    const t=document.getElementById(i.dataset.to);if(!t)return;t.value=i.value;t.dispatchEvent(new Event('input',{bubbles:true}));msg.textContent=i.value?'Saved for this morning.':'';setTimeout(renderLog,50)}));
-  ['wtform','vo2form'].forEach(f=>{const F=document.getElementById(f);if(F)F.addEventListener('submit',()=>setTimeout(renderLog,400))});
-  renderLog()}
+
 function ago2(k){const n=dayDiff(today,D(k));return n<=0?'today':n===1?'yesterday':n<14?n+' days ago':Math.round(n/7)+' weeks ago'}
 function renderLog(){const L=document.getElementById('vylog');if(!L)return;
   const W=(typeof wts!=='undefined'?wts:[]).filter(w=>w&&+w.kg>0).slice().sort((a,b)=>a.date<b.date?-1:1),
@@ -5627,7 +5551,7 @@ let odySample=null,odyOn=false,odyBusy=null,odyLoaded=null;let odyBrain=null,ody
 const odyK=()=>iso(today);
 const odyEsc=s=>esc(s);
 function twOps(k){const t=ODY.tw[k];return t&&Array.isArray(t.ops)?t.ops:[]}
-function odyX(n){return X[n]||null}
+
 function odyName(raw){const n=String(raw||'').trim();if(!n)throw new Error('Which exercise?');
   if(ODY_BANNED_RE.test(n)&&!X[n])throw new Error(n+' is off his list (no back squats or heavy deadlifts). Pick from his exercise list.');
   const hit=Object.keys(X).find(k=>k.toLowerCase()===n.toLowerCase())||Object.keys(X).find(k=>k.toLowerCase().replace(/[^a-z0-9]/g,'')===n.toLowerCase().replace(/[^a-z0-9]/g,''));
@@ -6896,7 +6820,7 @@ try{
        personal bests are in Strength → Best per lift; "Data this week" went when Garmin made the numbers automatic;
        the easy-run card only shows once there is an easy run to judge (the empty note is on Easy cardio heart rate) */
     s.remove();   /* 22 Dec 2026 (his call): the week split repeats Overview, weekly load is a glow card on Recovery */}
-  function easyIf(){const x=easy();return /No easy runs with heart rate/.test(x)?'':x}
+  
   const rp=renderProgress;renderProgress=function(){const r=rp.apply(this,arguments);try{render()}catch(e){}return r};
 
   /* effort 1–10 on the "How did it go?" screen */
