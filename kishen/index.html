@@ -13,7 +13,7 @@ body.fl-home .hero .kspark polyline{filter:drop-shadow(0 0 5px #f0b55c) drop-sha
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'a29a804060', seen: 'a29a804060', away: 0 };
+  const U = window.__upd = { mine: 'b79959475f', seen: 'b79959475f', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -7619,7 +7619,7 @@ const css=`
 .cf .cftop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.cf .cftop h1{font-size:clamp(34px,11.4vw,46px);text-transform:none;white-space:nowrap}.cf .cfar{display:flex;gap:8px;flex:none}.cf .cfar button{width:46px;height:46px;border-radius:50%;background:var(--kcard,var(--card));text-align:center;font-size:20px}
 .cf .cfsub{margin-top:5px;font-size:15px;line-height:1.35}.cf .cfsub button{text-decoration:underline;text-underline-offset:3px;font-weight:700;min-height:32px;padding:0 4px;margin-left:6px}
 .cf .cfph{margin-top:5px;font-size:14px;line-height:1.35;display:flex;flex-wrap:wrap;gap:0 8px}
-.ph{font-weight:700;white-space:nowrap}.ph:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:currentColor;box-shadow:0 0 9px currentColor;vertical-align:.5px}.ph.hyp{color:var(--ph-hyp)}.ph.str{color:var(--ph-str)}.ph.del{color:var(--ph-del)}.ph.oth{color:var(--muted)}
+:is(b,span).ph{font-weight:700;white-space:nowrap}:is(b,span).ph:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:currentColor;box-shadow:0 0 9px currentColor;vertical-align:.5px}:is(b,span).ph.hyp{color:var(--ph-hyp)}:is(b,span).ph.str{color:var(--ph-str)}:is(b,span).ph.del{color:var(--ph-del)}:is(b,span).ph.oth{color:var(--muted)}
 .cf .wk{position:relative}.cf .wk>svg{position:absolute;left:0;top:0;width:158px;overflow:visible;pointer-events:none}.cf .wk h2{position:absolute;left:158px;right:8px;top:14px;font:600 14px/1.35 var(--body);color:var(--muted);white-space:nowrap;text-transform:none;letter-spacing:0}.cf .wk h2 .ph{display:block;margin-top:2px}
 .cf .d{position:absolute;left:0;right:0;display:block}.cf .d .cdt{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:46px;text-align:center;font-size:13px;font-weight:600;color:var(--cft)}.cf .d .cdt b{display:block;font:800 25px/1 var(--display);color:var(--cft)}
 .cf .d .tx{position:absolute;left:158px;right:12px;top:50%;transform:translateY(-50%);text-align:left}.cf .d .tx>*{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cft)}.cf .d .tx>b{font-size:16px;font-weight:500;color:var(--muted)}.cf .d.x .tx>b{font:800 28px/1.1 var(--display);color:var(--fg);padding-bottom:1px}.cf .d.p .tx>b{color:var(--ph-hyp)}.cf .d.now .tx>b,.cf .d.now .cdt,.cf .d.now .cdt b{color:var(--fg);font-weight:700}.cf .d.now.x .tx>b{font-weight:800}.cf .d .tx .pb{color:var(--cfpb);font-weight:700}.cf .d .tx .bad{color:var(--muted)}
