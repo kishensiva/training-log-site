@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'a772a242dd', seen: 'a772a242dd', away: 0 };
+  const U = window.__upd = { mine: '5f483464ee', seen: '5f483464ee', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -6270,6 +6270,102 @@ window.AK={reloadRules:()=>{AK_RULES=null},open:()=>odyOpen(),send:t=>odySend(t)
   try{const _rs=renderSession;renderSession=function(){const r=_rs.apply(this,arguments);try{setTimeout(place,0)}catch(e){}return r}}catch(e){}
   setTimeout(place,500);
 })();
+/* ---------- Build your own workout (28 Dec 2026, his ask after seeing Pathlete's "generate workout"). Both apps. ----------
+   Muscles, gear and minutes in, one session for today out. It is stored as one tweak, {op:'build', title, items:[{name,sets}]}, in tweaks/<today>, so
+   every screen that reads dayNow/effPlan shows it. The day's own session is untouched: "Go back" removes the tweak and puts back what was there.
+   His rules: nothing on pause is picked (he can still add it himself), and no weights are filled in. */
+const WB_POOL={
+ gym:{Chest:['Machine chest press','Cable fly','Incline machine press','Pec deck fly','DB bench press','Incline DB press'],
+  Back:['Seated cable row','Neutral-grip pulldown','Chest-supported row','Lat pulldown','Cable straight-arm pulldown','DB pullover'],
+  Shoulders:['Machine shoulder press','Cable lateral raise','Reverse pec deck','Cable rear-delt fly','DB lateral raise'],
+  Biceps:['Cable curl','DB hammer curl','Incline DB curl','Cable rope hammer curl'],Triceps:['Cable triceps pushdown','Overhead cable triceps extension','Single-arm cable pushdown','Overhead DB extension'],
+  Quads:['Leg press','Leg extension','Hack squat','Smith split squat'],Hamstrings:['Hamstring curl','45° back extension','DB Romanian deadlift','Cable pull-through'],
+  Glutes:['Hip thrust','Hip abduction machine','Cable kickback','Cable pull-through'],Calves:['Smith calf raise','Leg press calf raise','Seated calf raise'],
+  Core:['Cable crunch','Pallof press','Dead bug','Cable woodchop','Plank','Reverse crunch']},
+ db:{Chest:['DB bench press','DB fly','Incline DB press','DB floor press','Push-up'],Back:['One-arm DB row','DB pullover','Chest-supported row'],
+  Shoulders:['Seated DB shoulder press','DB lateral raise','DB rear-delt fly'],Biceps:['DB hammer curl','Incline DB curl'],Triceps:['Overhead DB extension','DB lying triceps extension','Diamond push-up'],
+  Quads:['Goblet squat','DB step-up','DB reverse lunge','Heel-elevated goblet squat'],Hamstrings:['DB Romanian deadlift','Single-leg DB RDL','Assisted Nordic curl'],Glutes:['Weighted glute bridge','DB reverse lunge','Sumo DB deadlift'],
+  Calves:['Single-leg DB calf raise','Seated DB calf raise','Stair calf raise'],Core:['Dead bug','Plank','Reverse crunch','Side plank','Hollow hold']},
+ home:{Chest:['Push-up','Close-grip push-up'],Triceps:['Diamond push-up','Bench dip'],Quads:['Step-down','Wall sit','Sissy squat'],Hamstrings:['Assisted Nordic curl'],Calves:['Stair calf raise'],
+  Core:['Dead bug','Plank','Reverse crunch','Side plank','Hollow hold']}};
+const WB_M=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Core'],WB_W=[['gym','Full gym'],['db','Dumbbells'],['home','No equipment']],WB_T=[20,30,45,60];
+const wbHer=typeof akOps==='function',wbOps=k=>wbHer?akOps(k):twOps(k);
+function wbOf(k){return wbOps(k).filter(o=>o&&o.op==='build'&&Array.isArray(o.items)&&o.items.length).pop()||null}
+/* a curl by any name is a curl: when curls are on pause, so are the ones the list doesn't spell out */
+function wbOff(n){if(typeof oaWhy!=='function')return'';return oaWhy(n)||(/curl/i.test(n)&&(X[n]||{}).m&&X[n].m[0]==='Biceps'?oaWhy('Cable curl')||oaWhy('Hammer curl'):'')}
+const wbList=(m,w)=>(WB_POOL[w][m]||[]).filter(n=>X[n]&&!wbOff(n));
+const wbCost=(n,s)=>s*(((X[n]||{}).rest||60)+40);
+/* the time Home will show: the real session, warm-up sets included */
+function wbMins(L){const k=iso(today),M=wbHer?AKT:ODY.tw,t0=M[k];M[k]={date:k,ops:[{op:'build',title:'x',items:L}]};try{const s=buildSession(today);return Math.round((s.exercises||[]).reduce((a,e)=>a+e.sets.length*(((X[e.name]||{}).rest||60)+40),0)/300)*5+8}catch(e){return Math.round(L.reduce((a,i)=>a+wbCost(i.name,i.sets),0)/300)*5+8}finally{if(t0)M[k]=t0;else delete M[k]}}
+/* turns round the muscles, one exercise each, until the minutes are used; the first mix takes the first choices, "Another mix" moves along each list */
+function wbMake(st,mix){const big=['Quads','Glutes','Hamstrings','Chest','Back','Shoulders','Calves','Triceps','Biceps','Core'],ms=big.filter(m=>st.m.has(m)),sets=st.t<=20||light(weekOf(today))?2:3,cap=(st.t-7)*60,out=[];let used=0;
+  for(let r=0;r<6;r++)ms.forEach(m=>{const L=wbList(m,st.w).filter(n=>!out.some(o=>o.name===n)),all=wbList(m,st.w);if(r>=all.length||!L.length)return;const n=all.map((_,i)=>all[(r+mix+i)%all.length]).find(x=>L.includes(x)),c=wbCost(n,sets);
+    if(out.length&&used+c>cap)return;used+=c;out.push({name:n,sets,m})});
+  const at=o=>(o.m==='Core'?2:isComp(o.name)?0:1);const ord=()=>out.map((o,i)=>[o,i]).sort((a,b)=>at(a[0])-at(b[0])||a[1]-b[1]).map(x=>x[0]);
+  while(out.length>1&&wbMins(ord())>st.t+3)out.pop();if(out.length===1)while(out[0].sets>1&&wbMins(out)>st.t+3)out[0].sets--;return ord()}
+const wbTitle=ms=>{const L=WB_M.filter(m=>ms.has(m)),s=(...a)=>a.length===L.length&&a.every(x=>L.includes(x)),leg=['Quads','Hamstrings','Glutes','Calves'];if(L.length===1)return L[0];if(L.length===2)return L[0]+' and '+L[1].toLowerCase();
+  if(s('Biceps','Triceps'))return'Arms';if(L.every(m=>leg.includes(m)))return'Legs';if(L.every(m=>!leg.includes(m)&&m!=='Core'))return'Upper body';if(L.every(m=>leg.includes(m)||m==='Core'))return'Legs and core';return L.some(m=>leg.includes(m))?'Full body':'Upper body and core'};
+/* the day itself */
+{const ep=effPlan;effPlan=function(d,L){const p=ep.apply(this,arguments);if((L&&L!==logs)||!p||p.pre||p.travel)return p;const b=wbOf(iso(d));if(!b)return p;const ex=b.items.filter(i=>X[i.name]).map(i=>({name:i.name,sets:Math.max(1,Math.min(6,+i.sets||3))}));
+  return ex.length?{key:'Y',type:'lift',title:b.title||'Your workout',ex,checks:[],built:true,instead:p.type==='rest'?'':p.title}:p}}
+{const bs=buildSession;buildSession=function(d){const k=iso(d);if(!wbOf(k))return bs.apply(this,arguments);const c0=coach,l0=logs[k],r=(l0||{}).readiness;
+  /* he built it, so it's his call: neither the coach's list nor a Trim or Recovery verdict changes it */
+  try{if(coach&&coach.date===k)coach=null;if(r)logs[k]={...l0,readiness:{...r,verdict:'go',override:'go'}};return bs.apply(this,arguments)}finally{coach=c0;if(r)logs[k]=l0}}}
+{const bo=bodyOf;bodyOf=function(c){const b=bo.apply(this,arguments);if(b&&b.key==='Y'){['hostKey','movedFrom','freePick','madeUp'].forEach(f=>delete b[f])}return b}}   /* never counts as the session it replaced */
+{const wl=warmList;warmList=function(){if(!cur||cur.key!=='Y')return wl.apply(this,arguments);const M=((cur.exercises)||[]).map(e=>((X[e.name]||{}).m||[])[0]),leg=M.some(m=>['Quads','Hamstrings','Glutes','Calves'].includes(m)),up=M.some(m=>['Chest','Back','Shoulders','Biceps','Triceps'].includes(m));
+  return[['March on the spot, a bike or a brisk walk','3 min','Raises your temperature so the first set feels easier.']].concat(leg?[['Bodyweight squats','10, slow','Wakes up your knees and hips.'],['Leg swings','10 per side','Loosens your hips.']]:[],up?[['Arm circles','10 each way','Gets your shoulders moving before they carry weight.'],['Push-ups against a wall','10, easy','Warms your chest, shoulders and elbows.']]:[],!leg&&!up?[['Cat-cow','6 slow reps','Wakes your back up before core work.']]:[])}}
+if(typeof freePicked==='function'){const fp=freePicked;freePicked=function(d){return wbOf(iso(d))?false:fp.apply(this,arguments)}}
+(function(){
+const st=document.createElement('style');st.textContent=`.wb.uxsh{z-index:63;max-height:92dvh;overflow-y:auto;gap:0;overscroll-behavior:contain}.wbd.uxdim{z-index:62}.wb h2{margin:12px 0 0}.wb h3{margin:20px 0 10px;font:600 15px var(--body,inherit);color:var(--muted);text-transform:none;letter-spacing:0}
+.wb .cs{display:flex;flex-wrap:wrap;gap:8px}.wb .cs button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--soft);color:var(--fg);font:600 15px var(--body,inherit);box-shadow:none;text-transform:none;letter-spacing:0}.wb .cs button[aria-pressed=true]{background:var(--fg);color:var(--bg);box-shadow:0 0 22px -6px var(--p2a,var(--accent))}.wb .cs button:disabled{opacity:.38}
+.wb .no{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.wb .li{margin:22px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}.wb .lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.wb .lh b{font:800 23px/1.1 var(--display)}.wb .lh span{color:var(--muted);font-size:14px;white-space:nowrap}
+.wb .ro{display:flex;align-items:center;gap:12px;min-height:58px}.wb .ro div{flex:1;min-width:0}.wb .ro b{display:block;font-weight:600;font-size:16px;line-height:1.3}.wb .ro small{color:var(--muted);font-size:14px}.wb .ro button,.wb .mx{min-height:44px;padding:0 4px;background:none;border:0;box-shadow:none;color:var(--fg);font:600 15px var(--body,inherit);text-decoration:underline;text-underline-offset:4px;text-transform:none;letter-spacing:0}
+.wb .go{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));background:var(--card);padding:10px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:8px}.wb .go .primary{width:100%;margin:0}.wb .go .primary:disabled{opacity:.45}`;document.head.appendChild(st);
+const dim=document.createElement('div');dim.className='uxdim wbd';const S=document.createElement('div');S.className='uxsh wb';S.id='wbsheet';S.tabIndex=-1;S.setAttribute('role','dialog');S.setAttribute('aria-modal','true');S.setAttribute('aria-label','Build a workout');document.body.append(dim,S);
+let s={m:new Set(),w:'gym',t:30},mix=0,L=[],back=null,busy=false;const PK='wbPick';
+const save=()=>{try{localStorage.setItem(PK,JSON.stringify({w:s.w,t:s.t}))}catch(e){}};
+const yday=()=>{const l=logs[iso(addDays(today,-1))]||{},h={};if(!['done','partial'].includes(l.status))return[];(l.exercises||[]).forEach(e=>{if((e.sets||[]).some(z=>z.done))((X[e.name]||{}).m||[]).slice(0,1).forEach(m=>h[m]=1)});return[...s.m].filter(m=>h[m])};
+const words=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function make(){L=wbMake(s,mix)}
+function alts(o){return wbList(o.m,s.w).filter(n=>!L.some(x=>x.name===n))}
+function draw(){const chip=(k,v,t,on,dis)=>'<button type="button" data-wb="'+k+'" data-v="'+esc(v)+'" aria-pressed="'+on+'"'+(dis?' disabled':'')+'>'+esc(t)+'</button>',none=WB_M.filter(m=>!wbList(m,s.w).length),ps=none.filter(m=>(WB_POOL[s.w][m]||[]).length),ng=none.filter(m=>!ps.includes(m)),y=yday(),top=S.scrollTop,
+    why=ps.length?wbOff((WB_POOL[s.w][ps[0]]||[])[0]):'',p=(()=>{try{return planNow()}catch(e){return''}})();
+  S.innerHTML='<div class="hd"></div><h2>Build a workout</h2><h3>Muscles</h3><div class="cs">'+WB_M.map(m=>chip('m',m,m,s.m.has(m),none.includes(m))).join('')+'</div>'+
+    (ps.length?'<p class="no">'+esc(words(ps))+(ps.length>1||!/^(Chest|Back|Core)$/.test(ps[0])?' are':' is')+' left out: on pause for your '+esc(why)+'. You can still add an exercise once you start.</p>':'')+(ng.length?'<p class="no">'+esc(words(ng))+(ng.length>1||!/^(Chest|Back|Core)$/.test(ng[0])?' need':' needs')+' equipment.</p>':'')+
+    (y.length?'<p class="no">You trained '+esc(words(y.map(m=>m.toLowerCase())))+' yesterday. Your call.</p>':'')+
+    '<h3>Where</h3><div class="cs">'+WB_W.map(([k,t])=>chip('w',k,t,s.w===k)).join('')+'</div><h3>Time</h3><div class="cs">'+WB_T.map(t=>chip('t',t,t+' min',s.t===t)).join('')+'</div>'+
+    (L.length?'<div class="li"><div class="lh"><b>'+esc(wbTitle(s.m))+'</b><span>'+L.length+(L.length===1?' exercise':' exercises')+', about '+wbMins(L)+' min</span></div>'+L.map((o,i)=>{const x=X[o.name];return'<div class="ro"><div><b>'+esc(o.name)+'</b><small>'+o.sets+' × '+x.lo+(x.hi>x.lo?'–'+x.hi:'')+(x.unit==='s'?' s':'')+(wbHas(o.name)?'':', new to you')+'</small></div>'+(alts(o).length?'<button type="button" data-wb="s" data-v="'+i+'" aria-label="Swap '+esc(o.name)+'">Swap</button>':'')+'</div>'}).join('')+'<button type="button" class="mx" data-wb="x">Another mix</button>'+
+      (p?'<p class="no">It takes the place of '+esc(p)+' today. You can go back to that any time before you start.</p>':'')+'</div>':'')+
+    '<div class="go"><button type="button" class="primary" data-wb="go"'+(L.length?'':' disabled')+'>'+(L.length?'Use this today':'Pick at least one muscle')+'</button></div>';S.scrollTop=top}
+const wbHas=n=>{try{return history(n,iso(today)).length>0}catch(e){return true}};
+const planNow=()=>{const b=wbOf(iso(today));if(b)return'';const p=effPlan(today);return p&&p.type!=='rest'?p.title.replace(/ · Express$/,''):''};
+const can=()=>!['in_progress','done','partial','skipped','recovery'].includes((logs[iso(today)]||{}).status)&&!(cur&&cur.practice)&&iso(sel)===iso(today);
+function open(){if(!can()){toast('Today\'s workout has already started');return}try{const o=JSON.parse(localStorage.getItem(PK)||'null');if(o&&WB_POOL[o.w]&&WB_T.includes(o.t)){s.w=o.w;s.t=o.t}}catch(e){}s.m=new Set();mix=0;L=[];draw();back=document.activeElement;S.classList.remove('off');void S.offsetWidth;S.classList.add('on');dim.classList.add('on');S.scrollTop=0;setTimeout(()=>{try{S.focus({preventScroll:true})}catch(e){}},60)}
+function close(){S.classList.remove('on');S.classList.add('off');dim.classList.remove('on');try{if(back&&document.contains(back))back.focus({preventScroll:true})}catch(e){}}
+dim.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&S.classList.contains('on'))close()});
+const put=(k,en)=>wbHer?akTw(k,en):twWrite(k,en),docOf=k=>wbHer?AKT[k]:ODY.tw[k];
+const tell=(text,k)=>{try{if(db)db.collection('requests').add({text,date:k,status:'pending',createdAt:new Date().toISOString(),auto:true,kind:'build'}).catch(()=>{})}catch(e){}};
+const paint=()=>{try{localStorage.removeItem('draft-'+iso(today))}catch(e){}loadSession();mode='preview';renderAll(true);try{if($('calsheet'))renderCal()}catch(e){}};
+async function use(){if(busy||!L.length)return;if(!can()){close();toast('Today\'s workout has already started');return}busy=true;const k=iso(today),t=wbTitle(s.m),p=planNow(),t0=docOf(k),old=((t0&&t0.entries)||[]),was=old.find(e=>e.build),prev=was?was.prev||[]:old;
+  try{await put(k,[{id:'wb'+Date.now().toString(36),at:new Date().toISOString(),by:'app',build:true,summary:'Built '+t+' in the app',prev,ops:[{op:'build',title:t,where:s.w,mins:s.t,items:L.map(o=>({name:o.name,sets:o.sets}))}]}])}catch(e){busy=false;toast('Couldn\'t save that. Check your connection and try again');return}
+  busy=false;tell('Built in the app for today: '+t+' ('+L.map(o=>o.name+' '+o.sets+' sets').join(', ')+')'+(p?', in place of '+p+', which is not done':'')+'. Please match the calendar event.',k);close();paint();toast(t+' is today\'s workout');try{scrollTo({top:0,behavior:'smooth'})}catch(e){}}
+async function undo(){if(busy)return;const k=iso(today);if(['in_progress','done','partial'].includes((logs[k]||{}).status))return;busy=true;const e=((docOf(k)||{}).entries||[]).find(x=>x.build);
+  try{await put(k,(e&&e.prev)||[])}catch(_){busy=false;toast('Couldn\'t save that. Check your connection and try again');return}busy=false;paint();const p=planNow();tell('Went back to the plan for today'+(p?': '+p:'')+'. Please match the calendar event.',k);toast(p?'Back to '+p:'Back to your free day')}
+S.addEventListener('click',e=>{const b=e.target.closest('[data-wb]');if(!b)return;const k=b.dataset.wb,v=b.dataset.v;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+  if(k==='go'){use();return}if(k==='m'){s.m.has(v)?s.m.delete(v):s.m.add(v);mix=0}else if(k==='w'){s.w=v;mix=0;WB_M.forEach(m=>{if(!wbList(m,v).length)s.m.delete(m)});save()}else if(k==='t'){s.t=+v;mix=0;save()}else if(k==='x')mix++;
+  else if(k==='s'){const o=L[+v],A=wbList(o.m,s.w),i=A.indexOf(o.name),n=A.map((_,j)=>A[(i+1+j)%A.length]).find(x=>!L.some(q=>q.name===x));if(n)L[+v]={...o,name:n};draw();return}
+  if(k==='x'){const a=L.map(o=>o.name).join();for(let i=0;i<5;i++){make();if(L.map(o=>o.name).join()!==a)break;mix++}}else make();draw()});
+/* where it shows: a row in Other options, a card on free and rest days, and the words on the session it made */
+const icon='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+window.wbRow=()=>can()?'<button type="button" class="uxrow" data-uxo="build"><span class="ic" aria-hidden="true">'+icon+'</span><span class="tx">Build a workout<small>Pick muscles, equipment and time</small></span></button>':'';
+window.wbOpen=open;
+function dress(){const el=$('session');if(!el||!cur||mode!=='preview'||!can())return;const b=wbOf(iso(today));
+  if(b&&cur.key==='Y'){const at=el.querySelector('#startW');if(!at||el.querySelector('.wbb'))return;const p=(()=>{const D=docOf(iso(today)),h=D.ops;D.ops=(((D.entries||[]).find(e=>e.build)||{}).prev||[]).flatMap(e=>e.ops||[]);try{const q=effPlan(today);return q&&q.type!=='rest'?q.title.replace(/ · Express$/,''):''}finally{D.ops=h}})(),h=document.createElement('div');h.className='hb wbb';h.textContent=p?'You built this one. '+p+' isn\'t done: move it in the calendar if you still want it this week.':'You built this one for your free day.';
+    const u=document.createElement('button');u.type='button';u.className='fullbk';u.textContent=p?'Go back to '+p:'Go back to the free day';u.onclick=undo;h.appendChild(u);(at.closest('.startrow,.uxstart')||at).insertAdjacentElement('beforebegin',h);return}
+  if(cur.type==='rest'&&!cur.recoverOf&&!el.querySelector('.wbc')&&!((cur.plan||{}).pre||(cur.plan||{}).travel)){const c=document.createElement('button');c.type='button';c.className='addopt wbc';c.innerHTML='<b>Build your own</b><small>Pick muscles, equipment and time</small>';c.onclick=open;
+    const f=el.querySelector('.freeopts'),d=el.querySelector('#saveRest');if(f)f.appendChild(c);else if(d)d.insertAdjacentElement('beforebegin',c)}}
+{const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);try{dress()}catch(e){}return r}}
+})();
 /* ---------- The chat in the Flow look (23 Dec 2026, his pick: C, the wave behind the text box). Both apps. ----------
    A layer over the chat: sending, tools, Apply, Undo, memory and saving are untouched.
    - Opening: one slide, nothing else. The keyboard waits until the box is tapped (calling it mid-slide was the stutter), the box
@@ -6503,6 +6599,7 @@ try{
     let h='<div class="hd"></div><h2>Other options</h2><div>';
     if($q('#session .hero .kfullb'))h+='<button type="button" class="uxrow" data-uxo="full"><span class="ic" aria-hidden="true">'+icn('back')+'</span><span class="tx">Back to the full session<small>'+esc(((cur&&cur.title)||'').replace(/ · Express$/,''))+'</small></span></button>';
     if(ex)h+='<button type="button" class="uxrow" data-uxo="express"><span class="ic" aria-hidden="true">'+icn('bolt')+'</span><span class="tx">'+esc(ex.textContent.replace(/^Tired\?\s*/,''))+'<small>Short on time or energy. Streak stays safe</small></span></button>';
+    if(window.wbRow)h+=wbRow();
     h+='<button type="button" class="uxrow" data-uxo="feel"><span class="ic" aria-hidden="true">'+icn('face')+'</span><span class="tx">'+(feelNow()?'Change how you feel':'How do you feel?')+'</span></button>';
     if($q('#session .hero #quickW')||$q('#session .hero #logR'))h+='<button type="button" class="uxrow" data-uxo="log"><span class="ic" aria-hidden="true">'+icn('check')+'</span><span class="tx">Already done? Log as planned</span></button>';
     if(window.photoLogOpen&&mode!=='live'&&dayDiff(sel,today)<=0)h+='<button type="button" class="uxrow" data-uxo="photo"><span class="ic" aria-hidden="true">'+icn('camera')+'</span><span class="tx">Log from photo<small>Snap your workout, check it, save</small></span></button>';
@@ -6512,6 +6609,7 @@ try{
     OP.innerHTML=h}
   OP.addEventListener('click',e=>{const o=e.target.closest('[data-uxo]');
     if(o){const a=o.dataset.uxo;sheet(OP,false);
+      if(a==='build'){setTimeout(()=>wbOpen(),240);return}
       if(a==='feel'){setTimeout(openCI,240);return}
       if(a==='photo'){setTimeout(()=>window.photoLogOpen&&photoLogOpen(),240);return}
       const pick=s=>{const b=$q('#session .hero '+s);if(b)b.click();return!!b};
