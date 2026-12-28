@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '5fca4e1038', seen: '5fca4e1038', away: 0 };
+  const U = window.__upd = { mine: '16534d448a', seen: '16534d448a', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1289,11 +1289,11 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
     else if (pp.type === 'cardio' && pp.run) c.today.cardio = { minutes: pp.run.mins ?? null, intervals: pp.run.iv ?? null, notes: pp.run.note ? String(pp.run.note).slice(0, 160) : null };
     try { const ks = Object.keys(logs).filter(k => k < td && logs[k] && logs[k].key === pp.key && /^(done|partial)$/.test(logs[k].status || '')).sort();
       if (pp.key && ks.length) { const k = ks[ks.length - 1]; c.lastTime = { date: k, exercises: exDone(logs[k].exercises) } } } catch (e) {}
-    try { const tp = effPlan(addDays(today, 1)) || {}; c.tomorrow = { title: tp.title || null, type: tp.type || null, exercises: (tp.ex || []).map(e => e.name).slice(0, 6) } } catch (e) {}
+    try { const tp = dayNow(addDays(today, 1)) || {}; c.tomorrow = { title: tp.title || null, type: tp.type || null, exercises: (tp.ex || []).map(e => e.name).slice(0, 6) } } catch (e) {}
     try { c.lastSevenDays = [...Array(7)].map((_, i) => { const d = addDays(today, i - 7); return DN[d.getDay()] + ' ' + stateOf(d) }) } catch (e) {}
     /* 18 Dec 2026 (Kishen): he finishes work at 8 pm and gets home about 9, so a 9:10 pm lights-out was never doable.
        Lights-out is only given before a training day and never earlier than 10:30 pm; before a free day, suggest sleeping in instead. */
-    try { const tp = effPlan(addDays(today, 1)) || {}, trains = tp.type && tp.type !== 'rest' && !tp.optional;
+    try { const tp = dayNow(addDays(today, 1)) || {}, trains = tp.type && tp.type !== 'rest' && !tp.optional;
       if (trains) { let m = sd.needMin ? ((5 * 60 - sd.needMin) % 1440 + 1440) % 1440 : 22 * 60 + 30; if (m >= 12 * 60 && m < 22 * 60 + 30) m = 22 * 60 + 30;
         const hh = Math.floor(m / 60), mm = m % 60; c.lightsOut = (hh % 12 || 12) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' am' : ' pm') }
       else c.sleepIn = true } catch (e) {}
@@ -1448,7 +1448,7 @@ body.hasbrief #ready:not(.answered) #verdict{display:none!important}
     if (pp.run) c.today.run = { minutes: pp.run.mins ?? null, notes: pp.run.note ? String(pp.run.note).slice(0, 160) : null };
     try { const ks = Object.keys(logs).filter(k => k < td && logs[k] && logs[k].key === pp.key && /^(done|partial)$/.test(logs[k].status || '')).sort();
       if (pp.key && ks.length) { const k = ks[ks.length - 1]; c.lastTime = { date: k, exercises: exDone(logs[k].exercises) } } } catch (e) {}
-    try { const tp = effPlan(addDays(today, 1)) || {}; c.tomorrow = { title: tp.title || null, type: tp.type || null } } catch (e) {}
+    try { const tp = dayNow(addDays(today, 1)) || {}; c.tomorrow = { title: tp.title || null, type: tp.type || null } } catch (e) {}
     try { c.lastSevenDays = [...Array(7)].map((_, i) => { const d = addDays(today, i - 7); return DN[d.getDay()] + ' ' + stateOf(d) }) } catch (e) {}
     return c;
   }
@@ -1989,13 +1989,13 @@ function mkEx(name,n){const v=((logs[cur.date]||{}).readiness||{}).verdict,g=sug
   if(x.warm&&g.kg>=20){[[0.5,8],[0.75,4]].forEach(([f,r])=>sets.push({t:'W',kg:null,reps:null,tkg:Math.round(g.kg*f/x.st)*x.st,treps:r,done:false}))}
   g.reps.forEach(r=>sets.push({t:'N',kg:null,reps:null,tkg:g.kg,treps:r,done:false}));return{name,slug:slug(name),sets,why:g.why}}
 function addPlanLeft(){const have=new Set((cur.exercises||[]).map(e=>e.name).concat((cur.exercises||[]).map(e=>e.swappedFrom).filter(Boolean)));
-  return((cur.plan&&cur.plan.ex)||[]).map(e=>e.name).filter(n=>X[n]&&!have.has(n))}
+  return((cur.plan&&cur.plan.ex)||[]).map(e=>e.name).concat((cur.plan&&cur.plan.paused)||[]).filter(n=>X[n]&&!have.has(n))}
 function addMatches(){const have=new Set((cur.exercises||[]).map(e=>e.name)),q=addQ.trim().toLowerCase();
   const SYN={forearm:'grip',wrist:'grip',abs:'core',quad:'quads',hammy:'hamstrings',glute:'glutes',calf:'calves',lat:'back',delt:'shoulders',pec:'chest'},q2=q.length>=3?(Object.keys(SYN).find(k=>k.startsWith(q)||q.startsWith(k))||''):'',qm=q2?SYN[q2]:'';
   const mus=typeof ADDMUS!=='undefined'?ADDMUS.find(m=>m.toLowerCase()===q):null;   /* browsing a muscle: only exercises that train it */
   if(mus)return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(X[n].m||[]).includes(mus)).sort((a,b)=>a.localeCompare(b));
   return Object.keys(X).filter(n=>!have.has(n)&&!X[n].gone&&(!q||n.toLowerCase().includes(q)||(X[n].m||[]).some(m=>m.toLowerCase().includes(q)||(qm&&m.toLowerCase()===qm))||(q.length>=4&&String(X[n].cue||'').toLowerCase().includes(q)))).sort((a,b)=>{const pa=q&&a.toLowerCase().startsWith(q)?0:1,pb=q&&b.toLowerCase().startsWith(q)?0:1;return pa-pb||a.localeCompare(b)}).slice(0,q?(typeof ADDBROWSE!=='undefined'?80:14):0)}
-function addBtn(n){const x=X[n]||{};return'<button type="button" class="addopt" data-a="addexto" data-n="'+esc(n)+'"><b>'+esc(n)+kindTag(n)+'</b><small>'+esc((x.m||[]).join(', ')||'Other')+' · '+(x.s||3)+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':'')+'</small></button>'}
+function addBtn(n){const x=X[n]||{},w=offNow(n);return'<button type="button" class="addopt" data-a="addexto" data-n="'+esc(n)+'"><b>'+esc(n)+kindTag(n)+'</b><small>'+(w?'On pause for your '+esc(w)+'. Your call.':esc((x.m||[]).join(', ')||'Other')+' · '+(x.s||3)+' × '+x.lo+(x.hi!==x.lo?'–'+x.hi:'')+(x.unit==='m'?' m':x.unit==='s'?' s':''))+'</small></button>'}
 function addListInner(){const pl=addPlanLeft(),mt=addMatches();let h='';
   if(pl.length&&!addQ.trim())h+='<h3 class="sub">From today\'s full plan</h3><div class="addopts">'+pl.map(addBtn).join('')+'</div>';
   /* 7 Dec 2026 (his catch): browse the whole list by muscle, no typing needed */
@@ -2118,7 +2118,7 @@ function rotIdeas(){const P=rotPlanned(),names=new Set(P.keys()),out=[],dis=n=>r
         if(!topped&&last<=prev*1.005){const bi=sc.indexOf(prev),wt=!(x.bw||x.unit);why='No gain in your last 3 sessions ('+(wt?'best est. 1RM '+Math.round(prev)+' kg':'best '+Math.round(prev)+(x.unit==='s'?' s':' reps')+' total')+', set '+short(parse(H[bi].date))+')'}}
       const hb=hab[n];if(!why&&hb&&hb.sess>=3&&(hb.skip>=2||hb.pct<60))why=hb.skip>=2?'Skipped in '+hb.skip+' of your last '+hb.sess+' sessions':'You finish '+hb.pct+'% of its sets';
       if(!why)return;
-      const alt=(SWAPS[n]||SWAPS[v.orig]||[]).filter(t=>X[t]&&!names.has(t)&&t!==v.orig&&!(rot.tried||[]).includes(t))[0]||(SWAPS[n]||SWAPS[v.orig]||[]).filter(t=>X[t]&&!names.has(t)&&t!==v.orig)[0];
+      const alt=(SWAPS[n]||SWAPS[v.orig]||[]).filter(t=>X[t]&&!offNow(t)&&!names.has(t)&&t!==v.orig&&!(rot.tried||[]).includes(t))[0]||(SWAPS[n]||SWAPS[v.orig]||[]).filter(t=>X[t]&&!offNow(t)&&!names.has(t)&&t!==v.orig)[0];
       if(alt)out.push({from:v.orig,cur:n,to:alt,why,by:'trend'})})}
   return out.slice(0,2-Math.min(1,rotRecent()))}
 function rotDetail(i){const xt=X[i.to]||{m:[]},xf=X[i.cur]||{m:[]},sh=(xt.m||[]).filter(m=>(xf.m||[]).includes(m));
@@ -2453,10 +2453,14 @@ function goToSet(ei){const ex=cur&&cur.exercises[ei];if(!ex)return;const si=ex.s
   if(rm||Math.abs(y1-y0)<4){window.scrollTo(0,y1);land();return}
   const T=Math.min(700,Math.max(380,Math.abs(y1-y0)*0.9)),t0=performance.now(),ez=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
   (function step(now){const k=Math.min(1,(now-t0)/T);window.scrollTo(0,y0+(y1-y0)*ez(k));if(k<1)requestAnimationFrame(step);else land()})(t0)}
-function swapPanel(e,ei,anyDone){const cp=coachPick(e.swappedFrom||e.name,cur.date);let opts=(SWAPS[e.name]||[]).filter(n=>X[n]&&!cur.exercises.some(o=>o.name===n));
+/* 28 Dec 2026: what an injury has on pause comes last, with the reason next to it, but it's his (or her) call: one tap still adds it.
+   His words: "I have final say, Ody and coach advise me, they are not to take over" */
+function offNow(n){return typeof oaWhy==='function'?oaWhy(n):''}
+function swapPanel(e,ei,anyDone){let cp=coachPick(e.swappedFrom||e.name,cur.date);if(cp&&offNow(cp.n))cp=null;let opts=(SWAPS[e.name]||[]).filter(n=>X[n]&&!cur.exercises.some(o=>o.name===n));
+  opts=opts.filter(n=>!offNow(n)).concat(opts.filter(n=>offNow(n)));
   if(cp&&!cur.exercises.some(o=>o.name===cp.n))opts=[cp.n].concat(opts.filter(n=>n!==cp.n));
   return '<div class="swpanel"><b>'+esc(e.name)+' taken?</b><small>Same muscles, closest match first'+(anyDone?'. Your finished sets stay; the rest move to the swap':'')+'.</small>'+
-        opts.map((n,i)=>'<button class="swopt" data-a="swapto" data-e="'+ei+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+kindTag(n)+'</b><small>'+esc((X[n].m||[]).join(', '))+(history(n,cur.date).length?' · you\'ve done this before':' · first time: start light')+'</small></span>'+(cp&&n===cp.n?'<em>Coach\'s pick</em>':i===0?'<em>Best match</em>':'')+'</button>'+(cp&&n===cp.n&&cp.why?'<small style="margin:-2px 0 6px">'+esc(cp.why)+'</small>':'')).join('')+
+        opts.map((n,i)=>'<button class="swopt" data-a="swapto" data-e="'+ei+'" data-n="'+esc(n)+'"><span><b>'+esc(n)+kindTag(n)+'</b><small>'+(offNow(n)?'On pause for your '+esc(offNow(n))+'. Your call.':esc((X[n].m||[]).join(', '))+(history(n,cur.date).length?' · you\'ve done this before':' · first time: start light'))+'</small></span>'+(cp&&n===cp.n?'<em>Coach\'s pick</em>':i===0&&!offNow(n)?'<em>Best match</em>':'')+'</button>'+(cp&&n===cp.n&&cp.why?'<small style="margin:-2px 0 6px">'+esc(cp.why)+'</small>':'')).join('')+
         (ei<cur.exercises.length-1?(ei<cur.exercises.length-2&&!e.cg?'<button class="swopt" data-a="later1" data-e="'+ei+'"><span><b>Do the next one first</b><small>Swap places with '+esc(cur.exercises[ei+1].name)+', then come back</small></span></button>':'')+'<button class="swopt" data-a="later" data-e="'+ei+'"><span><b>Do it at the end</b><small>'+(COMPOUND.has(e.name)&&!e.cg?'You\'ll be more tired by then, so on strength days a free swap above is usually better':'Move it to the end and come back when it\'s free')+'</small></span></button>':'')+
         '<button class="ghost" data-a="swapx" data-e="'+ei+'">Cancel</button></div>'}
 function prCard(name,was,now){try{
@@ -2495,7 +2499,7 @@ function effPlan(d,L){L=L||logs;const k=iso(d),l=L[k],base=planFor(d);if(base.pr
    his own Go/Trim/Recovery call, the app saves what each of the next 7 days really is to plan/<date> (user: true), and the
    server's morning notification uses that instead of coach/today. If the morning notification is already on the phone and
    today's session has changed since, the app replaces it quietly with the real plan. */
-function dayPush(d){const k=iso(d),p=effPlan(d),l=logs[k]||{},r=l.readiness||{};
+function dayPush(d){const k=iso(d),p=typeof dayNow==='function'?dayNow(d):effPlan(d),l=logs[k]||{},r=l.readiness||{};
   if(p.type!=='rest'&&!p.optional&&r.override==='recover')return{rest:true,title:'Recovery day today',body:'Your call: easy walk and mobility. '+p.title+' moves later in the week.'};
   if(p.free)return{rest:true,title:'Free day today',body:'Rest, or pick something in the app.'};
   if(p.type==='rest')return{rest:true,title:'Rest day today',body:p.cancelled?'You cancelled '+String(p.title).replace(/^Cancelled: /,'')+'. Easy walk and mobility.':p.moved&&l.movedTo?'Your session moved to '+niceWhen(l.movedTo)+'. Easy walk and mobility.':'Easy walk and mobility. Recovery counts.'};
@@ -5067,7 +5071,7 @@ function renderHome(){try{const tv=document.getElementById('view-today');if(!tv)
   let g=document.getElementById('vyglance');const q=document.getElementById('quests');
   if(!g){g=document.createElement('div');g.id='vyglance';if(q)q.before(g);else tv.appendChild(g)}
   if(q)q.classList.add('vy-off');   /* quests stay on the page (the session code uses them) but show on Stats instead */
-  const tm=addDays(today,1);let p=null;try{p=typeof effPlan==='function'?effPlan(tm):planFor(tm)}catch(e){}
+  const tm=addDays(today,1);let p=null;try{p=typeof dayNow==='function'?dayNow(tm):typeof effPlan==='function'?effPlan(tm):planFor(tm)}catch(e){}
   const tt=!p||p.type==='rest'?'Rest day':p.optional?'Free day':(p.title||'Session'),ts=!p||p.type==='rest'?(p&&p.cancelled?'cancelled':'recover well'):p.optional?'your pick':(p.mins?'~'+p.mins+' min':(p.ex&&p.ex.length?p.ex.length+' exercises':'')),T=together();
   const meC=EL?'#ff2d95':'var(--p2a)',thC=EL?'#8b7cf6':'#ff2d95';
   g.innerHTML='<button type="button" id="vyTom"><b>Tomorrow</b><span>'+E(tt)+(ts?' · '+E(ts):'')+'</span></button>'+
@@ -5500,12 +5504,19 @@ try{
     cur.express=false;cur.fullBack=true;cur.title=strip(cur.title);if(f&&f.checks&&!(cur.checks||[]).length)cur.checks=f.checks;
     try{localStorage.setItem(LSK(cur.date),'1')}catch(e){}
     persist(true);renderSession();tell(true);return{n,s}}
-  function fullUI(el){if(!cur||cur.practice||!cur.express)return;
+  /* 28 Dec 2026: and back again, the same as Kishen's app */
+  async function toExpress(){const k=cur.date;try{localStorage.removeItem(LSK(k));localStorage.removeItem('draft-'+k)}catch(e){}
+    if(logs[k]&&logs[k].fullBack){const nl=clone(logs[k]);delete nl.fullBack;if(db){try{await db.doc('log/'+k).set(nl)}catch(e){toast('Couldn\'t save that. Check your connection and try again');return}}logs[k]=nl}
+    try{if(db)db.collection('requests').add({text:'Back to Express: '+strip(cur.title)+', '+DN[parse(k).getDay()]+' '+short(parse(k))+'.',date:iso(today),status:'pending',createdAt:new Date().toISOString(),auto:true,kind:'full'}).catch(()=>{})}catch(e){}
+    loadSession();mode='preview';renderAll(true);toast('Back to Express')}
+  function fullUI(el){if(!cur||cur.practice)return;
+    if(!cur.express){const st=el.querySelector('#startW,#startR');if(st&&mode==='preview'&&cur.status==='open'&&cEx(cur.date)&&fb(cur.date)&&!el.querySelector('.fullbk')){const hb=document.createElement('div');hb.className='hb';hb.textContent='Full session, your call. Your coach suggested Express today.';
+      const l=document.createElement('button');l.type='button';l.className='fullbk';l.textContent='Go back to Express';l.onclick=toExpress;hb.appendChild(l);(st.closest('.startrow,.uxstart')||st).insertAdjacentElement('beforebegin',hb)}return}
     const done=['done','partial','skipped','recovery'].includes(cur.status);
     if(cur.status!=='in_progress'&&!done&&dayDiff(parse(cur.date),today)>=0){
       const st=el.querySelector('#startW,#startR');if(!st||el.querySelector('.kfullb'))return;
       const b=document.createElement('button');b.type='button';b.className='kfullb';b.textContent='Switch back to the full session';b.onclick=backToFull;
-      const tw=st.nextElementSibling&&/^(expressW|expressR)$/.test(st.nextElementSibling.id)?st.nextElementSibling:st;tw.insertAdjacentElement('afterend',b);return}
+      const tw=st.nextElementSibling&&/^(expressW|expressR)$/.test(st.nextElementSibling.id)?st.nextElementSibling:st;tw.insertAdjacentElement('afterend',b);if(cEx(cur.date)){let hb=coach.note&&[...el.querySelectorAll('.hb,.note')].find(n=>n.offsetParent&&n.textContent.trim()===String(coach.note).trim());if(!hb){hb=document.createElement('div');hb.className='hb';hb.textContent='Express today, your coach\'s suggestion.';const at=(st.closest('.startrow,.uxstart')||st);at.insertAdjacentElement('beforebegin',hb)}const l=document.createElement('button');l.type='button';l.className='fullbk';l.textContent='Do the full session instead';l.onclick=backToFull;hb.appendChild(l)}return}
     if(cur.status==='in_progress'&&!cur.finishedAt&&!cur.logOpen&&(cur.type!=='lift'||mode==='live')&&!el.querySelector('.kfullbar')){
       const b=document.createElement('div');b.className='kfullbar';
       b.innerHTML='<span><b>Express</b> · '+(cur.type==='lift'?(cur.exercises||[]).length+' exercises':(cur.run&&cur.run.mins)+' min easy')+'<br>Feeling better?</span><button type="button">Full session</button>';
@@ -5633,7 +5644,9 @@ const oaPausedBy=n=>oaOn().find(x=>(x.paused||[]).includes(n));
 const oaDays=x=>{const k=x.checkedOn;return k?dayDiff(today,parse(k)):99};
 const oaDue=()=>oaOn().filter(x=>oaDays(x)>=OA_EVERY).sort((a,b)=>oaDays(b)-oaDays(a))[0]||null;
 const oaBad=t=>OA_HER&&typeof AK_PRIVATE!=='undefined'&&AK_PRIVATE.test(t);
-function oaTake(s){const v=s&&s.exists?s.data():null;oaInj=v&&Array.isArray(v.list)?v:{list:[]}}
+/* 28 Dec 2026: the list can arrive after today's card was drawn; an open session is drawn again when what's on pause has changed */
+function oaTake(s){const v=s&&s.exists?s.data():null,P=()=>JSON.stringify(oaOn().map(x=>x.paused||[])),p0=P();oaInj=v&&Array.isArray(v.list)?v:{list:[]};
+  if(P()!==p0)try{if(cur&&mode==='preview'&&cur.status==='open'){loadSession();renderSession()}if(typeof renderCal==='function'&&$('calsheet'))renderCal()}catch(e){}}
 function oaStart(){if(oaSub||typeof db==='undefined'||!db)return;oaSub=true;try{db.doc('coach/injuries').onSnapshot(s=>{oaTake(s);oaCard()},()=>{})}catch(e){oaSub=false}}
 async function oaLoad(){oaStart();try{if(db)oaTake(await db.doc('coach/injuries').get())}catch(e){}}
 async function oaSave(list){if(!db)throw new Error('Saving is not available right now.');const d={list:list.slice(-20),updatedAt:new Date().toISOString()};await db.doc('coach/injuries').set(d);oaInj=d;oaCard();return d}
@@ -5649,6 +5662,29 @@ async function oaSet(a){const k=iso(today),L=(oaInj.list||[]).map(x=>({...x})),n
   x.log=(x.log||[]).concat([{on:k,s:st,...(note?{n:note}:{})}]).slice(-20);await oaSave(L);
   if(st!=='same')await oaTell('injury update: '+x.name+' '+(st==='new'?'is a new injury':st==='healed'?'has healed, '+OA_P.he+' says':'is '+st)+'.'+((x.paused||[]).length?(st==='healed'?' Was paused: '+x.paused.join(', ')+'. Please bring these back gradually.':' Paused: '+x.paused.join(', ')+'.'):'')+(note?' Note: '+note:''));
   return{x,bad}}
+
+/* ---------- one truth for the day (28 Dec 2026, his catch: the calendar still said Incline DB press while Home had the coach's session) ----------
+   effPlan never lists what an injury has on pause for a day still to come (the names go in p.paused, so a screen can say so), and dayNow(d) is what
+   that day really holds: the coach's list, Express or full, tweaks, swaps made in the workout. Every screen that names a day's exercises uses it.
+   tests/onetruth_test.py compares them. */
+const OA_OVER=['done','partial','recovery','skipped'];
+function oaWhy(n){const q=oaPausedBy(n);return q?oaLow(q.name):''}
+function oaMeant(n,k){try{if(typeof akOps==='function'&&(akOps(k)||[]).some(o=>o&&(o.to===n||o.ex===n&&o.op==='add')))return true;const q=oaPausedBy(n);return Object.values((rot&&rot.active)||{}).some(r=>r&&r.to===n&&q&&r.since>=q.since)}catch(e){return false}}
+function oaSafe(p,d){if(!p||p.type!=='lift'||!Array.isArray(p.ex)||!p.ex.length||!oaOn().length)return p;const k=iso(d);if(dayDiff(d,today)<0||[...OA_OVER,'in_progress'].includes((logs[k]||{}).status))return p;
+  const off=p.ex.filter(e=>oaPausedBy(e.name)&&!oaMeant(e.name,k)).map(e=>e.name);if(!off.length)return p;const ex=p.ex.filter(e=>!off.includes(e.name));
+  return ex.length?{...p,ex,paused:off}:{...p,type:'rest',optional:false,recoverOf:p.title,title:'Recovery: mobility + walk',ex:[],paused:off,checks:['Mobility routine, 10 min','Easy walk, 20–30 min']}}
+{const ep=effPlan;effPlan=function(d,L){const p=ep.apply(this,arguments);return L&&L!==logs?p:oaSafe(p,d)}}
+function dayNow(d,p){p=p||effPlan(d);if(!p||p.pre||p.tbd||(p.type!=='lift'&&p.type!=='cardio')||dayDiff(d,today)<0)return p;const k=iso(d),l=logs[k]||{};if(OA_OVER.includes(l.status))return p;
+  let s=null;if(cur&&cur.date===k&&cur.status==='in_progress')s=cur;else if(l.status==='in_progress')s=l;else{try{s=buildSession(d)}catch(e){}finally{if(!OA_HER)try{odyRestorePhase()}catch(e){}}}
+  if(!s)return p;if(s.type==='rest')return{...p,type:'rest',optional:false,recoverOf:s.recoverOf||p.title,title:s.title,checks:s.checks||p.checks,ex:[]};
+  if(s.type==='lift'&&s.exercises&&s.exercises.length)return{...p,title:s.title||p.title,express:!!s.express,ex:s.exercises.map(e=>({name:e.name,sets:(e.sets||[]).filter(z=>z.t==='N').length}))};
+  if(s.type==='cardio'&&s.run)return{...p,title:s.title||p.title,express:!!s.express,run:{...(p.run||{}),...s.run}};return p}
+function oaPauseTxt(p){const n=(p.paused||[]).length;return n?(n===1?p.paused[0]+' is':n+' exercises are')+' on pause for your '+oaLow(oaPausedBy(p.paused[0]).name)+' and left out. '+'Your coach fills the gaps that morning. It\'s your call: you can still add '+(n===1?'it':'them')+' in the workout.':''}
+{const ci=calInfo;calInfo=function(d){const r=ci.apply(this,arguments);if(!r.p||r.p.race||['done','partial'].includes(r.st))return r;const p=dayNow(d,r.p);if(p===r.p)return r;const n=[...new Set((p.ex||[]).map(e=>e.name))];
+  return{...r,p,ty:p.type==='rest'?'rest':r.ty,det:n.length?(p.express?'Express, ':'')+n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3)+' more':''):p.type==='rest'?'':p.run?(p.express?'Express, ':'')+[p.run.name,p.run.mins&&p.run.mins+' min',p.run.hr].filter(Boolean).join(' · '):r.det}}}
+/* the same words on the session card of a day still to come */
+{const rs=renderSession;renderSession=function(){const r=rs.apply(this,arguments);try{const el=$('session');if(el&&cur&&mode==='preview'&&cur.type==='lift'&&dayDiff(parse(cur.date),today)>0&&cur.plan&&(cur.plan.paused||[]).length&&!el.querySelector('.oapz')){
+  const h=document.createElement('div');h.className='hb oapz';h.textContent=oaPauseTxt(cur.plan);const at=el.querySelector('.hero .hb')||el.querySelector('.hero');if(at)at.classList.contains('hb')?at.insertAdjacentElement('beforebegin',h):at.appendChild(h)}}catch(e){}return r}}
 
 /* ---------- what Ody reads ---------- */
 function oaEvents(k){const A=(window.vyAgenda?vyAgenda():{})||{},d=A[k];return d?(d.items||[]).filter(x=>x&&x.t).map(x=>(x.allDay?'all day':(x.start||'?')+(x.end?'–'+x.end:''))+' '+String(x.t).slice(0,80)+(x.where?' ('+String(x.where).slice(0,40)+')':'')):null}
@@ -5670,7 +5706,7 @@ const OA_RULES='\n\nLOOKING AHEAD (27 Dec 2026): COMING UP lists today and the n
   'INJURIES: the INJURIES block is what '+OA_P.he+' has hurt and which exercises are on pause. When '+OA_P.he+' tells you about pain or an injury that lasts, save it with the injury tool (status new) and list the exercises from '+OA_P.his+' list that load it. '+
   'If one says CHECK DUE, finish your answer, then ask in one short line how it is; not in an emergency, and not when '+OA_P.he+' has just told you. When '+OA_P.he+' tells you how it is, save it with the injury tool. One good day means better, not healed: only use healed when '+OA_P.he+' says it has healed or is pain-free in daily life and in training. '+
   'After healed: say what can come back and offer to switch it back, one or two exercises first, about half the usual weight and 2 easy sets, pain 3/10 or less and settled by the next morning; also offer to undo a permanent swap made because of it. If it is worse, or no better after 2 weeks, say it is worth getting it assessed. '+
-  'PAUSED EXERCISES: if '+OA_P.he+' asks for one, don\'t add it yet. Say it is on pause and why, offer a safer choice, and ask if '+OA_P.he+' still wants it. Only after a clear yes in '+OA_P.his+' next message, use the tool with injury_ok true.';
+  'PAUSED EXERCISES: if '+OA_P.he+' asks for one, don\'t add it yet. Say it is on pause and why, offer a safer choice, and ask if '+OA_P.he+' still wants it. Only after a clear yes in '+OA_P.his+' next message, use the tool with injury_ok true. '+OA_P.He+' has the final say: warn once, briefly, then do what '+OA_P.he+' chose without arguing or repeating it, and never take back out an exercise '+OA_P.he+' put in.';
 
 /* ---------- tools: two new ones, and the guard on the ones that can add an exercise ---------- */
 const OA_ADDS=new Set(['tweak_session','change_workout','permanent_swap','change_exercises','change_today']);
@@ -6863,7 +6899,8 @@ body.fl-home #kstats{margin-top:-14px!important}body.fl-home .tdline .tdw{margin
 body.fl-live #session .ssh{display:none}
 body.fl-ody #session>.flcard .primary{background:var(--fg)!important;color:var(--bg)!important;border:0}
 body.fl-live #finW2{background:var(--fg)!important;border:0;color:var(--bg)!important;border-radius:18px;min-height:56px;box-shadow:none}body.fl-live #restAll{border:0;background:color-mix(in srgb,var(--fg) 9%,transparent);border-radius:18px;min-height:48px}
-body.fl-live .livebar .lv>span:first-child{display:none}body.fl-live .livebar .lv{flex-wrap:wrap;gap:0;min-width:0}body.fl-live .livebar .lv>span{display:none}body.fl-live .livebar .lv>span.lvn.lvn{display:block;flex:1 1 100%;min-width:0}
+body.fl-live .livebar .lv>span:first-child{display:none}.fullbk.fullbk{display:block;min-height:44px;margin:4px 0 -10px;padding:0;background:none;border:0;box-shadow:none;color:var(--fg);font:600 16px var(--body,Inter),sans-serif;text-decoration:underline;text-underline-offset:4px;text-transform:none;letter-spacing:0;text-align:left}
+body.fl-live .livebar .lv{flex-wrap:wrap;gap:0;min-width:0}body.fl-live .livebar .lv>span{display:none}body.fl-live .livebar .lv>span.lvn.lvn{display:block;flex:1 1 100%;min-width:0}
 .lvn b,.lvn small{display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.livebar .lv .lvn b{font:700 16px/1.25 var(--body,Inter),sans-serif;letter-spacing:0}.lvn small{margin-top:2px;font-size:14px;color:color-mix(in srgb,var(--fg) 74%,transparent);font-variant-numeric:tabular-nums}
 body.fl-live .livebar .lv>#svst.bad{display:block;flex:1 1 100%;align-self:auto!important;margin-top:2px;font-size:13px;line-height:1.3;color:var(--p2b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.fl-live .livebar button{flex:none}
 .flhow{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:8px 0 0;padding:0 16px 0 12px;border:0;border-radius:22px;background:color-mix(in srgb,var(--fg) 11%,transparent);color:var(--fg);font:600 15px var(--body,Inter),sans-serif;position:relative;z-index:1}.flhow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.flhow[hidden]{display:none}body.fl-live .exc.focus>.htp.htp{order:0}
@@ -7353,7 +7390,7 @@ function info(d){const k=iso(d);if(cell[k])return cell[k];const f=calInfo(d),l=l
   const o={d,k,f,p,l,kind,ev,car:false,   /* 27 Dec 2026: runs used to be gold among blue lifts, which read as something special; the name says it's a run */
     title:did?clean(rec?p.title:l.title||p.title):p.race?p.title:clean(p.title),pr:(l.prs||[]).length,v:+l.volume||0,m:did?stMins(l):0,km:+run.km||0,
     at:l.startedAt?clk(l.startedAt):'',name:p.cancelled?'Cancelled':kind?'':p.holiday?p.title:'Free day'};
-  if(kind)o.name=o.title;else if(f.st==='recovery'||(rec&&l.status))o.name='Recovery day';else if(p.pre||p.tbd)o.name=p.tbd?'Not planned yet':'Before week 1';return cell[k]=o}
+  if(kind)o.name=o.title;else if(f.st==='recovery'||(rec&&l.status)||p.recoverOf)o.name='Recovery day';else if(p.pre||p.tbd)o.name=p.tbd?'Not planned yet':'Before week 1';return cell[k]=o}
 const at=i=>addDays(W0,i),hgt=o=>o.kind==='d'?92:o.kind==='p'?84:o.kind==='m'||o.ev.length?64:56;
 function range(){let a=new Date(START);Object.keys(logs).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k)){const d=parse(k);if(d<a&&logs[k].status)a=d}});W0=wkStart(a);const now=Math.round(dayDiff(wkStart(today),W0)/7);NW=now+10;return now}
 const riv=y=>{let s=0;for(const r of RW){if(!r.a||Math.abs(r.y-y)>170)continue;const u=(y-r.y)/50,g=r.a*Math.exp(-u*u);s+=g*g}return 72+Math.sqrt(s)+Math.sin(y/88)*3},line=(y0,y1,off)=>{const L=[];for(let y=y0;;y=Math.min(y+5,y1)){L.push(riv(y).toFixed(1)+','+(y-off).toFixed(1));if(y>=y1)break}return L.join('L')};
@@ -7367,7 +7404,7 @@ function weekSvg(q,D7,TI){const o=WY[q],e=WY[q+1],ny=TI>=0&&TI<RW.length?RW[TI].
   if(f0<e)s+='<path mask="url(#'+A('k')+')" d="'+area(f0,e)+'" fill="url(#'+A('g')+')" opacity=".26"/><path d="M'+line(f0,e,o)+'" fill="none" stroke="var(--fg)" stroke-opacity=".42" stroke-width="2.4"/>';
   D7.forEach(r=>{const x=r.o,y=r.y-o;if(x.kind==='d')s+='<circle cx="'+r.x+'" cy="'+y+'" r="'+(x.pr?7:6)+'" fill="'+(x.pr?'var(--p2w)':'var(--fg)')+'"'+(x.pr?' stroke="var(--fg)" stroke-width="2.4"':'')+'/>';else if(x.kind==='p')s+='<circle cx="'+r.x+'" cy="'+y+'" r="6" fill="var(--kpage,var(--bg))" stroke="var(--fg)" stroke-opacity=".85" stroke-width="2.4"/>'});return s+'</svg>'}
 function dayRow(r,o0,TI){const o=r.o,d=o.d,td=o.f.today,did=o.kind==='d',pl=o.kind==='p';
-  const sub=did?[o.at,o.m?o.m+' min':'',o.v?wt(o.v):'',o.km?Math.round(o.km*10)/10+' km':''].filter(Boolean).join(', ')+(o.f.st==='partial'?(o.at||o.m||o.v?', ':'')+'part done':''):pl?(o.f.st==='in_progress'?'Started':(o.p.ex&&o.p.ex.length?o.p.ex[0].name:o.p.run?(o.p.run.mins?o.p.run.mins+' min':o.p.run.name):'')):o.kind==='m'?(o.f.st==='skipped'?'Skipped':'Not logged'):'';
+  const sub=did?[o.at,o.m?o.m+' min':'',o.v?wt(o.v):'',o.km?Math.round(o.km*10)/10+' km':''].filter(Boolean).join(', ')+(o.f.st==='partial'?(o.at||o.m||o.v?', ':'')+'part done':''):pl?(o.f.st==='in_progress'?'Started':(o.p.ex&&o.p.ex.length?(o.p.express?'Express, ':'')+o.p.ex[0].name:o.p.run?(o.p.run.mins?o.p.run.mins+' min':o.p.run.name):'')):o.kind==='m'?(o.f.st==='skipped'?'Skipped':'Not logged'):'';
   return'<button type="button" class="d'+(o.kind&&o.kind!=='m'?' x':'')+(pl?' p':'')+(td?' now':'')+'" data-cal="'+o.k+'"'+' style="top:'+(r.t-o0)+'px;height:'+r.h+'px" aria-label="'+FD[d.getDay()]+' '+short(d)+': '+esc(o.name)+(sub?', '+esc(sub):'')+'"><span class="cdt">'+(td?'Today':DN[d.getDay()])+'<b>'+d.getDate()+'</b></span><span class="tx"><b>'+esc(o.name)+'</b>'+(sub?'<span'+(o.kind==='m'?' class="bad"':'')+'>'+esc(sub)+'</span>':'')+(o.pr&&did?'<span class="pb">'+plur(o.pr,'personal best')+'</span>':'')+(o.ev.length&&!(did&&o.pr)?'<span>'+esc(o.ev[o.ev.length-1])+'</span>':'')+'</span>'+'</button>'}
 function drawWeeks(){cell={};C={a:rgb(Z('--p2a')||'#8b7cf6'),b:rgb(Z('--p2b')||'#2fbfb2'),bg:rgb(Z('--kpage')||Z('--bg')||'#000')};C.z=C.a.map((v,i)=>Math.round(v*.62+C.bg[i]*.38));RW=[];WY=[];let y=0;
   for(let q=0;q<NW;q++){WY.push(y);y+=HW;for(let i=0;i<7;i++){const o=info(at(q*7+i)),h=hgt(o),on=o.kind==='d'||o.kind==='p';RW.push({o,t:y,h,y:y+h/2,a:on?26+Math.min(1,(o.m||(o.p.run&&o.p.run.mins)||55)/85)*32:0,c:on?(o.car?C.b:C.a):C.z});y+=h}y+=12}WY.push(y);RW.forEach(r=>r.x=+riv(r.y).toFixed(1));
@@ -7406,7 +7443,7 @@ const bar=(d)=>'<div class="cfbar"><button type="button" data-p="back">‹ Back<
 const facts=L=>{L=L.filter(x=>x[0]!=null&&x[0]!==''&&+String(x[0]).replace(/,/g,'')!==0);return L.length?'<div class="fx">'+L.map(x=>'<div><b class="num">'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>':''};
 const listHtml=(L,fu)=>'<div class="li2'+(fu?' fu':'')+'">'+L+'</div>',planHtml=p=>{const ex=(p.ex||[]).map(e=>e.name);return ex.length?listHtml(ex.map((x,i)=>'<div class="e" data-v="'+(i%2?70:100)+'"><b>'+esc(x)+'</b></div>').join(''),true):p.run?'<p class="sub" style="padding:0 20px 10px"><b>'+esc((p.run.mins?p.run.mins+' min. ':'')+(p.run.hr||''))+'</b>'+(p.run.info?'<br>'+esc(p.run.info):'')+'</p>':(p.checks||[]).length?listHtml(p.checks.map((x,i)=>'<div class="e" data-v="'+(i%2?70:100)+'"><b>'+esc(x)+'</b></div>').join(''),true):''};
 /* things that can go on a free day: light extras first, then the full workouts. A workout still to come this week moves here instead of doubling. */
-function options(d){const past=dayDiff(d,today)<0,ex=typeof FREE_EXTRAS!=='undefined'?FREE_EXTRAS:[],rec=past?null:freeRec(d),ms=past?[]:freeMissed(d),full=[...new Set(layoutOf(d))].filter(k=>!['S','X'].includes(k)&&!ex.some(e=>e[0]===k)).map(k=>{try{const p=planOfKey(k,d);return p&&!p.pre&&!p.tbd&&!p.race&&p.type!=='rest'?{k,p}:null}catch(e){return null}}).filter(Boolean);return{past,ex,rec,ms,full}}
+function options(d){const past=dayDiff(d,today)<0,ex=typeof FREE_EXTRAS!=='undefined'?FREE_EXTRAS:[],rec=past?null:freeRec(d),ms=past?[]:freeMissed(d),full=[...new Set(layoutOf(d))].filter(k=>!['S','X'].includes(k)&&!ex.some(e=>e[0]===k)).map(k=>{try{const p=oaSafe(planOfKey(k,d),d);return p&&!p.pre&&!p.tbd&&!p.race&&p.type!=='rest'?{k,p}:null}catch(e){return null}}).filter(Boolean);return{past,ex,rec,ms,full}}
 function optHtml(d){const O=options(d),btn=(k,t,s,em,rec)=>'<button type="button" class="op'+(rec?' rec':'')+'" data-opt="'+k+'">'+(em?'<em>'+em+'</em>':'')+'<b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</button>',sub=p=>(p.ex||[]).length?p.ex.slice(0,2).map(e=>e.name).join(', ')+(p.ex.length>2?' and '+(p.ex.length-2)+' more':''):p.run&&p.run.mins?p.run.mins+' min':'';
   let h='<p class="gh">'+(O.past?'Did a workout that day? Log it:':'Rest, or pick something:')+'</p>';const rk=O.rec&&O.rec.key;
   if(rk==='S')h+='<div class="ody2"><b>Coach recommends rest.</b> '+esc(O.rec.why||'')+'</div>';
@@ -7418,6 +7455,7 @@ const later=(d,k)=>{const ws=wkStart(d);for(let i=0;i<7;i++){const x=addDays(ws,
 function dayPage(k,re){const d=parse(k),o=info(d),l=o.l,past=dayDiff(d,today)<0,td=o.f.today;let h=bar(d)+'<div class="hh"><p class="say">'+FD[d.getDay()]+' '+short(d)+(td?', today':dayDiff(d,today)===1?', tomorrow':dayDiff(d,today)===-1?', yesterday':'')+'</p><h1>'+esc(o.name)+'</h1>';
   const w=[];if(o.kind==='d'){const s=typeof stvLift==='function'?stvLift(k)||{}:{};h+=facts([[o.m,'min'],o.v>=1000?[t1(o.v),'tonnes']:[Math.round(o.v),'kg lifted'],[o.km?Math.round(o.km*10)/10:0,'km'],[s.hr||((l.run||{}).done||{}).hr,'bpm average'],[s.kcal,'kcal']]);if(o.at)w.push('Started at '+o.at)}
   else if(!o.kind&&past){const g=(typeof garDay!=='undefined'&&garDay[k])||(typeof healthDay!=='undefined'&&healthDay&&healthDay[k])||{};h+=facts([[g.sleepHrs?(+g.sleepHrs).toFixed(1):0,'h sleep'],[g.hrv,'HRV'],[g.steps?(+g.steps).toLocaleString('en-GB'):0,'steps'],[g.bodyBattery,'body battery']])}
+  if((o.p.paused||[]).length&&!(typeof coach!=='undefined'&&coach&&coach.date===k))w.push(oaPauseTxt(o.p));if(o.p.recoverOf&&!o.kind)w.push(clean(o.p.recoverOf)+' waits for another day.');
   if(o.p.cancelled&&!o.kind)w.push(clean(String(o.p.title).replace(/^Cancelled: /,''))+' was cancelled.');if(o.p.moved)w.push('That workout moved'+(l.movedTo?' to '+niceWhen(l.movedTo):'')+'.');if(l.movedFrom&&l.hostKey&&!l.freePick)w.push('Moved from '+niceWhen(l.movedFrom)+'.');
   if(o.kind==='m')w.push(o.f.st==='skipped'?'Skipped.':'Not logged. If you did it, open it and add your sets.');
   h+=(w.concat(o.ev).length?'<p class="sub" style="margin-top:12px">'+w.concat(o.ev).map(esc).join('<br>')+'</p>':'')+'</div><div class="ntw"></div>';
