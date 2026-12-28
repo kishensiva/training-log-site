@@ -13,7 +13,7 @@ body.fl-home .hero .kspark path{filter:drop-shadow(0 0 5px #f0b55c) drop-shadow(
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '1fe821d8a5', seen: '1fe821d8a5', away: 0 };
+  const U = window.__upd = { mine: '58ad6d6522', seen: '58ad6d6522', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -966,18 +966,18 @@ if (typeof module !== 'undefined') module.exports = { makeSbDb };
      things), so each has its own line: the last 7 days, today's light at the end, his normal range shaded behind it. */
   const bcss = `#gbody{padding:16px 16px 10px;background:var(--kcard,var(--card));border:0;border-radius:26px;box-shadow:var(--ksh,none);overflow:hidden;--ok:var(--gl);--mid:var(--p2b);--lo:var(--miss)}#gbody .bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #gbody .bh b{font:800 25px/1.1 var(--display)}#gbody .bh small{color:var(--muted);font-size:13px;white-space:nowrap}
-#gbody .br7{display:grid;grid-template-columns:92px minmax(0,1fr) 84px;align-items:center;gap:12px;min-height:64px}
+#gbody .br7{display:grid;grid-template-columns:86px minmax(0,1fr) 72px 14px;align-items:center;gap:10px;min-height:64px}#gbody .go{width:100%;margin:0;padding:0;background:none;border:0;border-radius:14px;box-shadow:none;color:var(--fg);font:400 16px/1.4 var(--body,inherit);text-align:left;text-transform:none;letter-spacing:0}#gbody .go:active{opacity:.7}#gbody .chv{color:var(--muted);flex:none}#gbody .ln{display:block}#gbody .ln h3{display:flex;justify-content:space-between;align-items:center}
 #gbody .br7 b{display:block;font-weight:600;font-size:16px;line-height:1.25}#gbody .br7 em{display:block;font-style:normal;font-size:14px;font-weight:500;color:var(--muted)}#gbody .br7 em.ok{color:var(--ok)}#gbody .br7 em.mid{color:var(--mid)}#gbody .br7 em.lo{color:var(--lo)}
 #gbody .br7 strong{font:800 32px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}#gbody .br7 strong small{font:600 14px var(--body);color:var(--muted);margin-left:3px}
 #gbody .l7{position:relative;height:44px}#gbody .l7 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#gbody .l7 i{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
 #gbody .l7 i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--c);animation:gbpz 2.6s ease-out infinite}@keyframes gbpz{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.6);opacity:0}}@media(prefers-reduced-motion:reduce){#gbody .l7 i::after{animation:none;opacity:0}}
 #gbody .key.key{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:13px;color:var(--muted)}#gbody .key i{width:20px;height:11px;border-radius:4px;margin-left:10px;background:color-mix(in srgb,var(--gl) 24%,transparent)}
-#gbody .bs{margin-top:16px}#gbody .bs>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#gbody .bs b{font-weight:600;font-size:16px}#gbody .bs small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}#gbody .bs small strong{color:var(--fg);font:800 21px/1 var(--display)}
+#gbody .bs.bs{display:block;margin-top:16px}#gbody .bs>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#gbody .bs b{font-weight:600;font-size:16px}#gbody .bs small{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}#gbody .bs small strong{color:var(--fg);font:800 21px/1 var(--display)}
 #gbody svg.gln{display:block;width:100%;height:30px;overflow:visible}
 #gbody .more{display:block;width:100%;background:none;border:0;box-shadow:none;color:var(--muted);font:600 14px var(--body,inherit);text-transform:none;letter-spacing:0;min-height:44px;margin-top:4px}
 #gbody .dt{padding:4px 0 10px;display:flex;flex-direction:column;gap:22px}#gbody .dt h3{font:800 21px/1.1 var(--display);text-transform:none;letter-spacing:0;margin:0}#gbody .dt p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
 #gbody svg.nln{display:block;width:calc(100% + 32px);margin:8px -16px 6px;height:58px;overflow:visible}
-#gbody .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}#gbody .kv b{display:block;font:800 22px/1.05 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}#gbody .kv span{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap}#gbody .kv i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 10px var(--c)}
+#gbody .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}#gbody .kv b{display:block;font:800 22px/1.05 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}#gbody .kv span{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap}#gbody .kv i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 10px var(--c)}
 #gbody.slim{padding:0}#gbody .sl{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:100%;background:none;border:0;color:var(--fg);font:500 14px var(--body,inherit);padding:13px 16px;text-align:left;min-height:48px}
 #gbody .sl span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#gbody .sl span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--muted)}
 #gbody .sl span.ok:before{background:var(--ok);box-shadow:0 0 10px var(--ok)}#gbody .sl span.mid:before{background:var(--mid);box-shadow:0 0 10px var(--mid)}#gbody .sl span.lo:before{background:var(--lo);box-shadow:0 0 10px var(--lo)}#gbody .sl small{color:var(--muted);font-size:13px;margin-left:auto}
@@ -987,12 +987,13 @@ body.glinked #ready.gempty{display:none}
 #ready .gfixb{display:none;background:none;border:0;color:var(--muted);font:600 13px var(--body,inherit);min-height:40px;padding:0;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 body.glinked #ready:not(.collapsed) .gfixb{display:block}`;
   { const e = document.createElement('style'); e.textContent = bcss; document.head.appendChild(e) }
-  const STG = [['deepMin', 'Deep', 'var(--p2a)'], ['remMin', 'REM', 'var(--gl)'], ['lightMin', 'Light', 'color-mix(in srgb,var(--gl) 38%,#fff)'], ['awakeMin', 'Awake', 'var(--p2b)']];
+  /* 28 Dec 2026 (his catch): Deep, REM and Light were three shades of one blue. Each stage has its own colour, and they differ in brightness too */
+  const STG = [['deepMin', 'Deep', '#3f7cf4'], ['remMin', 'REM', '#4fd8a8'], ['lightMin', 'Light', '#eef3f7'], ['awakeMin', 'Awake', '#ff9a3d']];
   /* a piece of the flowing line from a to b (0 to 350) */
   const flowBit = (a, b) => { const y = x => (29 - Math.sin(x / 350 * 9.2 + .4) * 9 - Math.sin(x / 350 * 4.1) * 5).toFixed(1); let d = 'M' + a.toFixed(1) + ' ' + y(a); for (let x = a + 4; x < b; x += 4) d += 'L' + x.toFixed(1) + ' ' + y(x); return d + 'L' + b.toFixed(1) + ' ' + y(b) };
   /* last night as one line, each colour as long as its share of the night */
   function nightLine(sd) { const L = STG.filter(([k]) => sd[k] > 0), T = L.reduce((a, [k]) => a + sd[k], 0); let at = 0;
-    return '<svg class="nln" viewBox="0 0 350 58" preserveAspectRatio="none" aria-hidden="true">' + L.map(([k, , c], i) => { const w = sd[k] / T * 350, a = at + (i ? 3 : 0), b = Math.max(a + 2, at + w - (i < L.length - 1 ? 3 : 0)); at += w; return [[15, .16], [9, .3], [5.5, 1]].map(([z, o]) => '<path d="' + flowBit(a, b) + '" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="butt" style="stroke:' + c + ';stroke-width:' + z + ';opacity:' + o + '"/>').join('') }).join('') + '</svg>' }
+    return '<svg class="nln" viewBox="0 0 350 58" preserveAspectRatio="none" aria-hidden="true">' + L.map(([k, , c], i) => { const w = sd[k] / T * 350, a = at + (i ? 3 : 0), b = Math.max(a + 2, at + w - (i < L.length - 1 ? 3 : 0)); at += w; return [[16, .16], [11, .3], [7, 1]].map(([z, o]) => '<path d="' + flowBit(a, b) + '" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="butt" style="stroke:' + c + ';stroke-width:' + z + ';opacity:' + o + '"/>').join('') }).join('') + '</svg>' }
   /* one number over the last 7 days (a day the watch missed is bridged); today is the light at the end */
   function weekLine(k, now, rg, c) { const G = (typeof garDay !== 'undefined' && garDay) || {}, P = [];
     for (let i = 6; i >= 0; i--) { const v = i ? (G[dayIso(today, -i)] || {})[k] : now; if (typeof v === 'number') P.push([6 - i, v]) }
@@ -1015,6 +1016,8 @@ body.glinked #ready:not(.collapsed) .gfixb{display:block}`;
     r.classList.remove('gempty');                                // measure with the card showing, then hide it again if empty (no flicker: same frame)
     if (on && !r.hidden) { const kids = [...r.children].filter(c => c.offsetParent !== null && c.offsetHeight > 0); if (!kids.length) r.classList.add('gempty') }
   }
+  /* each number opens the Voyage page that explains it */
+  const VO = { sleepHrs: 'slp', hrv: 'hrv', restingHR: 'rhr', bodyBattery: 'bat' }, CHV = '<svg class="chv" width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function tiles(v, G) {
     const d = isoD(today), out = [];
     { const sc = v.sleepScore, hrs = v.sleepHrs;
@@ -1060,11 +1063,11 @@ body.glinked #ready:not(.collapsed) .gfixb{display:block}`;
     const at = t.at ? new Date(t.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : '';
     const TL = tiles(v, G);
     let h = '<div class="bh"><b>Your body today</b><small>' + (at ? 'Updated ' + at : 'Waiting for your watch') + '</small></div>' +
-      TL.map(([l, n, w, c, k, rg]) => '<div class="br7"><span><b>' + l + '</b><em class="' + c + '">' + esc(w) + '</em></span>' + weekLine(k, v[k], rg, c) + '<strong>' + n + '</strong></div>').join('') +
+      TL.map(([l, n, w, c, k, rg]) => '<button type="button" class="br7 go" data-vo="' + VO[k] + '" aria-label="' + esc(l + ', ' + String(n).replace(/<[^>]+>/g, ' ') + ', ' + w + '. Open the trend in Voyage') + '"><span><b>' + l + '</b><em class="' + c + '">' + esc(w) + '</em></span>' + weekLine(k, v[k], rg, c) + '<strong>' + n + '</strong>' + CHV + '</button>').join('') +
       '<p class="key">Last 7 days' + (TL.some(x => x[5]) ? '<i aria-hidden="true"></i>your normal range' : '') + '</p>';
     { const days = []; for (let i = 1; i <= 7; i++) { const s = (G[dayIso(today, -i)] || {}).steps; if (typeof s === 'number' && s > 500) days.push(s) }
       const avg = days.length >= 2 ? days.reduce((a, b) => a + b, 0) / days.length : null, st0 = t.steps;
-      if (typeof st0 === 'number' || avg) h += '<div class="bs"><div><b>Steps</b><small><strong>' + (typeof st0 === 'number' ? fmtN(st0) : '–') + '</strong>' + (avg ? ' of your usual ' + fmtN(Math.round(avg / 100) * 100) : ' today') + '</small></div>' + (avg ? stepLine((st0 || 0) / avg) : '') + '</div>' }
+      if (typeof st0 === 'number' || avg) h += '<button type="button" class="bs go" data-vo="stp" aria-label="Steps. Open the trend in Voyage"><div><b>Steps</b><small><strong>' + (typeof st0 === 'number' ? fmtN(st0) : '–') + '</strong>' + (avg ? ' of your usual ' + fmtN(Math.round(avg / 100) * 100) : ' today') + '</small></div>' + (avg ? stepLine((st0 || 0) / avg) : '') + '</button>' }
     const sd = t.sleepDetail || {}, hasStg = STG.some(([k]) => typeof sd[k] === 'number');
     const kv = [];
     if (typeof y.steps === 'number') kv.push([fmtN(y.steps), 'steps']);
@@ -1079,9 +1082,9 @@ body.glinked #ready:not(.collapsed) .gfixb{display:block}`;
       if (bodyOpen) {
         h += '<div class="dt">';
         if (hasStg) { const asleep = (sd.deepMin || 0) + (sd.remMin || 0) + (sd.lightMin || 0), short = typeof sd.needMin === 'number' ? sd.needMin - asleep : null;
-          h += '<div><h3>Last night</h3><p>' + hm(asleep) + ' asleep' + (short != null && short >= 15 ? ', ' + hm(short).replace(/^0h /, '') + ' short of what you need' : '') + '</p>' + nightLine(sd) + '<div class="kv">' +
+          h += '<button type="button" class="ln go" data-vo="slp" aria-label="Last night. Open your sleep trend in Voyage"><h3>Last night' + CHV + '</h3><p>' + hm(asleep) + ' asleep' + (short != null && short >= 15 ? ', ' + hm(short).replace(/^0h /, '') + ' short of what you need' : '') + '</p>' + nightLine(sd) + '<div class="kv">' +
             STG.filter(([k]) => typeof sd[k] === 'number').map(([k, n, c]) => '<div><b>' + hm(sd[k]).replace(/^0h /, '') + '</b><span><i style="--c:' + c + '"></i>' + n + '</span></div>').join('') + '</div>' +
-            (night.length ? '<p style="margin-top:12px">' + night.join(', ') + '</p>' : '') + '</div>' }
+            (night.length ? '<p style="margin-top:12px">' + night.join(', ') + '</p>' : '') + '</button>' }
         if (kv.length) h += '<div><h3>Yesterday</h3><div class="kv">' + kv.map(([n, l]) => '<div><b>' + esc(n) + '</b><span>' + esc(l) + '</span></div>').join('') + '</div></div>';
         h += '</div>';
       }
@@ -1090,6 +1093,7 @@ body.glinked #ready:not(.collapsed) .gfixb{display:block}`;
   }
   document.addEventListener('click', e => { if (!e.target.closest) return;
     if (e.target.closest('#gbody [data-gs]')) { slimOpen = true; dayLine(); return }
+    const g = e.target.closest('#gbody [data-vo]'); if (g) { if (window.vyOpen) vyOpen('recovery', g.dataset.vo); return }
     const b = e.target.closest('#gbody [data-gb]'); if (!b) return; bodyOpen = !bodyOpen; dayLine() });
   /* Garmin's all-day stress for yesterday, under the work-stress chips. A hint only: he taps the chip himself */
   function band(v) { return v <= 25 ? 'resting' : v <= 50 ? 'low' : v <= 75 ? 'medium' : 'high' }
@@ -4467,7 +4471,8 @@ const dayData=k=>Object.assign({},HEALTH()[k]||{},GAR()[k]||{});
 const sleepOf=k=>{const g=dayData(k);if(typeof g.sleepHrs==='number')return g.sleepHrs;const r=(LOGS()[k]||{}).readiness||{};return typeof r.sleepHrs==='number'?r.sleepHrs:null};
 const stepsOf=k=>{const g=dayData(k);return typeof g.steps==='number'&&g.steps>200?g.steps:null};
 const hrvOf=k=>{const r=(LOGS()[k]||{}).readiness||{},g=dayData(k);return typeof r.hrv==='number'?r.hrv:typeof g.hrv==='number'?g.hrv:null};   /* 18 Dec 2026: her HRV too (typed, or Apple Health from her Fitbit Air) */
-const NEED=()=>P2.elle?8:8.2, STEPS=8000;let PLAN=new Set();
+/* 28 Dec 2026: what Garmin says he needs, averaged over 4 weeks (it was a fixed 8.2, so Home and Voyage disagreed) */
+const NEED=()=>{if(P2.elle)return 8;const v=lastDays(28,k=>{const s=dayData(k).sleepDetail;return s&&s.needMin>0?s.needMin:null}).filter(x=>x!=null);return v.length>=5?r1(avg(v)/60):8.2}, STEPS=8000;let PLAN=new Set();
 
 /* ---- data ---- */
 function liftSeries(all){const by={},from=all?'0':K(addDays(today,-70));
@@ -4902,18 +4907,33 @@ function waves(L,C){const W={},t0=H.wkStart(today),wl=(n,off)=>i=>sDay(addDays(t
   /* recovery: the last 14 days, day by day */
   const day=i=>addDays(today,i-13),dk=i=>K(day(i)),src=EL?'your Fitbit':'your Garmin';
   {const hr=H.lastDays(56,H.hrvOf);if(hr.filter(x=>x!=null).length>=6){const P0=hr.slice(-14).map((x,i)=>[i/13,x,sDay(day(i)),i]).filter(p=>p[1]!=null),now7=roll(hr,7).filter(x=>x!=null).slice(-1)[0],base=avg(hr.slice(0,28)),mid=base||avg(hr),z=P0[P0.length-1],e=dips(P0,i=>dayNote(dk(P0[i][3])));
-      const lz=z&&z[1]<mid*.9;if(z)add('hrv',{nm:'HRV',say:z[3]===13?'Overnight HRV':'Overnight HRV, '+z[2],now:z[1],u:'ms',s:base?now7<base*0.93?'Your week is below your usual. Sleep, stress or training load needs attention.':now7>base*1.05?'Your week is above your usual: you\u2019re absorbing training well.':lz?'A low night, but your week is on your usual.':'Your week is on your usual: nothing to change.':'Higher means better recovered.',P:P0,cmp:Math.round(mid),leg:'Your usual, '+Math.round(mid),dy:1,e,ex:lz||e.length||now7<mid*.93?[(lz&&z[3]===13&&dayNote(dk(13))?'Low today: '+low(dayNote(dk(13)))+'. ':'')+(e.length?e.slice().sort((a,b)=>a[0]-b[0]).map(x=>P0[x[0]][2]+' was low: '+low(x[1])+'.').join(' '):lz&&z[3]===13&&dayNote(dk(13))?'':'Nothing in your log explains it yet.'),now7<mid*.93?'Get an extra hour of sleep and keep the next workout easy.':lz&&z[3]===13?'Go a little lighter today if you feel flat, and get to bed early.':'One low night doesn\u2019t matter. Act only if a whole week sits below your usual.']:null,
-        q:lz&&z[3]===13?'Why is my HRV low today?':whyDip(e,P0,'was my HRV low')||'What moves my HRV most?',st:[[Math.round(now7)+'<small>ms</small>','7-day average'],[Math.round(mid*0.92)+'–'+Math.round(mid*1.08),'your usual range'],[Math.round(avg(hr))+'<small>ms</small>','8-week average']]})}}
-  {const sl=H.lastDays(28,H.sleepOf),ok=sl.filter(x=>x!=null);if(ok.length>=4){const P0=sl.slice(-14).map((x,i)=>[i/13,x,sDay(day(i)),i]).filter(p=>p[1]!=null),z=P0[P0.length-1],need=H.NEED(),a7=avg(sl.slice(-7)),a28=avg(sl),gap=z?Math.round((need-z[1])*60/5)*5:0,e=dips(P0,i=>dayNote(dk(P0[i][3]),1));
-      if(z)add('slp',{nm:'Sleep',say:z[3]===13?'Sleep last night':'Sleep, '+z[2],now:z[1],u:'h',d:1,s:(gap>=10?cap(ago(gap))+' under what you need. ':'As much as you need. ')+(a7!=null?'Your week averages '+r1(a7)+' h.':''),P:P0,cmp:need,leg:'What you need, '+need+' h',dy:1,e,ex:(()=>{const v=P0.map(p=>p[1]),sh=v.filter(x=>x<7).length,m=a7!=null?Math.round((need-a7)*60/5)*5:0;return sh>=3||m>=20?[sh+' of your last '+v.length+' nights were under 7 hours.',m>=20?(m>45?'Start with 30 minutes earlier to bed. You\u2019re '+ago(m)+' a night short.':'About '+m+' minutes earlier to bed closes the gap.'):'Your week is close to what you need. Keep the short nights rare.']:null})(),q:a28<7?'How is my sleep affecting my training?':'What helps me sleep better?',
+      /* 28 Dec 2026: the same normal range and the same words as Your body today, which opens this page */
+      const hs=z?hrvState(dk(z[3]),z[1]):{},tr=hs.mode==='trend',lo=tr?hs.lo:mid*.92,hi=tr?hs.hi:mid*1.08,wk=tr?hs.low:now7<mid*.93,lz=z&&z[1]<(tr?lo:mid*.9);if(z)add('hrv',{nm:'HRV',say:z[3]===13?'Overnight HRV':'Overnight HRV, '+z[2],now:z[1],u:'ms',s:base?wk?'Your week is below your usual. Sleep, stress or training load needs attention.':now7>base*1.05?'Your week is above your usual: you\u2019re absorbing training well.':lz?'A low night, but your week is on your usual.':'Your week is on your usual: nothing to change.':'Higher means better recovered.',P:P0,cmp:Math.round(mid),leg:'Your usual, '+Math.round(mid),dy:1,e,ex:lz||e.length||wk?[(lz&&z[3]===13&&dayNote(dk(13))?'Low today: '+low(dayNote(dk(13)))+'. ':'')+(e.length?e.slice().sort((a,b)=>a[0]-b[0]).map(x=>P0[x[0]][2]+' was low: '+low(x[1])+'.').join(' '):lz&&z[3]===13&&dayNote(dk(13))?'':'Nothing in your log explains it yet.'),wk?'Get an extra hour of sleep and keep the next workout easy.':lz&&z[3]===13?'Go a little lighter today if you feel flat, and get to bed early.':'One low night doesn\u2019t matter. Act only if a whole week sits below your usual.']:null,
+        q:lz&&z[3]===13?'Why is my HRV low today?':whyDip(e,P0,'was my HRV low')||'What moves my HRV most?',st:[[Math.round(now7)+'<small>ms</small>','7-day average'],[Math.round(lo)+'–'+Math.round(hi),'your usual range'],[Math.round(avg(hr))+'<small>ms</small>','8-week average']]})}}
+  {const sl=H.lastDays(28,H.sleepOf),ok=sl.filter(x=>x!=null);if(ok.length>=4){const P0=sl.slice(-14).map((x,i)=>[i/13,x,sDay(day(i)),i]).filter(p=>p[1]!=null),z=P0[P0.length-1],need=H.NEED(),a7=avg(sl.slice(-7)),a28=avg(sl),nd=z&&H.dayData(dk(z[3])).sleepDetail||{},gap=!z?0:nd.needMin>0?nd.needMin-((nd.deepMin||0)+(nd.remMin||0)+(nd.lightMin||0)||z[1]*60):Math.round((need-z[1])*60/5)*5,e=dips(P0,i=>dayNote(dk(P0[i][3]),1));   /* the same sum as Last night on Home */
+      if(z)add('slp',{nm:'Sleep',say:z[3]===13?'Sleep last night':'Sleep, '+z[2],now:z[1],u:'h',d:1,s:(gap>=15?cap(ago(gap))+' under what you need. ':'As much as you need. ')+(a7!=null?'Your week averages '+r1(a7)+' h.':''),P:P0,cmp:need,leg:(EL?'What you need, ':'What you usually need, ')+need+' h',dy:1,e,ex:(()=>{const v=P0.map(p=>p[1]),sh=v.filter(x=>x<7).length,m=a7!=null?Math.round((need-a7)*60/5)*5:0;return sh>=3||m>=20?[sh+' of your last '+v.length+' nights were under 7 hours.',m>=20?(m>45?'Start with 30 minutes earlier to bed. You\u2019re '+ago(m)+' a night short.':'About '+m+' minutes earlier to bed closes the gap.'):'Your week is close to what you need. Keep the short nights rare.']:null})(),q:a28<7?'How is my sleep affecting my training?':'What helps me sleep better?',
         st:[[r1(a28)+'<small>h</small>','4-week average'],[ok.filter(x=>x>=7).length+'<small>/'+ok.length+'</small>','nights 7 h or more'],[r1(Math.max(...ok))+'<small>h</small>','best night']]})}}
+  /* resting heart rate and battery (28 Dec 2026, his ask: each number on Home opens the page that explains it). Lower is better for the first, so its
+     high mornings are the ones to explain. The words come from the same rhrState and limits as Home */
+  {const of=k=>{const r=(H.LOGS()[k]||{}).readiness||{},g=H.dayData(k);return typeof r.restingHR==='number'?r.restingHR:typeof g.restingHR==='number'?g.restingHR:null},hr=H.lastDays(56,of),ok=hr.filter(x=>x!=null);
+    if(ok.length>=6){const P0=hr.slice(-14).map((x,i)=>[i/13,x,sDay(day(i)),i]).filter(p=>p[1]!=null),z=P0[P0.length-1];if(z){const st=rhrState(dk(z[3]),z[1]),bm=st.bm!=null?st.bm:avg(ok),up=z[1]-bm,a7=avg(hr.slice(-7)),a4=avg(hr.slice(-28)),b4=hr.slice(0,28).filter(x=>x!=null).length>=10?avg(hr.slice(0,28)):null,ch=b4!=null?Math.round(a4)-Math.round(b4):0,
+        e=dips(P0.map(p=>[p[0],-p[1],p[2],p[3]]),i=>dayNote(dk(P0[i][3]))).map(x=>[x[0],x[1],1]),td=z[3]===13,why=td?dayNote(dk(13)):'',hot=up>=5;
+      add('rhr',{nm:'Resting HR',say:td?'Resting heart rate':'Resting heart rate, '+z[2],now:z[1],u:'bpm',s:(up>=8?'High for you. ':up>=5?'Up on your usual. ':'Normal for you. ')+(b4==null?'Lower over the months usually means a fitter heart.':ch<=-1?'Your last 4 weeks run '+-ch+' lower than the 4 before: a good sign for fitness.':ch>=2?'Your last 4 weeks run '+ch+' higher than the 4 before.':'Steady over 8 weeks.'),
+        P:P0,cmp:Math.round(bm),leg:'Your usual, '+Math.round(bm),dy:1,e,ex:hot||e.length||ch>=2?[(hot&&why?'Up today: '+low(why)+'. ':'')+(e.length?e.slice().sort((a,b)=>a[0]-b[0]).map(x=>P0[x[0]][2]+' was higher: '+low(x[1])+'.').join(' '):hot&&why?'':hot||ch>=2?'Nothing in your log explains it. Short sleep, heat, stress, hard training or getting ill can all raise it.':''),
+          up>=8?'Keep today easy. If it stays high for several days or you feel unwell, get checked.':up>=5?'Go a little lighter today and get to bed early.':ch>=2?'Protect your sleep and keep your easy cardio going. Both bring it down over weeks.':'One high morning doesn\u2019t matter. Act if it stays 5 or more above your usual for a few days.']:null,
+        q:hot&&td?'Why is my resting heart rate up today?':'How do I lower my resting heart rate?',st:[[Math.round(a7)+'<small>bpm</small>','7-day average'],[Math.round(bm-5)+'\u2013'+Math.round(bm+5),'your usual range'],[Math.round(avg(ok))+'<small>bpm</small>','8-week average']]})}}}
+  if(!EL){const of=k=>{const r=(H.LOGS()[k]||{}).readiness||{},g=H.dayData(k);return typeof r.bodyBattery==='number'?r.bodyBattery:typeof g.bodyBattery==='number'?g.bodyBattery:null},bb=H.lastDays(28,of),ok=bb.filter(x=>x!=null);
+    if(ok.length>=6){const P0=bb.slice(-14).map((x,i)=>[i/13,x,sDay(day(i)),i]).filter(p=>p[1]!=null),z=P0[P0.length-1];if(z){const x=z[1],a=avg(ok),td=z[3]===13,why=td?dayNote(dk(13)):'',e=dips(P0,i=>dayNote(dk(P0[i][3]))),lw=x<60;
+      add('bat',{nm:'Battery',say:td?'Body battery today':'Body battery, '+z[2],now:x,u:'of 100',s:(x>=60?'Good: enough in the tank to train.':x>=30?'Fair: train, but keep something back.':'Low: an easy day suits you better.')+' Garmin\u2019s estimate of your energy. Sleep and rest fill it, stress and training drain it.',
+        P:P0,cmp:Math.round(a),leg:'Your usual, '+Math.round(a),dy:1,e,ex:lw||e.length?[(lw&&why?'Lower today: '+low(why)+'. ':'')+(e.length?e.slice().sort((a,b)=>a[0]-b[0]).map(q=>P0[q[0]][2]+' was low: '+low(q[1])+'.').join(' '):lw&&why?'':'Nothing in your log explains it yet.'),x<30?'Walk, stretch and get to bed early.':lw?'Go a little lighter today. A full night fills it best.':'One low day doesn\u2019t matter. A full night fills it best.']:null,
+        q:lw&&td?'Why is my body battery low today?':'What drains my body battery most?',st:[[Math.round(avg(bb.slice(-7)))+'','7-day average'],[Math.round(a)+'','4-week average'],[ok.filter(q=>q>=60).length+'<small>/'+ok.length+'</small>','days at 60 or more']]})}}}
   {const LW=loadWeeks(8),vs=LW.map(w=>w.s);if(LW.filter(w=>w.c).length>=2){const w=vs.length>2?whole(vs):{v:vs,cur:null},P=even(w.v,i=>sDay(LW[i].a)),x=vs[vs.length-1],a=LW.avg,hi=a&&x>a*1.3,e=dips(P,i=>weekNote(LW[i].a,1));
       add('load',{nm:'Load',say:w.cur!=null?'Training load last week':'Training load this week',now:w.v[w.v.length-1],u:'',s:hi?'This week is over 30% above your usual. Make the next day an easier one.':'Effort × minutes. Over 30% above your usual is worth an easier day.',P,cmp:a?Math.round(a):null,leg:a?'Your usual week, '+H.fmt(a):'',wk:1,e,q:'Am I doing too much?',
         st:[w.cur!=null?[H.fmt(w.cur),'this week so far']:[H.fmt(vs[vs.length-2]),'last week'],[a?H.fmt(a):'—','usual week'],[H.fmt(Math.max(...vs)),'biggest week']]})}}
   {const s0=H.lastDays(29,H.stepsOf).slice(0,-1),ok=s0.filter(x=>x!=null);if(ok.length>=4){const P0=s0.slice(-14).map((x,i)=>[i/13,x,sDay(addDays(today,i-14)),i]).filter(p=>p[1]!=null),z=P0[P0.length-1],a7=avg(s0.slice(-7));   /* today is still being walked */
       if(z)add('stp',{nm:'Steps',say:z[3]===13?'Steps yesterday':'Steps, '+z[2],now:z[1],u:'steps',s:(a7!=null?'You average '+Math.round(a7/100)*100+' a day this week.':'').replace(/(\d)(\d{3})\b/,'$1,$2'),P:P0,cmp:H.STEPS,leg:'Goal, 8,000 steps',dy:1,e:dips(P0,i=>flew(K(addDays(today,P0[i][3]-14)))?'Flight':''),q:'How do I get more steps in?',
         st:[[H.fmt(avg(s0)),'4-week daily average'],[ok.filter(x=>x>=H.STEPS).length+'<small>/'+ok.length+'</small>','days at 8,000+'],[H.fmt(Math.max(...ok)),'best day']]})}}
-  if(!W.hrv&&!W.slp&&!W.stp&&!W.load)add('hrv',{nm:'HRV',say:'Recovery',big:'Waiting for data',s:'HRV, sleep and steps fill in from '+src+'.',P:[]});
+  if(!W.hrv&&!W.slp&&!W.stp&&!W.load&&!W.rhr&&!W.bat)add('hrv',{nm:'HRV',say:'Recovery',big:'Waiting for data',s:'HRV, sleep and steps fill in from '+src+'.',P:[]});
   /* body: her app shows the numbers and never comments on them */
   {const S=wtsS(),R=S.filter(w=>w.date>=K(addDays(today,-119))),z=R[R.length-1];if(z){const ks=R.map(w=>+w.kg),av=roll(ks,3),mb=R.filter(w=>dayDiff(D(z.date),D(w.date))>=24).pop(),ch=mb?r1(z.kg-mb.kg):null,df=r1(ks[ks.length-1]-ks[0]);
       add('kg',{nm:'Weight',say:'Weight, '+sDay(D(z.date)),now:+z.kg,u:'kg',d:1,s:EL?'Weigh in the same way each time: on waking, before food.':R.length<2?'Your line starts after two weigh-ins.':(Math.abs(df)>=.3?(df>0?'Up ':'Down ')+Math.abs(df)+' kg since '+sDay(D(R[0].date))+'.':'Level since '+sDay(D(R[0].date))+'.')+' Read it with your waist: weight alone can\u2019t tell muscle from fat.',P:even(ks,i=>sDay(D(R[i].date))),cmp:av.map(r1),leg:EL?'Average of 3 weigh-ins':'Average, the one to trust',q:EL?'':'Am I gaining muscle or fat?',
@@ -4941,7 +4961,7 @@ function shape(W){const S=[],pc=x=>Math.max(.06,Math.min(1,x)),add=(n,v,b,t,x,ta
   {const a=span4(H.sleepOf,0,28),b=span4(H.sleepOf,28,56),nd=H.NEED();if(a!=null)add('Sleep',a/nd,b!=null?b/nd:null,r1(a)+' of '+nd+' h','You average '+r1(a)+' hours a night. '+chg(a,b,' hours',1),'recovery','How do I sleep more?',a>=nd*.95?'Nothing to change.':'Start with 30 minutes earlier to bed tonight. Keep it for a week, then add 30 more.')}
   {const a=span4(H.hrvOf,0,14),u=span4(H.hrvOf,14,56),b=span4(H.hrvOf,28,42);if(a!=null&&u)add('Recovery',a/u,b!=null?b/u:null,Math.round(a)+' ms HRV',a>=u*.93?'Your HRV is on your usual of '+Math.round(u)+', so your body is coping with the training.':'Your HRV is below your usual of '+Math.round(u)+'. Sleep, stress or training load needs attention.','recovery','What moves my HRV most?',a>=u*.93?'Nothing to change.':'Sleep an extra hour and keep the next workout easy.')}
   if(S.length<3)return null;let lo=0;S.forEach((x,i)=>{if(x.v<S[lo].v)lo=i});return{pts:S,lo:S[lo].v<.9?lo:-1}}
-const TABS=W=>({overview:['ov'],train:W.all?['all'].concat(Object.keys(W).filter(k=>k.startsWith('l:'))):[],cardio:W.act&&W.run&&!(W.run.now>0)?['act','run']:['run','act'],recovery:['hrv','slp','load','stp'],body:['kg','wst','vo2'],coach:['show']});
+const TABS=W=>({overview:['ov'],train:W.all?['all'].concat(Object.keys(W).filter(k=>k.startsWith('l:'))):[],cardio:W.act&&W.run&&!(W.run.now>0)?['act','run']:['run','act'],recovery:['hrv','slp','rhr','bat','load','stp'],body:['kg','wst','vo2'],coach:['show']});
 
 /* ---------- pages ---------- */
 function overview(L,C,W){const h=document.getElementById('p2ov');if(!h)return;const hz=horizon(L,C),ls=lessons(L),n=(x,u)=>x+(u?'<small>'+u+'</small>':'');
@@ -7324,6 +7344,8 @@ let pp=-1;function phase(o){const px=$v('vyfpx'),L=o.ph||[],hid=$v('vyfph').hidd
 function marks(){document.querySelectorAll('#p2st [data-vk]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.vk===key));if(b.dataset.vk==='all')b.hidden=key==='all'})}
 function show(k,run){if(k!==key)pp=-1;key=k;pick[tab]=k;scrub=-1;tip.classList.remove('on');if(D[k])aim(D[k]);head(run);wake()}
 const first=t=>{const ks=(T[t]||[]).filter(k=>D[k]);return ks.includes(pick[t])?pick[t]:ks[0]||''};
+/* open one page from anywhere, e.g. a number on Home (28 Dec 2026). With too few records for that page yet, its tab opens */
+window.vyOpen=(t,k)=>{setView('prog');setPT(t);try{if(!D[k])renderP2()}catch(e){}if(D[k])show(k,true);const b=box.querySelector('#vyfch [aria-pressed=true]');if(b)try{b.parentNode.scrollLeft=Math.max(0,b.offsetLeft-(b.parentNode.offsetWidth-b.offsetWidth)/2)}catch(e){}try{scrollTo(0,0)}catch(e){}};
 /* voyage.js hands over fresh numbers here; a finger on the wave is never interrupted */
 window.vyFlow=(w,t)=>{const was=JSON.stringify(D[key]||0);D=w;T=t;colours();if(tab!==progTab||!D[key]){tab=progTab;show(first(tab),false);return}marks();if(scrub<0&&JSON.stringify(D[key])!==was)show(key,false)};
 {const sp=setPT;setPT=function(t){const r=sp.apply(this,arguments);if(t!==tab||!D[key]){tab=t;show(first(t),true)}return r}}
