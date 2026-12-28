@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13",
+ "version": "2026-12-28",
  "note": "Eleanor's evidence library: the rules her plan and her coach follow, and the research behind them.",
  "grades": {
   "strong": "Strong: several meta-analyses agree",
@@ -83,7 +83,7 @@
      "id": "deload",
      "title": "Deload weeks",
      "rule": "Every 7th week is a deload: same exercises, half the sets (rounded up), about 10% lighter, and 3–4 reps left on every set. Finishers are short and easy, and the Saturday run is 25 min easy. You keep training; it's never a week off. Deload sessions don't count as your last proper session when the app sets your next weights.",
-     "finding": "An international panel of strength and physique coaches defined a deload as a planned period of less training to shed fatigue and prepare for the next block, usually every 4–8 weeks (Bell 2023). In trained adults, a full week off mid-program didn't add muscle and came with smaller lower-body strength gains than training straight through (Coleman 2024), which is why a deload reduces the training rather than stopping it.",
+     "finding": "An international panel of strength and physique coaches defined a deload as a planned period of less training to shed fatigue and prepare for the next block, usually every 4–8 weeks (Bell 2023). In trained adults, a full week off mid-program didn't add muscle and came with smaller lower-body strength gains than training straight through (Coleman 2024), which is why a deload reduces the training rather than stopping it. In untrained young men, two lighter weeks inside an 8-week program led to the same muscle growth as training straight through (Pancar 2026).",
      "sources": [
       {
        "cite": "Bell et al. 2023, Sports Med Open 9:87 (Delphi consensus)",
@@ -92,6 +92,10 @@
       {
        "cite": "Coleman et al. 2024, PeerJ 12:e16777",
        "q": "Coleman 2024 gaining more from doing less deload resistance training"
+      },
+      {
+       "cite": "Pancar et al. 2026, Sci Rep (RCT)",
+       "q": "10.1038/s41598-026-40612-5"
       }
      ],
      "grade": "limited",
@@ -299,6 +303,28 @@
        "q": "lengthened partial repetitions similar muscular adaptations full range of motion trained individuals"
       }
      ]
+    },
+    {
+     "id": "standin",
+     "title": "When an exercise is on pause",
+     "grade": "moderate",
+     "rule": "A paused exercise is swapped for a safe one that trains the same muscle, usually a machine, so the session keeps its shape. If nothing safe fits, it's left out and the app says so. You can always add the original back yourself.",
+     "finding": "A meta-analysis of 13 studies found no difference between machines and free weights for strength or, in the 5 that measured it, muscle size; strength was simply best on the kind people trained with (Haugen 2023). And a lighter spell costs little: younger adults kept their strength and muscle size for up to 32 weeks on about one session a week, as long as the weight stayed the same (Spiering 2021, Bickel 2011).",
+     "sources": [
+      {
+       "cite": "Haugen et al. 2023, BMC Sports Sci Med Rehabil 15:103 (meta-analysis)",
+       "q": "10.1186/s13102-023-00713-4"
+      },
+      {
+       "cite": "Spiering et al. 2021, J Strength Cond Res 35:1449 (review)",
+       "q": "10.1519/JSC.0000000000003964"
+      },
+      {
+       "cite": "Bickel et al. 2011, Med Sci Sports Exerc 43:1177 (RCT)",
+       "q": "10.1249/MSS.0b013e318207c15d"
+      }
+     ],
+     "note": "Which exercise stands in for which is the coach's call."
     }
    ]
   },
@@ -326,11 +352,15 @@
      "id": "conc",
      "title": "Lifting and running together",
      "rule": "Hard runs and hard leg days sit on different days, and you never do two sessions in one morning.",
-     "finding": "A meta-analysis of 43 studies found adding cardio did not reduce muscle growth or maximal strength. It slightly blunted explosive strength, mostly when both were done in the same session; separating them by 3+ hours removed that effect.",
+     "finding": "A meta-analysis of 43 studies found adding cardio did not reduce muscle growth or maximal strength. It slightly blunted explosive strength, mostly when both were done in the same session; separating them by 3+ hours removed that effect. A 2026 umbrella review of 144 studies agreed: strength, power and muscle gains were similar with or without endurance training, and fitness improved more with both (Held 2026).",
      "sources": [
       {
        "cite": "Schumann et al. 2022, Sports Med 52:601",
        "q": "Schumann 2022 compatibility of concurrent aerobic and strength training skeletal muscle size function"
+      },
+      {
+       "cite": "Held et al. 2026, Sports Med (umbrella review)",
+       "q": "10.1007/s40279-026-02401-y"
       }
      ],
      "grade": "strong"
@@ -353,7 +383,7 @@
      "id": "sleep",
      "title": "Sleep",
      "rule": "Short sleep makes the day lighter; a week of poor sleep makes sleep the priority over extra training.",
-     "finding": "Across 69 studies, acute sleep loss cut exercise performance by about 7.6% on average. Waking earlier than usual hurt more than going to bed late, and performance dropped about 0.4% for every extra hour awake before training (Craven 2022). Extending sleep improved sprint speed and accuracy in athletes (Mah 2011).",
+     "finding": "Across 69 studies, acute sleep loss cut exercise performance by about 7.6% on average. Waking earlier than usual hurt more than going to bed late, and performance dropped about 0.4% for every extra hour awake before training (Craven 2022). Extending sleep improved sprint speed and accuracy in athletes (Mah 2011). Morning sessions were largely unaffected; the clear drop was later in the day.",
      "sources": [
       {
        "cite": "Craven et al. 2022, Sports Med 52:2669",

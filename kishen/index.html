@@ -13,7 +13,7 @@ body.fl-home .hero .kspark path{filter:drop-shadow(0 0 5px #f0b55c) drop-shadow(
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'fcd39b3dfa', seen: 'fcd39b3dfa', away: 0 };
+  const U = window.__upd = { mine: '0e6c499182', seen: '0e6c499182', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -5907,16 +5907,27 @@ async function oaSet(a){const k=iso(today),L=(oaInj.list||[]).map(x=>({...x})),n
 const OA_OVER=['done','partial','recovery','skipped'];
 function oaWhy(n){const q=oaPausedBy(n);return q?oaLow(q.name):''}
 function oaMeant(n,k){try{if(typeof akOps==='function'&&(akOps(k)||[]).some(o=>o&&(o.to===n||o.ex===n&&o.op==='add')))return true;const q=oaPausedBy(n);return Object.values((rot&&rot.active)||{}).some(r=>r&&r.to===n&&q&&r.since>=q.since)}catch(e){return false}}
+/* 28 Dec 2026 (his catch: tomorrow's Upper had 3 of its 8 exercises because 5 were on pause and nothing took their place). A paused exercise is replaced
+   by the first safe one here that trains the same muscle and isn't in the session yet; if none fits it is left out and the card says so. */
+const OA_FILL={Chest:['Machine chest press','Pec deck fly','Cable fly'],Back:['Cable straight-arm pulldown'],Shoulders:['Machine shoulder press','Cable lateral raise','Reverse pec deck'],
+  Triceps:['Overhead cable triceps extension','Cable triceps pushdown','Machine shoulder press'],Biceps:['Isometric hammer hold'],Quads:['Leg press','Leg extension'],Hamstrings:['Hamstring curl','45° back extension','Cable pull-through'],
+  Glutes:['Hip thrust','45° back extension','Hip abduction machine'],Calves:['Smith calf raise','Leg press calf raise','Seated calf raise'],Core:['Dead bug','Pallof press','Cable crunch']};
+const OA_FILL1={'Dips to parallel':['Machine shoulder press'],'Hanging knee raise':['Dead bug'],'DB Romanian deadlift':['Cable pull-through','45° back extension'],'DB walking lunge':['Cable kickback','Hip abduction machine','Smith split squat']};
+/* the rehab hold only stands in for curls when it's the biceps or elbow that is sore, and never the day after a hold (every other day at most) */
+function oaHoldOk(d){const h='Isometric hammer hold',y=logs[iso(addDays(d,-1))]||{};return oaOn().some(q=>/biceps|elbow/i.test(q.name))&&!(Array.isArray(y.exercises)&&y.exercises.some(e=>e.name===h&&(e.sets||[]).some(z=>z.done)))}
+function oaStand(n,has,d){const m=((X[n]||{}).m||[])[0];return[...(OA_FILL1[n]||[]),...(OA_FILL[m]||[])].find(c=>X[c]&&!has.includes(c)&&!oaPausedBy(c)&&(c!=='Isometric hammer hold'||oaHoldOk(d)))||null}
 function oaSafe(p,d){if(!p||p.type!=='lift'||!Array.isArray(p.ex)||!p.ex.length||!oaOn().length)return p;const k=iso(d);if(dayDiff(d,today)<0||[...OA_OVER,'in_progress'].includes((logs[k]||{}).status))return p;
-  const off=p.ex.filter(e=>oaPausedBy(e.name)&&!oaMeant(e.name,k)).map(e=>e.name);if(!off.length)return p;const ex=p.ex.filter(e=>!off.includes(e.name));
-  return ex.length?{...p,ex,paused:off}:{...p,type:'rest',optional:false,recoverOf:p.title,title:'Recovery: mobility + walk',ex:[],paused:off,checks:['Mobility routine, 10 min','Easy walk, 20–30 min']}}
+  const off=p.ex.filter(e=>oaPausedBy(e.name)&&!oaMeant(e.name,k)).map(e=>e.name);if(!off.length)return p;
+  const has=p.ex.filter(e=>!off.includes(e.name)).map(e=>e.name),stand={},ex=[];p.ex.forEach(e=>{if(!off.includes(e.name)){ex.push(e);return}const n=oaStand(e.name,has,d);if(!n)return;has.push(n);stand[e.name]=n;ex.push({name:n,sets:n==='Isometric hammer hold'?(X[n].s||5):e.sets,standin:e.name})});
+  return ex.length?{...p,ex,paused:off,stand}:{...p,type:'rest',optional:false,recoverOf:p.title,title:'Recovery: mobility + walk',ex:[],paused:off,checks:['Mobility routine, 10 min','Easy walk, 20–30 min']}}
 {const ep=effPlan;effPlan=function(d,L){const p=ep.apply(this,arguments);return L&&L!==logs?p:oaSafe(p,d)}}
 function dayNow(d,p){p=p||effPlan(d);if(!p||p.pre||p.tbd||(p.type!=='lift'&&p.type!=='cardio')||dayDiff(d,today)<0)return p;const k=iso(d),l=logs[k]||{};if(OA_OVER.includes(l.status))return p;
   let s=null;if(cur&&cur.date===k&&cur.status==='in_progress')s=cur;else if(l.status==='in_progress')s=l;else{try{s=buildSession(d)}catch(e){}finally{if(!OA_HER)try{odyRestorePhase()}catch(e){}}}
   if(!s)return p;if(s.type==='rest')return{...p,type:'rest',optional:false,recoverOf:s.recoverOf||p.title,title:s.title,checks:s.checks||p.checks,ex:[]};
   if(s.type==='lift'&&s.exercises&&s.exercises.length)return{...p,title:s.title||p.title,express:!!s.express,ex:s.exercises.map(e=>({name:e.name,sets:(e.sets||[]).filter(z=>z.t==='N').length}))};
   if(s.type==='cardio'&&s.run)return{...p,title:s.title||p.title,express:!!s.express,run:{...(p.run||{}),...s.run}};return p}
-function oaPauseTxt(p){const n=(p.paused||[]).length;return n?(n===1?p.paused[0]+' is':n+' exercises are')+' on pause for your '+oaLow(oaPausedBy(p.paused[0]).name)+' and left out. '+'Your coach fills the gaps that morning. It\'s your call: you can still add '+(n===1?'it':'them')+' in the workout.':''}
+function oaPauseTxt(p){const P=p.paused||[],n=P.length;if(!n)return'';const st=p.stand||{},gone=P.filter(x=>!st[x]),one=n===1,swap=P.filter(x=>st[x]);
+  return(one?P[0]+' is':n+' exercises are')+' on pause for your '+oaLow(oaPausedBy(P[0]).name)+'. '+(one?(swap.length?st[P[0]]+' takes its place.':'Nothing safe fits, so it\'s left out.'):!gone.length?'Safe ones for the same muscles take their place.':!swap.length?'Nothing safe fits, so they\'re left out.':swap.length+(swap.length===1?' has a safe stand-in':' have a safe stand-in')+'; '+gone.join(' and ')+(gone.length===1?' is':' are')+' left out.')+' It\'s your call: you can still add '+(one?'it':'them')+' in the workout.'}
 {const ci=calInfo;calInfo=function(d){const r=ci.apply(this,arguments);if(!r.p||r.p.race||['done','partial'].includes(r.st))return r;const p=dayNow(d,r.p);if(p===r.p)return r;const n=[...new Set((p.ex||[]).map(e=>e.name))];
   return{...r,p,ty:p.type==='rest'?'rest':r.ty,det:n.length?(p.express?'Express, ':'')+n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3)+' more':''):p.type==='rest'?'':p.run?(p.express?'Express, ':'')+[p.run.name,p.run.mins&&p.run.mins+' min',p.run.hr].filter(Boolean).join(' · '):r.det}}}
 /* the same words on the session card of a day still to come */

@@ -1,5 +1,5 @@
 {
- "version": "2026-12-13",
+ "version": "2026-12-28",
  "note": "Reference library for the Training Log and its coach. Findings are group averages from published studies; your own logs decide how they apply to you. Grades: strong = several meta-analyses agree; moderate = a meta-analysis with uncertainty, or good trials; limited = small or observational studies; coach = no direct study, a practical rule.",
  "grades": {
   "strong": "Strong: several meta-analyses agree",
@@ -88,7 +88,7 @@
     {
      "id": "rest",
      "title": "Rest between sets",
-     "rule": "About 2 minutes on the main leg lifts, 60–90 seconds on isolation work; the rest timer starts itself.",
+     "rule": "About 2 minutes on the main leg lifts and 60 seconds on isolation work (your call); the rest timer starts itself.",
      "finding": "A Bayesian meta-analysis of 9 trials found a small growth benefit from resting longer than 60 seconds, likely because you keep more reps per set, and no clear extra benefit beyond about 90 seconds.",
      "sources": [
       {
@@ -128,7 +128,7 @@
      "id": "deload",
      "title": "Deload weeks 8 and 12",
      "rule": "Weeks 8 and 12 are deloads: same exercises, about half the sets, about 10% lighter, and about 4 reps left on every set. Intervals drop to 3 and the long run is shorter. You keep training; it's never a week off. Deload sessions don't count against progress or the ghost race.",
-     "finding": "An international panel of strength and physique coaches defined a deload as a period of reduced training stress to shed fatigue, promote recovery and prepare for the next block (Bell 2023). In 39 trained adults, a full week off halfway through a 9-week program didn't add muscle and was linked to smaller lower-body strength gains than training straight through (Coleman 2024), which is why yours reduce the training rather than stopping it.",
+     "finding": "An international panel of strength and physique coaches defined a deload as a period of reduced training stress to shed fatigue, promote recovery and prepare for the next block (Bell 2023). In 39 trained adults, a full week off halfway through a 9-week program didn't add muscle and was linked to smaller lower-body strength gains than training straight through (Coleman 2024), which is why yours reduce the training rather than stopping it. In untrained young men, two lighter weeks inside an 8-week program led to the same muscle growth as training straight through (Pancar 2026).",
      "sources": [
       {
        "cite": "Bell et al. 2023, Sports Med Open 9:87 (Delphi consensus)",
@@ -137,6 +137,10 @@
       {
        "cite": "Coleman et al. 2024, PeerJ 12:e16777",
        "q": "Coleman 2024 gaining more from doing less deload resistance training"
+      },
+      {
+       "cite": "Pancar et al. 2026, Sci Rep (RCT)",
+       "q": "10.1038/s41598-026-40612-5"
       }
      ],
      "grade": "limited",
@@ -287,11 +291,15 @@
      "id": "conc",
      "title": "Lifting and running together",
      "rule": "Runs and leg days sit on different days, never back to back with the long run, and never two sessions in one morning.",
-     "finding": "A meta-analysis of 43 studies found adding cardio did not reduce muscle growth or maximal strength. It slightly blunted explosive strength, mostly when both were done in the same session; separating them by 3+ hours removed that effect.",
+     "finding": "A meta-analysis of 43 studies found adding cardio did not reduce muscle growth or maximal strength. It slightly blunted explosive strength, mostly when both were done in the same session; separating them by 3+ hours removed that effect. A 2026 umbrella review of 144 studies agreed: strength, power and muscle gains were similar with or without endurance training, and fitness improved more with both (Held 2026).",
      "sources": [
       {
        "cite": "Schumann et al. 2022, Sports Med 52:601",
        "q": "Schumann 2022 compatibility of concurrent aerobic and strength training skeletal muscle size function"
+      },
+      {
+       "cite": "Held et al. 2026, Sports Med (umbrella review)",
+       "q": "10.1007/s40279-026-02401-y"
       }
      ],
      "grade": "strong"
@@ -539,7 +547,7 @@
      "id": "sleep",
      "title": "Sleep",
      "rule": "Under 6 hours trims the day. When a week averages under 7 hours or a sleep score under 60, sleep becomes the priority over extra training.",
-     "finding": "Across 69 studies, acute sleep loss cut exercise performance by about 7.6% on average. Waking earlier than usual hurt more than going to bed late, and performance dropped about 0.4% for every extra hour awake before training (Craven 2022). Extending sleep improved sprint speed and accuracy in athletes (Mah 2011).",
+     "finding": "Across 69 studies, acute sleep loss cut exercise performance by about 7.6% on average. Waking earlier than usual hurt more than going to bed late, and performance dropped about 0.4% for every extra hour awake before training (Craven 2022). Extending sleep improved sprint speed and accuracy in athletes (Mah 2011). Morning sessions were largely unaffected; the clear drop was later in the day.",
      "sources": [
       {
        "cite": "Craven et al. 2022, Sports Med 52:2669",
@@ -651,20 +659,55 @@
     },
     {
      "id": "tendon",
-     "title": "Sore tendons: train around them",
+     "title": "Sore biceps tendons: train around them",
      "grade": "moderate",
-     "rule": "With a sore tendon (your biceps, from heavy pull-ups) the coach keeps you training but takes the heavy load off it: no weighted pull-ups or chin-ups and no heavy curls; neutral-grip pulldowns and chest-supported rows at moderate weight, 2–3 reps in reserve. Pain during a set may reach 3 out of 10 and must settle by the next morning; if not, the load drops. Not better in about 6 weeks, or getting worse: see a physio.",
-     "finding": "In a randomised trial, people with tendon pain who kept training under a pain-monitoring model (pain allowed up to 5/10, no worse the next day) did as well as those who rested from the painful activity (Silbernagel 2007). For the biceps tendon specifically there are few trials; an international expert consensus recommends exercise, load changes and education (McDevitt 2022).",
+     "rule": "Exercises that load the sore tendons are on your pause list until you say they've healed. Everything else carries on. The rehab hold is 5 × 30–45 s every other day at most; pain may reach 3 out of 10 and must settle by the next morning, otherwise the weight drops. Not clearly better at the review on Mon 4 January: get a scan or a physio's opinion. A pop, bruising or weakness turning your palm up: get it seen soon.",
+     "finding": "People with tendon pain who kept training under a pain limit did as well as those who rested (Silbernagel 2007). Across tendon trials, exercise with added weight, done less often than daily, gave better results on average than body-weight or daily work (Pavlova 2023). Holds are one useful step but not better than slow lifting (Clifford 2020). For the biceps tendon at the elbow the evidence is thin: a 2026 review found treatment without surgery is the usual first step for tendinopathy (Sebastiani 2026), but in people with a confirmed partial tear, 34 of 61 who tried that went on to surgery (Bauer 2018).",
      "sources": [
       {
        "cite": "Silbernagel et al. 2007, Am J Sports Med 35:897 (RCT)",
        "q": "Silbernagel continued sports activity pain-monitoring model Achilles tendinopathy randomized"
       },
       {
-       "cite": "McDevitt et al. 2022, Int J Sports Phys Ther 17:677 (Delphi consensus)",
-       "q": "physical therapy interventions management biceps tendinopathy international Delphi study"
+       "cite": "Pavlova et al. 2023, Br J Sports Med (meta-analysis)",
+       "q": "10.1136/bjsports-2022-105754"
+      },
+      {
+       "cite": "Clifford et al. 2020, BMJ Open Sport Exerc Med (meta-analysis)",
+       "q": "10.1136/bmjsem-2020-000760"
+      },
+      {
+       "cite": "Sebastiani et al. 2026, JSES Rev Rep Tech 6:100770 (systematic review)",
+       "q": "10.1016/j.xrrt.2026.100770"
+      },
+      {
+       "cite": "Bauer et al. 2018, J Shoulder Elbow Surg 27:720",
+       "q": "10.1016/j.jse.2017.12.010"
       }
-     ]
+     ],
+     "note": "Most tendon trials are on the Achilles, knee or outer elbow, so applying them to your biceps tendons is the coach's call."
+    },
+    {
+     "id": "standin",
+     "title": "When an exercise is on pause",
+     "grade": "moderate",
+     "rule": "A paused exercise is swapped for a safe one that trains the same muscle, usually a machine, so the session keeps its shape. If nothing safe fits, it's left out and the app says so. You can always add the original back yourself.",
+     "finding": "A meta-analysis of 13 studies found no difference between machines and free weights for strength or, in the 5 that measured it, muscle size; strength was simply best on the kind people trained with (Haugen 2023). And a lighter spell costs little: younger adults kept their strength and muscle size for up to 32 weeks on about one session a week, as long as the weight stayed the same (Spiering 2021, Bickel 2011).",
+     "sources": [
+      {
+       "cite": "Haugen et al. 2023, BMC Sports Sci Med Rehabil 15:103 (meta-analysis)",
+       "q": "10.1186/s13102-023-00713-4"
+      },
+      {
+       "cite": "Spiering et al. 2021, J Strength Cond Res 35:1449 (review)",
+       "q": "10.1519/JSC.0000000000003964"
+      },
+      {
+       "cite": "Bickel et al. 2011, Med Sci Sports Exerc 43:1177 (RCT)",
+       "q": "10.1249/MSS.0b013e318207c15d"
+      }
+     ],
+     "note": "Which exercise stands in for which is the coach's call. Straight-arm pulldown in place of rows is a trial: no study has tested it for sore biceps tendons."
     }
    ]
   },
