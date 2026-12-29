@@ -13,7 +13,7 @@ body.fl-home .hero .kspark path{filter:drop-shadow(0 0 5px #f0b55c) drop-shadow(
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '0e6c499182', seen: '0e6c499182', away: 0 };
+  const U = window.__upd = { mine: '4ea89f2a6d', seen: '4ea89f2a6d', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -1743,7 +1743,7 @@ const FREE_EXTRAS=[['C','4×4 intervals','For VO2 max · about 45 min'],['Z','Ea
    4×4 intervals for VO2 max once a week, never next to a leg day or the long run; calves (his weak point) if under about 9 hard
    sets and Lower A or B isn't tomorrow; zone 2 for belly fat if under 60 min; otherwise flexibility for the tight hamstrings. */
 const FREE_BRAIN=c=>{const hard=k=>['A','B','L','C'].includes(k),calf=c.mus.Calves||0;
-  if(!c.ext.C&&!hard(c.next)&&!(hard(c.prev)&&c.prevDone))return{key:'C',by:'app',why:'No 4×4 intervals in the last 7 days. One a week is what moves your VO2 max, and nothing hard sits next to today.'};
+  if(!c.ext.C&&!hard(c.next)&&!(hard(c.prev)&&(c.prevDone||addDays(c.d,-1)>=today)))return{key:'C',by:'app',why:'No 4×4 intervals in the last 7 days. One a week is what moves your VO2 max, and nothing hard sits next to today.'};
   if(calf<9&&!c.ext.G&&!['A','B'].includes(c.next))return{key:'G',by:'app',why:'Calves are your weak point: '+calf+' hard sets in the last 7 days, under the 9 or so that keeps them growing.'};
   if(!c.ext.Z&&c.cardio<60)return{key:'Z',by:'app',why:(c.cardio?'Only '+c.cardio+' min':'No')+' easy cardio logged in the last 7 days. Zone 2 at 120–137 bpm is your best tool for the lower belly.'};
   return{key:'M',by:'app',why:'Your week is on track. 20 minutes on hamstrings and hips helps the tightness behind your back strains.'}};
@@ -2933,7 +2933,10 @@ const isCheckDay=d=>{const k=iso(d);if(CHECK_ADD.has(k))return true;if(CHECK_SKI
   const w=weekOf(d);return w>1&&(w-1)%4===0&&layoutOf(d)[mdow(d)]==='A'}; /* the Lower A day after weeks 4, 8, 12 (was always Tuesday; week 5 moved it to Wed 11 Nov) */
 const nextCheck=()=>{let d=wkStart(today);if(d<START)d=new Date(START);for(let i=0;i<120;i++){const x=addDays(d,i);if(x>=today&&isCheckDay(x))return x}return null};
 /* his days off (no 8:50 deadline; sessions there are planned for 9:00): October Fri and Sat, then the November dates he gave */
-const DAYS_OFF=new Set(['2026-11-04','2026-11-05','2026-11-11','2026-11-12','2026-11-18','2026-11-19','2026-11-23','2026-11-29','2026-12-02','2026-12-03','2026-12-18','2026-12-19','2026-12-25','2027-01-01']);   /* 25 Dec: his word, 22 Dec 2026 */
+const DAYS_OFF=new Set(['2026-11-04','2026-11-05','2026-11-11','2026-11-12','2026-11-18','2026-11-19','2026-11-23','2026-11-29','2026-12-02','2026-12-03','2026-12-18','2026-12-19','2026-12-25','2027-01-01',
+  '2027-01-03','2027-01-08','2027-01-09','2027-01-15','2027-01-16','2027-01-22','2027-01-23','2027-01-24','2027-01-29','2027-01-30',
+  '2027-02-01','2027-02-03','2027-02-04','2027-02-06','2027-02-10','2027-02-11','2027-02-17','2027-02-18','2027-02-22','2027-02-28']);   /* January and February: his roster, 29 Dec 2026 */
+/* 25 Dec: his word, 22 Dec 2026 */
 const dayOff=k=>{const d=parse(k);return DAYS_OFF.has(k)||(d.getMonth()===9&&d.getFullYear()===2026&&(d.getDay()===5||d.getDay()===6))};
 /* on time = started by 7:15 on a workday, or by 9:15 on a day off.
    12 Nov 2026 (his call): from Mon 16 Nov a session on a day off has no start-time target, so it counts neither for nor against on-time */
@@ -3280,6 +3283,10 @@ const LAYOUT_DEFAULT=['U','A','G','C','B','F','L'];
    Calves and core ride on the lower days instead. Preacher curls are gone for good (biceps tendinitis, both elbows and right shoulder). */
 const FOUR_DAY_FROM='2026-12-07',fourWk=d=>iso(d)>=FOUR_DAY_FROM,LAYOUT_4=['U','A','X','X','B','X','L'];
 const LAYOUTS={'2026-10-12':['A','C','U','B','T','L','S'],'2026-10-19':['S','A','C','U','B','T','L'],'2026-10-26':['S','A','C','B','U','L','S'],'2026-11-02':['S','A','C','L','U','B','S'],'2026-11-09':['S','S','A','U','B','C','L']};
+/* 29 Dec 2026 (his roster for January and February 2027, his yes): the long run goes on a day off, with a day between leg sessions.
+   4-31 Jan, off Fri and Sat: Thu Lower B, Sat long run. 1-21 Feb, off Wed and Thu: Thu long run, Sat Lower B. From 22 Feb the usual week again. */
+['2027-01-04','2027-01-11','2027-01-18','2027-01-25'].forEach(k=>{LAYOUTS[k]=['U','A','X','B','X','L','X']});
+['2027-02-01','2027-02-08','2027-02-15'].forEach(k=>{LAYOUTS[k]=['U','A','X','L','X','B','X']});
 /* week 5 only (his call, Mon 9 Nov 20:59): Wed–Sun = Wed Lower A, Thu Upper, Fri Lower B, Sat 4×4 intervals + core, Sun long run.
    IV_WITH lets a date carry the intervals inside an Upper session (used briefly for Thu 12; empty now). */
 const IV_WITH={};
