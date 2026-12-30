@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: '7972c477aa', seen: '7972c477aa', away: 0 };
+  const U = window.__upd = { mine: 'e31390b017', seen: 'e31390b017', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -2120,7 +2120,7 @@ function platesInner(e,ei){const base=PB[e.name]||0,bl='<button class="linkb" da
   if(!s)return'<span>Type a weight and the plates per side show here · counting '+bl+'</span>';
   const r=plateSplit(s.kg,base);if(!r)return'<span>'+r1(s.kg)+' kg is just the '+(base?'bar or sled':'machine')+' · counting '+bl+'</span>';
   return'<span><b>'+r1(s.kg)+' kg</b> = per side</span>'+r.out.map(p=>'<i class="pp '+(p>=10?'p'+p:'ps')+'">'+p+'</i>').join('')+(r.left?'<span>(+'+r.left+' kg you can\'t load)</span>':'')+'<span>· counting '+bl+'</span>'}
-function platesHtml(e,ei){if(!PLATED.test(e.name)||(X[e.name]||{}).bw)return'';const inn=platesInner(e,ei);return'<div class="plates'+(/^<span>Type a weight/.test(inn)?' empty':'')+'" data-pl="'+ei+'">'+inn+'</div>'}
+function platesHtml(e,ei){if(typeof SIDE_KG!=='undefined'&&SIDE_KG[e.name])return'<div class="plates">'+esc(SIDE_KG[e.name])+'</div>';if(!PLATED.test(e.name)||(X[e.name]||{}).bw)return'';const inn=platesInner(e,ei);return'<div class="plates'+(/^<span>Type a weight/.test(inn)?' empty':'')+'" data-pl="'+ei+'">'+inn+'</div>'}
 function rotTo(n,d){const a=rot.active&&rot.active[n];return a&&a.to&&X[a.to]&&(!d||iso(d)>=a.since)?a.to:n}
 function rotPlanned(){const m=new Map(),ws=wkStart(today);for(let i=0;i<14;i++){const d=addDays(ws,i);let p;try{p=planFor(d)}catch(e){continue}if(!p||p.type!=='lift')continue;
   (p.ex||[]).forEach(e=>{if(m.has(e.name))return;const orig=Object.keys(rot.active||{}).find(k=>rot.active[k].to===e.name&&iso(d)>=rot.active[k].since)||e.name;m.set(e.name,{cur:e.name,orig,title:p.title})})}return m}
@@ -2886,7 +2886,7 @@ function stallAdj(name,r,sets,w,trim){try{const x=X[name];if(!r||!x||x.bw||x.uni
 const TXT={
   weekCounts:'L', /* must-dos: Upper A, Upper B and Lower + core */
   habitsHtml:'<p class="empty">Once you\'ve logged a few sessions, this shows which exercises you actually finish and which ones get dropped, so you can see where the plan needs a tweak.</p>',
-  mobHtml:'</span></div><p class="msg" style="margin:0">Straight after your session or later in the day, whichever suits. Tick them here when done. If it\'s still open, it waits here for you.</p><button type="button" class="ghost cgp" id="openCool">▶ Play it guided · 6 min</button>',
+  mobHtml:'</span></div><p class="msg" style="margin:0">Straight after your session or later in the day, whichever suits. Tick them here when done. If it\'s still open, it waits here for you.</p><button type="button" class="ghost cgp" id="openCool">Open full screen</button>',
   wakeOn:'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none',
   finishSave:'Practice done · not saved. The real one starts Tuesday',
   renderReqs:'6:30am',
@@ -3843,7 +3843,7 @@ $('session').addEventListener('click',e=>{
     if(a==='set')s[picker.f]=+b.dataset.v;else{const xx=X[P.name]||{};s.kg=Math.max(0,r1((s.kg!=null?s.kg:(xx.seed||0))+ +b.dataset.d))}
     if(picker.f==='kg'){P.sets.forEach((o,i)=>{if(i>picker.s&&!o.done&&o.t===s.t)o.kg=s.kg})}
     if(a==='set')picker=null;persist();renderSession();return}
-  if(a==='type'){const s=ex.sets[si];if(s.t==='D')return;if(!s.done){s.t=s.t==='W'?'N':'W';persist();renderSession()}return}
+  if(a==='type'){const s=ex.sets[si];if(s.t==='D')return;const say=wsFlip(ex,si);persist();renderSession();if(say)toast(say);return}
   if(a==='ok'){const s=ex.sets[si],xx=X[ex.name]||{};
     if(!s.done){const miss=(!xx.bw&&s.kg==null)?'kg':s.reps==null?'reps':null;
       if(miss){const el=document.querySelector('#session input[data-cell="'+miss+'"][data-e="'+ei+'"][data-s="'+si+'"]');if(el)el.focus();toast('Key in the '+(miss==='kg'?'weight':xx.unit==='m'?'metres':xx.unit==='s'?'seconds':xx.unit==='t'?'time (like 6.30)':'reps')+' first');return}
@@ -3893,7 +3893,7 @@ $('session').addEventListener('click',e=>{
     addExercise(nm,true);addC={name:'',unit:'',m:[]};return}
   if(a==='rmadd'){const m=cur.exercises[ei];if(m&&m.added&&!m.sets.some(z=>z.t!=='W'&&z.done)){ssUnlink(m);cur.exercises.splice(ei,1);persist();renderSession();toast(m.name+' removed')}return}
   if(a==='unswap'){ssUnlink(ex);const orig=ex.swappedFrom,n=ex.sets.filter(z=>z.t!=='W').length;{const ne=mkEx(orig,n);if(ex.cg)ne.cg=ex.cg;if(ex.tg0)ne.tg=ex.tg0;cur.exercises[ei]=ne}swapOpen=-1;persist();renderSession();return}
-  if(a==='add'){const w=ex.sets.filter(s=>s.t==='N'),l=w[w.length-1]||{kg:0,reps:0},ns={t:'N',kg:null,reps:null,tkg:kgOf(l),treps:repsOf(l),done:false},di=ex.sets.findIndex(z=>z.t==='D');if(di>=0)ex.sets.splice(di,0,ns);else ex.sets.push(ns);persist();renderSession();return}
+  if(a==='add'){const w=ex.sets.filter(s=>s.t==='N'),l=w[w.length-1]||{kg:0,reps:0},ns={t:'N',kg:null,reps:null,tkg:kgOf(l),treps:repsOf(l),done:false,own:1},di=ex.sets.findIndex(z=>z.t==='D');if(di>=0)ex.sets.splice(di,0,ns);else ex.sets.push(ns);persist();renderSession();return}
   if(a==='del'){for(let i=ex.sets.length-1;i>=0;i--){if(ex.sets[i].t==='N'&&!ex.sets[i].done){ex.sets.splice(i,1);break}}persist();renderSession();return}
   if(a==='rir'){const w=ex.sets.filter(s=>s.t==='N'),l=w[w.length-1];l.rir=l.rir===+b.dataset.v?undefined:+b.dataset.v;persist();renderSession();return}
 });
@@ -6028,21 +6028,23 @@ function odyTools0(msg){const add=(lines,undo)=>{msg.changes=(msg.changes||[]).c
      akRefresh();odyTell('changed '+k+': '+sum,'chat');
      add(lines,async()=>{if(akStarted(k))throw new Error('That session has started, so it can\'t be undone from here.');const t2=AKT[k];await akTw(k,(t2&&t2.entries||[]).filter(e=>e.id!==id));akRefresh();odyTell('undid on '+k+': '+sum,'chat')});
      return{applied:true,date:k,changes:lines.map(l=>l[1])}}},
-  {name:'change_workout',description:'Change the workout she is doing RIGHT NOW (only while WORKOUT RUNNING). Ops: weight (new target kg for the sets she has left, at most 20% in one go), swap (exercise → to for the rest of today; her ticked sets stay), remove (skip the rest of an exercise: drops its unticked sets), sets (change the number of working sets: give sets or change ±), later (move an exercise to the end, e.g. the machine is busy). Ticked sets never change.',
-   inputSchema:{type:'object',properties:{changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['weight','swap','remove','sets','later']},exercise:{type:'string'},kg:{type:'number'},to:{type:'string'},sets:{type:'number'},change:{type:'number'}},required:['op','exercise']}}},required:['changes']},
+  {name:'change_workout',description:'Change the workout she is doing RIGHT NOW (only while WORKOUT RUNNING). Ops: weight (new target kg for the sets she has left, at most 20% in one go), swap (exercise → to for the rest of today; her ticked sets stay), remove (skip the rest of an exercise: drops its unticked sets), sets (change the number of working sets: give sets or change ±), later (move an exercise to the end, e.g. the machine is busy), warmup (add one more warm-up set to an exercise), was_warmup (the last set she ticked on an exercise was a warm-up, not a working set). Going back up to the plan\'s own weight is always allowed. Ticked sets never change otherwise.',
+   inputSchema:{type:'object',properties:{changes:{type:'array',items:{type:'object',properties:{op:{type:'string',enum:['weight','swap','remove','sets','later','warmup','was_warmup']},exercise:{type:'string'},kg:{type:'number'},to:{type:'string'},sets:{type:'number'},change:{type:'number'}},required:['op','exercise']}}},required:['changes']},
    async execute(a,GO){if(!akLiveOn())throw new Error('No strength workout is running. Use change_today or change_exercises before she starts.');
      const L=()=>cur.exercises,find=n=>L().findIndex(e=>e.name===n),snap=JSON.parse(JSON.stringify(cur.exercises)),lines=[],tkg=e=>{const w=akW(e),u=w.find(z=>!z.done)||w[w.length-1];return u?(u.tkg!=null?u.tkg:u.kg):null};
      const chg=(Array.isArray(a.changes)?a.changes:[]).slice(0,6);if(!chg.length)throw new Error('Nothing to change.');
      const plan=chg.map(c=>{const op=String(c.op||''),n=akName(c.exercise),i=find(n);if(i<0)throw new Error(n+' is not in this workout.');const e=L()[i],x=X[n]||{},left=akW(e).filter(z=>!z.done);
-       if(op==='weight'){if(x.bw)throw new Error(n+' is bodyweight.');if(!left.length)throw new Error(n+' is finished.');const was=+tkg(e)||0,kg=akRound(n,+c.kg);if(!isFinite(kg)||kg<=0)throw new Error('Weight must be a number in kg.');if(was>0&&Math.abs(kg-was)>was*0.2+1e-9)throw new Error('That is more than 20% from '+r1(was)+' kg. The most in one go is '+r1(akRound(n,was*0.8))+' to '+r1(akRound(n,was*1.2))+' kg.');return{op,n,kg,was}}
+       if(op==='warmup'||op==='was_warmup'){wsAsk(op,e);return{op,n}}
+       if(op==='weight'){if(x.bw)throw new Error(n+' is bodyweight.');if(!left.length)throw new Error(n+' is finished.');const was=+tkg(e)||0,kg=akRound(n,+c.kg);if(!isFinite(kg)||kg<=0)throw new Error('Weight must be a number in kg.');if(was>0&&!(kg>was&&kg<=wsTop(e))&&Math.abs(kg-was)>was*0.2+1e-9)throw new Error('That is more than 20% from '+r1(was)+' kg. The most in one go is '+r1(akRound(n,was*0.8))+' to '+r1(akRound(n,was*1.2))+' kg.');return{op,n,kg,was}}
        if(op==='swap'){const t=akName(c.to);if(find(t)>=0)throw new Error(t+' is already in this workout.');if(!left.length)throw new Error(n+' is finished, nothing to swap.');return{op,n,t}}
        if(op==='remove'){if(!left.length)throw new Error(n+' is already finished.');if(!akW(e).some(z=>z.done)&&L().length<=1)throw new Error('That would leave nothing in the workout.');return{op,n}}
        if(op==='sets'){const now=akW(e).filter(z=>z.t==='N').length,done=akW(e).filter(z=>z.t==='N'&&z.done).length;let to=c.sets!=null?Math.round(+c.sets):now+Math.round(+c.change||0);to=Math.max(Math.max(1,done),Math.min(8,to));if(to===now)throw new Error(n+' already has '+now+' sets.');return{op,n,now,to}}
        if(op==='later'){if(i===L().length-1)throw new Error(n+' is already last.');return{op,n}}
        throw new Error('"'+op+'" is not a workout change I can make.')});
-     {const pl=plan.map(p=>p.op==='weight'?['EDIT',p.n+' '+r1(p.was)+' → '+r1(p.kg)+' kg for the sets left']:p.op==='swap'?['SWAP',p.n+' → '+p.t+' for the rest of today']:p.op==='remove'?['CANCEL',p.n+(akW(L()[find(p.n)]).some(z=>z.done)?': rest of it skipped':' skipped today')]:p.op==='sets'?['EDIT',p.n+' '+p.now+' → '+p.to+' sets']:['EDIT',p.n+' moved to the end']);
+     {const pl=plan.map(p=>p.op==='weight'?['EDIT',p.n+' '+r1(p.was)+' → '+r1(p.kg)+' kg for the sets left']:p.op==='swap'?['SWAP',p.n+' → '+p.t+' for the rest of today']:p.op==='remove'?['CANCEL',p.n+(akW(L()[find(p.n)]).some(z=>z.done)?': rest of it skipped':' skipped today')]:p.op==='sets'?['EDIT',p.n+' '+p.now+' → '+p.to+' sets']:p.op==='warmup'?['EDIT',p.n+': one more warm-up set']:p.op==='was_warmup'?['EDIT',p.n+': last ticked set counts as a warm-up']:['EDIT',p.n+' moved to the end']);
       const g=akGate(pl,GO,'Change this workout?');if(g)return g}
      try{plan.forEach(p=>{const i=find(p.n),e=L()[i];
+       if(p.op==='warmup'||p.op==='was_warmup'){lines.push(['EDIT',wsDo(p.op,e)]);return}
        if(p.op==='weight'){akW(e).forEach(z=>{if(!z.done)z.tkg=p.kg});lines.push(['EDIT',p.n+' '+r1(p.was)+' → '+r1(p.kg)+' kg for the sets left'])}
        if(p.op==='swap'){const tst=window.toast;try{window.toast=()=>{};doSwap(i,p.t)}finally{window.toast=tst}lines.push(['SWAP',p.n+' → '+p.t+' for the rest of today'])}
        if(p.op==='remove'){if(akW(e).some(z=>z.done)){e.sets=e.sets.filter(z=>z.done);lines.push(['CANCEL',p.n+': rest of it skipped'])}else{ssUnlink(e);L().splice(i,1);lines.push(['CANCEL',p.n+' skipped today'])}}
@@ -6475,12 +6477,14 @@ const extra=(m,i)=>{let h='';if(m.pv){const p=m.pv;h+='<div class="ody-pv"><b>'+
   return h};
 const waitTxt=EL?'Typing…':'Thinking…',scrollEnd=()=>{ms.scrollTop=ms.scrollHeight};
 /* tell a finished message from the one still being written out */
-function finish(now){if(!S)return;const s=S;S=null;ms.removeAttribute('aria-busy');s.tx.textContent=s.m.text||'';s.tx.classList.remove('wait');s.box.__k='';if(!now)odyRender()}
+/* 30 Dec 2026: he saw **115 kg** with the stars; the chat is plain text */
+const TX=m=>String(m.text||'').replace(/\*{2,}|\*$/g,'').replace(/^#+\s+/gm,'');
+function finish(now){if(!S)return;const s=S;S=null;ms.removeAttribute('aria-busy');s.tx.textContent=TX(s.m);s.tx.classList.remove('wait');s.box.__k='';if(!now)odyRender()}
 function build(m,i,box,live){const k=JSON.stringify([m.role,live?0:m.text||'',live?0:extra(m,i)]);if(box.__m===m&&box.__k===k)return;const first=!box.__m;box.__k=k;box.__m=m;
   if(m.role==='user'){box.className='ody-me';box.textContent=m.text;return}
   box.className='ody-ai';let tx=box.firstChild;if(!tx||!tx.classList||!tx.classList.contains('ody-tx')){box.textContent='';tx=document.createElement('div');tx.className='ody-tx';box.appendChild(tx)}
   if(live){if(first||!S||S.m!==m){tx.className='ody-tx wait';tx.textContent=waitTxt;S={m,box,tx,n:0,acc:0};ms.setAttribute('aria-busy','true')}return}
-  tx.className='ody-tx'+(m.text?'':' wait');if(tx.textContent!==(m.text||waitTxt)||tx.firstElementChild)tx.textContent=m.text||waitTxt;
+  tx.className='ody-tx'+(m.text?'':' wait');if(tx.textContent!==(TX(m)||waitTxt)||tx.firstElementChild)tx.textContent=TX(m)||waitTxt;
   const h=extra(m,i),had=tx.nextSibling;while(tx.nextSibling)tx.nextSibling.remove();if(h){tx.insertAdjacentHTML('afterend',h);if(!had&&box.__seen)[...box.children].slice(1).forEach(c=>c.classList.add('foin'))}box.__seen=1}
 odyRender=function(force){if(!ms)return;if(ODY.compose||calm.matches){if(S){S=null;ms.removeAttribute('aria-busy')}ms.__f=0;return render0(force)}
   if(!ms.__f){ms.textContent='';ms.__f=1}
@@ -6491,7 +6495,7 @@ odyRender=function(force){if(!ms)return;if(ODY.compose||calm.matches){if(S){S=nu
   while(ms.children.length>L.length)ms.lastChild.remove();
   if(force&&L.length!==nMsg)stay(true);nMsg=L.length;if(!ms.__open)scrollEnd();ms.__open=1;wake()};
 /* words leave at about 13 a second, faster when a lot is waiting; the last word waits until it is whole */
-function pump(dt){const s=S;if(!s)return;const t=s.m.text||'';if(/\(stopped\)$|^Stopped\.$/.test(t)&&!odyBusy){finish();return}
+function pump(dt){const s=S;if(!s)return;const t=TX(s.m);if(/\(stopped\)$|^Stopped\.$/.test(t)&&!odyBusy){finish();return}
   if(!t.startsWith((s.shown||''))){s.n=0;s.shown='';s.tx.textContent=''}
   const rest=t.slice(s.n),W=rest.match(/\s*\S+(?=\s)|\s*\S+\s*$/g)||[];if(odyBusy&&W.length&&!/\s$/.test(rest))W.pop();
   if(!W.length){if(!odyBusy){s.end=(s.end||0)+dt;if(s.end>.3)finish()}return}
@@ -7042,6 +7046,38 @@ const APP_NAME='eleanor',APP_VER='e39';
   const ce=console.error.bind(console);console.error=function(){try{const a=arguments[0];rec('logged',a&&a.message?a.message:String(a),a&&a.stack?String(a.stack).split('\n')[1]:'')}catch(e){}return ce.apply(console,arguments)};
 })();
 try{
+/* ---------- Warm-up sets follow what he really does first (30 Dec 2026, his bug). Both apps. ----------
+   The hack squat was taken, so he started with leg press: the full ramp stayed on hack squat and leg press couldn't get another warm-up, so his
+   90 × 5 counted as a failed working set and pulled the next sets down to 80 kg.
+   1. "+ Warm-up" on any weighted lift. 2. Tap the number of a set, ticked or not, to make it a warm-up; sets that were lowered because of it go back.
+   3. His app: until a lift is touched, its ramp is worked out from the lifts already done, not from the list. Boxes always stay blank. */
+/* function declarations: other script blocks use these too */
+function wsOn(e){const x=X[e.name]||{};return!x.bw&&!x.unit&&!e.cg}
+function wsN(e){return e.sets.filter(z=>z.t==='N')}
+function wsTop(e){return Math.max(0,...wsN(e).map(z=>+z.tkg||0))}
+function wsNext(e){const st=(X[e.name]||{}).st||2.5,wk=wsTop(e)||Math.max(0,...wsN(e).map(z=>+z.kg||0)),W=e.sets.filter(z=>z.t==='W'),last=Math.max(0,...W.map(z=>+(z.kg!=null?z.kg:z.tkg)||0));
+  if(!(wk>0))return{tkg:0,treps:8};let k=Math.round((last?last+(wk-last)/2:wk/2)/st)*st;if(k>=wk)k=last;const f=k/wk;return{tkg:r1(k),treps:f<=.6?8:f<=.72?5:f<=.85?4:2}}
+function wsAdd(e){const n={t:'W',kg:null,reps:null,...wsNext(e),done:false};let i=e.sets.findIndex(z=>z.t!=='W'&&!z.done);if(i<0)i=e.sets.length;e.sets.splice(i,0,n);e.wuOwn=1;return n}
+/* returns what to say; a warm-up never uses up one of the planned working sets, unless he already added one himself */
+function wsFlip(e,si){const s=e.sets[si];if(!s||s.t==='D')return'';e.wuOwn=1;if(s.t==='W'){s.t='N';return''}
+  s.t='W';if(!s.done)return'';delete s.pr;delete s.rir;delete s.bo;const later=e.sets.filter((z,i)=>i>si&&z.t==='N'&&!z.done),back=later.filter(z=>z.bo&&+s.tkg>0);
+  back.forEach(z=>{z.tkg=s.tkg;if(s.treps!=null)z.treps=s.treps;delete z.bo});
+  const own=later.find(z=>z.own);if(own)delete own.own;else if(later.length)e.sets.splice(e.sets.indexOf(later[later.length-1])+1,0,{t:'N',kg:null,reps:null,tkg:later[0].tkg,treps:later[0].treps,done:false});
+  return'Counted as a warm-up'+(back.length?': next sets back at '+r1(s.tkg)+' kg':'')}
+/* the first working set is far under the plan's weight: more likely a warm-up than a failed set, so nothing is lowered */
+function wsLight(e,s){return +s.tkg>0&&+s.kg<=s.tkg*.85&&wsN(e).filter(z=>z.done).length<=1}
+function wsSync(){if(typeof wupPlan!=='function'||mode!=='live'||!cur||cur.type!=='lift')return;(cur.exercises||[]).forEach((e,i)=>{if(e.wuOwn||!wsOn(e)||e.sets.some(z=>z.done||z.kg!=null||z.reps!=null))return;
+  let p=null;try{p=wupPlan(cur.exercises,i)}catch(_){}if(!p)return;const w=p.steps.map(([k,n])=>({t:'W',kg:null,reps:null,tkg:typeof k==='number'?k:0,treps:n,done:false})),o=e.sets.filter(z=>z.t==='W'),sg=a=>a.map(z=>z.tkg+'x'+z.treps).join();
+  if(sg(w)!==sg(o))e.sets=w.concat(e.sets.filter(z=>z.t!=='W'))})}
+{const rs=renderSession;renderSession=function(){try{wsSync()}catch(e){console.error(e)}return rs.apply(this,arguments)}}
+$('session').addEventListener('click',ev=>{const b=ev.target.closest('button[data-a="wuadd"]');if(b&&mode==='live'&&cur){const e=cur.exercises[+b.dataset.e];if(e){wsAdd(e);persist();renderSession()}return}
+  /* the cool-down's full screen lost its button when the page was redrawn on 27 Dec */
+  if(ev.target.closest('#openCool'))openNight('cool')});
+/* for the chat: check first, then do. op warmup: one more warm-up; op was_warmup: his last ticked working set was a warm-up */
+function wsAsk(op,e){if(!wsOn(e))throw new Error(e.name+' has no weighted warm-up sets.');if(op==='warmup'){if(!e.sets.some(z=>z.t!=='W'&&!z.done))throw new Error(e.name+' is finished.');if(e.sets.filter(z=>z.t==='W').length>=5)throw new Error(e.name+' already has 5 warm-up sets.')}
+  else if(!wsN(e).some(z=>z.done))throw new Error('No ticked working set on '+e.name+' to change.')}
+function wsDo(op,e){if(op==='warmup'){const n=wsAdd(e);return'Added a warm-up to '+e.name+(n.tkg?': '+r1(n.tkg)+' kg × '+n.treps:'')}
+  const i=e.sets.map(z=>z.t==='N'&&z.done).lastIndexOf(true),s=e.sets[i],back=wsFlip(e,i);return e.name+' '+r1(s.kg)+' × '+s.reps+' counts as a warm-up'+(/next sets/.test(back)?', next sets back at '+r1(s.tkg)+' kg':'')}
 /* ---------- Flow (23 Dec 2026, his pick: glow cards + the wave). Both apps. ----------
    A layer over Home and the live workout. It never touches the log: every button here presses the app's own buttons, so sets, rests,
    supersets, swaps, the coach and saving work exactly as before. The set boxes stay blank until he types (his standing rule).
@@ -7140,13 +7176,14 @@ body.fl-live .exc.focus .sr .ok{width:44px;height:44px;min-height:44px;border:0;
 body.fl-live .exc.focus .sr.flnow .ok{background:var(--fg);color:var(--bg)}
 body.fl-live .exc.focus .sr.done .ok{background:var(--p2b);color:#04211f}
 body.fl-live .exc.focus .sr.done input.cell{border-bottom-color:transparent}
-.fltools{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.fltools{display:flex;gap:7px}.fltools button{flex:1 1 auto}
 body.fl-live .exc.focus:not(.flmo)>.tgt,body.fl-live .exc.focus:not(.flmo)>.wup,body.fl-live .exc.focus:not(.flmo)>.cue{display:none}
 body.fl-live .exmenu{background:none;padding:0}body.fl-live .exmenu button{min-height:44px;border:0;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);font-weight:600}
-.fltools button{min-height:44px;border:0;border-radius:15px;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);font:600 14px var(--body,Inter),sans-serif;padding:0 2px;white-space:nowrap;box-shadow:none}
+.fltools button{min-height:44px;border:0;border-radius:15px;background:color-mix(in srgb,var(--fg) 9%,transparent);color:var(--fg);font:600 14px var(--body,Inter),sans-serif;padding:0 6px;white-space:nowrap;box-shadow:none}
+@media(max-width:375px){body.fl-live .exc.focus .sr{grid-template-columns:32px minmax(0,1fr) 72px 50px 44px;gap:5px}body.fl-live .exc.focus .sr .pv.tv{font-size:14px;letter-spacing:-.02em}}
 .fltools button[aria-expanded="true"]{background:color-mix(in srgb,var(--fla,#8b7cf6) 32%,transparent)}
 .fltools button:disabled{opacity:.4}
-body.fl-live .exmenu [data-a="add"],body.fl-live .exmenu [data-a="del"],body.fl-live .exmenu [data-a="ssopen"],body.fl-live .exmenu [data-a="ssoff"]{display:none}
+body.fl-live .exmenu [data-a="add"],body.fl-live .exmenu [data-a="del"],body.fl-live .exc:not(.flwu) .exmenu [data-a="ssopen"],body.fl-live .exmenu [data-a="ssoff"]{display:none}
 body.fl-live .exc.focus .wup,body.fl-live .exc.focus .tgt{background:color-mix(in srgb,var(--fg) 6%,transparent);border:0;border-radius:18px;box-shadow:none}
 body.fl-live #session>.note{background:color-mix(in srgb,var(--fg) 6%,transparent);border:0;border-radius:18px;font-size:14px}
 body.fl-live #session>.exmini{background:var(--kcard,var(--card));border:0;border-radius:20px;padding:6px 14px 12px}
@@ -7275,8 +7312,8 @@ function live(el){const X0=cur.exercises||[],warm=cur.phase==='warmup',F=[...el.
   /* the lines for the other exercises live on the wave and in the list; one that still asks "reps left" stays */
   el.querySelectorAll('.exmini').forEach(m=>m.classList.toggle('flhide',!m.querySelector('.rir')));
   F.forEach((c,j)=>{c.classList.toggle('flone',F.length===1);const ei=on[j],e=X0[ei],nw=work(e).filter(z=>z.t!=='D'),all=fin(e);const r=[...c.querySelectorAll('.sr:not(.hd)')].find(x=>!x.classList.contains('done'));if(r&&(nowI==null||nowI===ei))r.classList.add('flnow');
-    const ht=c.querySelector('.exh .htb'),pair=typeof ssPartner==='function'&&ssPartner(ei)>=0,b=(a,t,x)=>'<button type="button" data-a="'+a+'" data-e="'+ei+'"'+(x||'')+'>'+t+'</button>';
-    const d=document.createElement('div');d.className='fltools';d.innerHTML=b('del','− Set',nw.length>1&&nw.some(z=>!z.done)?'':' disabled')+b('add','+ Set')+(all||e.cg?'':pair?b('ssoff','Split up'):b('ssopen','Superset',' aria-expanded="'+(ssOpen===ei)+'"'))+b('exmenu','More',' aria-expanded="'+(exMenu===ei)+'"');c.classList.toggle('flmo',exMenu===ei);
+    const ht=c.querySelector('.exh .htb'),pair=typeof ssPartner==='function'&&ssPartner(ei)>=0,fresh=!pair&&wsOn(e)&&!nw.some(z=>z.done),b=(a,t,x)=>'<button type="button" data-a="'+a+'" data-e="'+ei+'"'+(x||'')+'>'+t+'</button>';
+    const d=document.createElement('div');d.className='fltools';d.innerHTML=b('del','− Set',nw.length>1&&nw.some(z=>!z.done)?'':' disabled')+b('add','+ Set')+(all||e.cg?'':pair?b('ssoff','Split up'):fresh?b('wuadd','+ Warm-up'):b('ssopen','Superset',' aria-expanded="'+(ssOpen===ei)+'"'))+b('exmenu','More',' aria-expanded="'+(exMenu===ei)+'"');c.classList.toggle('flmo',exMenu===ei);c.classList.toggle('flwu',fresh);
     const mn=c.querySelector('.exmenu');if(mn&&ht)mn.insertAdjacentHTML('afterbegin',b('howto','How to',' aria-expanded="'+(typeof howOpen!=='undefined'&&howOpen===ei)+'"'));
     const s=c.querySelector('.sets');s?s.after(d):c.appendChild(d)});
   if(sheet){const v=document.createElement('button');v.type='button';v.className='flveil';v.setAttribute('aria-label','Close');const s=document.createElement('div');s.className='flsh';s.setAttribute('role','dialog');s.tabIndex=-1;s.style.outline='none';s.setAttribute('aria-label','All exercises');
