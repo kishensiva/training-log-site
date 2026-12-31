@@ -4,7 +4,7 @@
    30 minutes. When a newer one is out it reloads, quietly when the app goes to the background, or straight away when it
    comes back on screen. Never during a workout or its feedback screen, and never while you're typing: then it waits. */
 (function () {
-  const U = window.__upd = { mine: 'e31390b017', seen: 'e31390b017', away: 0 };
+  const U = window.__upd = { mine: 'c8f876a94b', seen: 'c8f876a94b', away: 0 };
   /* if a reload didn't bring the new page (GitHub still handing out the old one), don't try that version again for 10 min */
   const tried = () => { try { const t = JSON.parse(sessionStorage.getItem('updTry') || 'null'); return t && t.v === U.seen && t.from === U.mine && Date.now() - t.at < 10 * 60e3 } catch (e) { return false } };
   const newer = () => U.seen !== U.mine && !tried();
@@ -2244,7 +2244,7 @@ function saveRecovery(R){if(!db)return;const muscles={};RMUS.forEach(m=>{const r
 function recoveryNote(){if(!cur||cur.type!=='lift'||iso(sel)!==iso(today)||weekOf(sel)<1)return'';
   const ms=[...new Set((cur.exercises||[]).slice(0,4).flatMap(e=>(X[e.name]||{m:[]}).m))].filter(m=>RMUS.includes(m)&&m!=='Core'&&m!=='Grip');
   const hot=ms.map(m=>recoveryOf(m)).filter(r=>r.state==='worked'||r.state==='recovering');
-  if(!hot.length)return'';return'Recovery check: '+hot.map(r=>r.m+' '+(r.state==='worked'?'still worked ('+r.hrs+' h since '+r.sets+' hard sets)':'still recovering')).join(', ')+'. Keep the reps in reserve honest on those today.'}
+  if(!hot.length)return'';return hot.map(r=>r.m+' '+(r.state==='worked'?'still worked ('+r.hrs+' h since '+r.sets+' hard sets)':'still recovering')).join(', ')+'. Stop a rep or two earlier on those today.'}
 const WTL=()=>typeof WT_GOAL!=='undefined'&&WT_GOAL==='loss'; /* set by the app: a fat-loss goal changes the trend wording */
 function wtTrend(){const need=WTL()?3:4;if(wts.length<need)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'':'monthly ')+'trend needs '+need+' weigh-ins over 3 weeks ('+wts.length+' so far). Day-to-day swings of ±1 kg are mostly water.</p>';
   const t=wts.map(w=>parse(w.date).getTime()/864e5),span=t[t.length-1]-t[0];if(span<21)return'<p class="msg" style="margin:6px 0 0">A '+(WTL()?'':'monthly ')+'trend needs weigh-ins spread over 3 weeks.</p>';
@@ -3721,18 +3721,31 @@ function coachNoteFits(){if(!(coach&&cur&&coach.date===iso(sel)&&coach.note))ret
   if(coach.rest)return cur.type==='rest'&&!(Array.isArray(coach.chat)&&coach.chat.some(x=>/Today is a rest day/.test(String(x))));
   if(lg.movedAt&&Date.parse(lg.movedAt)>Date.parse(k+'T06:40:00+08:00')&&(lg.status==='moved'||lg.hostKey))return false;
   return true}
+/* ---------- Session notes, one format (31 Dec 2026, his words: "doesn't follow a format, it's all over the place"). Both apps. ----------
+   Every note is a short heading and a sentence or two, always in the same order. The coach's paragraph is sorted under those headings, and every
+   study link sits in one closed line at the end, never inside the text. */
+const NOTE_ORDER=['Practice','Today','Check-in','How to do it','Cycle','How you feel','After the lifts','Injury','Recovery','This week','Effort'];
+const NOTE_WHY={deload:'Why a lighter week',phases:'Why training runs in blocks',rir:'Why stop short of failure',weak:'Why your legs go further'};   /* until the study library has loaded */
+function noteSents(t){return String(t||'').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(Boolean)}
+function noteParts(t){const o={Today:[],Injury:[],Recovery:[]};noteSents(t).forEach((s,i)=>o[!i?'Today':/\b(garmin|hrv|resting hr|sleep|body battery|readiness)\b/i.test(s)?'Recovery':/\b(pain|tendons?|sore|injur\w*|holds?|isometric)\b/i.test(s)?'Injury':'Today'].push(s.replace(/^Garmin:\s*(\w)/,(m,c)=>c.toUpperCase())));return o}
+/* Home shows only the first line; the rest is in the plan */
+function noteLead(){return coach&&coach.note?noteParts(coach.note).Today.slice(0,2).join(' '):''}
+function noteCard(rows,links,cls){const M=new Map();rows.forEach(([l,h])=>{if(h)M.set(l,M.has(l)?M.get(l)+' '+h:h)});const K=[...M.keys()].sort((a,b)=>NOTE_ORDER.indexOf(a)-NOTE_ORDER.indexOf(b)),T=id=>(evFind(id)||{}).title||NOTE_WHY[id],L=[...new Set(links)].filter(T);
+  return K.length?'<div class="note nform '+(cls||'')+'">'+K.map(k=>'<div class="nr"><h4>'+esc(k)+'</h4><p>'+M.get(k)+'</p></div>').join('')+(L.length?'<details class="nwhy"><summary>Why this plan</summary>'+L.map(id=>'<p>'+evb(id,T(id))+'</p>').join('')+'</details>':'')+'</div>':''}
+/* the coach's rows, unless he has switched an Express day back to the full session */
+function noteCoach(R,L){if(!coachNoteFits()||/Express\s*$/.test(coach.title||'')&&cur.type==='lift'&&!cur.express)return;const p=noteParts(coach.note);Object.keys(p).forEach(k=>R.push([k,esc(p[k].join(' '))]));if(Array.isArray(coach.evidence))L.push(...coach.evidence.filter(x=>typeof x==='string').slice(0,3))}
 function noteHtml(){
-  const n=[],lg=cur&&cur.practice?{}:(logs[iso(sel)]||{}),v=lg.readiness&&lg.readiness.verdict;let cls='';
-  if(cur&&cur.practice)n.push('Practice: '+esc(cur.title)+' as it will look on '+DN[parse(cur.date).getDay()]+' '+short(parse(cur.date))+'. Nothing is saved.');
-  if(coachNoteFits())n.push(esc(coach.note)+(Array.isArray(coach.evidence)?' '+coach.evidence.filter(x=>typeof x==='string'&&evFind(x)).slice(0,3).map(x=>evb(x,evFind(x).title)).join(' '):''));
-  if(v==='trim'&&cur.type==='lift'){n.push('Trimmed from your check-in: one less set, no weight increases.');cls='trim'}
-  if(cur.recoverOf){n.push('Recovery day from your check-in. If you want '+esc(cur.recoverOf.replace(/ · Express$/,''))+' later this week, move it in the calendar.');cls='recover'}
-  {const pf=planFor(sel);if(pf&&pf.info&&!cur.practice&&!(cur.type==='rest'&&pf.type!=='rest'))n.push(esc(pf.info));   /* the planned session's how-to, not on a day that became rest */
-  const cy=cycTrain(sel);if(cy&&!/eriod/.test(pf.info||''))n.push(esc(cy.t));
-    const ft=iso(sel)===iso(today)?feelToday():[];if(ft.includes('cramps')||ft.includes('low'))n.push('You logged '+(ft.includes('cramps')?'cramps':'low energy')+' today. Express or an easy session is a smart call.')}
-  if(cur.type==='lift'&&cur.week>=1&&['A','B','L'].includes(cur.key)){const ph=PHASE[cur.week];n.push('Effort: stop about '+rirT(cur.week)+' rep'+(rirT(cur.week)>1?'s':'')+' short of failure. '+evb('rir')+(ph==='Deload'?' '+evb('deload','Why a deload?'):ph==='Strength'||ph==='Hypertrophy'?' '+evb('phases','Why '+ph.toLowerCase()+'?'):''))}
-  {const rn=recoveryNote();if(rn){n.push(esc(rn));if(!cls)cls='trim'}}
-  return n.length?'<div class="note '+cls+'">'+n.map(x=>'<p>'+x+'</p>').join('')+'</div>':'';
+  const n=[],W=[],lg=cur&&cur.practice?{}:(logs[iso(sel)]||{}),v=lg.readiness&&lg.readiness.verdict;let cls='';
+  if(cur&&cur.practice)n.push(['Practice',esc(cur.title)+' as it will look on '+DN[parse(cur.date).getDay()]+' '+short(parse(cur.date))+'. Nothing is saved.']);
+  noteCoach(n,W);
+  if(v==='trim'&&cur.type==='lift'){n.push(['Check-in','Trimmed from your check-in: one less set, no weight increases.']);cls='trim'}
+  if(cur.recoverOf){n.push(['Check-in','Recovery day from your check-in. If you want '+esc(cur.recoverOf.replace(/ · Express$/,''))+' later this week, move it in the calendar.']);cls='recover'}
+  {const pf=planFor(sel);if(pf&&pf.info&&!cur.practice&&!(cur.type==='rest'&&pf.type!=='rest'))n.push(['How to do it',esc(pf.info)]);   /* the planned session's how-to, not on a day that became rest */
+  const cy=cycTrain(sel);if(cy&&!/eriod/.test(pf.info||''))n.push(['Cycle',esc(cy.t)]);
+    const ft=iso(sel)===iso(today)?feelToday():[];if(ft.includes('cramps')||ft.includes('low'))n.push(['How you feel','You logged '+(ft.includes('cramps')?'cramps':'low energy')+' today. Express or an easy session is a smart call.'])}
+  if(cur.type==='lift'&&cur.week>=1&&['A','B','L'].includes(cur.key)){const ph=PHASE[cur.week];if(ph==='Deload')n.push(['This week','Deload: fewer sets, a bit lighter, nothing hard.']);n.push(['Effort','Stop about '+rirT(cur.week)+' rep'+(rirT(cur.week)>1?'s':'')+' short of failure.']);W.push('rir');if(ph==='Deload')W.push('deload');else if(ph==='Strength'||ph==='Hypertrophy')W.push('phases')}
+  {const rn=recoveryNote();if(rn){n.push(['Recovery',esc(rn)]);if(!cls)cls='trim'}}
+  return noteCard(n,W,cls);
 }
 function renderPreview(el){
   const future=sel>today,w=cur.week,isToday=dayDiff(sel,today)===0,ex=cur.exercises;
@@ -7376,7 +7389,7 @@ const css=`
 #vyfsh .edge{fill:none;stroke:var(--fg);stroke-width:1.5}#vyfsh .was{fill:none;stroke:var(--p2b);stroke-width:2.2}#vyfsh .gl{fill:none;stroke:var(--p2a);stroke-width:13}#vyfsh .is{stroke:var(--fg);stroke-width:3.5;stroke-linejoin:round}
 #vyfsh .dt1{fill:var(--fg);stroke:var(--bg);stroke-width:2.5}#vyfsh .low .dt1{fill:var(--p2w)}#vyfsh .hit{fill:transparent}#vyfsh .pt{cursor:pointer;outline:none}#vyfsh .pt:focus-visible .hit{stroke:var(--fg);stroke-width:2}#vyfsh .ring{fill:none;stroke:var(--fg);stroke-width:2;opacity:0}#vyfsh .on .ring{opacity:.9}
 #vyfsh .body{transform-origin:195px 164px;animation:vyfgrow .6s cubic-bezier(.2,.85,.2,1)}@keyframes vyfgrow{from{transform:scale(.55);opacity:0}}#vyfsh.still .body{animation:none}
-#vyfsh .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;font-weight:500;color:var(--muted)}#vyfsh .key span{display:flex;gap:7px;align-items:center}#vyfsh .key i{width:16px;height:3px;border-radius:2px;background:var(--fg)}
+#vyfsh .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;font-weight:500;color:var(--muted)}#vyfsh .key span{display:flex;gap:7px;align-items:center}#vyfsh .key i{width:16px;height:3px;border-radius:2px;background:var(--fg)}#vyfsh .key .lk i{width:10px;height:10px;border-radius:50%}
 #vyfrd{display:flex;width:100%;align-items:center;gap:12px;margin-top:14px;padding:15px 18px;border:0;border-radius:24px;background:var(--kcard,var(--card));color:var(--fg);text-align:left;font:500 15px/1.45 var(--vb);box-shadow:var(--ksh,none),0 20px 44px -30px var(--p2a)}#vyfrd span{flex:1;min-width:0;color:var(--soft2)}#vyfrd b{display:block;font:800 22px/1.1 var(--vd);color:var(--fg);margin-bottom:3px}#vyfrd em{display:block;font:700 15px/1.3 var(--vb);color:var(--fg);margin-top:9px}#vyfrd svg{flex:none;width:16px;opacity:.6}
 @media (prefers-reduced-motion:reduce){#vyfsh .body{animation:none}}
 #vyfch{display:flex;gap:8px;padding:14px 20px 12px;margin:0 -20px -10px;overflow-x:auto;scrollbar-width:none}#vyfch::-webkit-scrollbar{display:none}
@@ -7470,13 +7483,14 @@ function head(run){const o=D[key];if(!o){box.hidden=true;return}box.hidden=false
   if(w)wv.setAttribute('aria-label',(o.nm||o.say)+': '+P.map(p=>p[2]+' '+fmt(o,p[1])).join(', '));
   const ks=(T[tab]||[]).filter(k=>D[k]),ch=$v('vyfch');ch.hidden=tab==='train'||ks.length<2;ch.innerHTML=ch.hidden?'':ks.map(k=>'<button type="button" data-vk="'+E(k)+'" aria-pressed="'+(k===key)+'">'+E(D[k].nm)+'</button>').join('');marks()}
 /* the whole picture on Overview: a point per thing, the outer edge is the goal. Tap a point to read it, tap the card to open its tab */
+const KEYLOW='Furthest from your goal';   /* 31 Dec 2026: he asked what the orange dot was; the key must say it */
 let sp=-1;function picture(o,run){const h=$v('vyfsh'),Q=o.shape;h.hidden=!Q;if(!Q)return;const S=Q.pts,n=S.length,C=[195,164],R=108,at=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[C[0]+Math.cos(a)*R*r,C[1]+Math.sin(a)*R*r]};if(sp<0||sp>=n)sp=Q.lo>=0?Q.lo:0;
   const mv=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t].map(x=>x.toFixed(1)),path=v=>{const P=v.map((r,i)=>at(i,r));return P.map((p,i)=>(i?'L':'M')+mv(p,P[(i+n-1)%n],.16)+'Q'+p.map(x=>x.toFixed(1))+' '+mv(p,P[(i+1)%n],.16)).join('')+'Z'},tip=i=>{const p=at(i,S[i].v),a=mv(p,at((i+n-1)%n,S[(i+n-1)%n].v),.16),b=mv(p,at((i+1)%n,S[(i+1)%n].v),.16);return[(+a[0]+2*p[0]+ +b[0])/4,(+a[1]+2*p[1]+ +b[1])/4]},now=path(S.map(x=>x.v)),was=S.every(x=>x.b!=null)?path(S.map(x=>x.b)):'';
   let s='<svg viewBox="0 12 390 '+(n===4?316:n===3?264:294)+'" role="group" aria-label="Your whole picture"><defs><filter id="vyfg" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter><radialGradient id="vyff"><stop offset="0" stop-color="var(--p2a)" stop-opacity=".25"/><stop offset="1" stop-color="var(--p2a)" stop-opacity=".78"/></radialGradient></defs>'+[1,.66,.33].map(q=>'<path class="edge" opacity="'+(q===1?.24:.1)+'" d="'+path(S.map(()=>q))+'"/>').join('')+
     '<g class="body">'+(was?'<path class="was" d="'+was+'"/>':'')+'<path class="gl" filter="url(#vyfg)" d="'+now+'"/><path class="is" fill="url(#vyff)" d="'+now+'"/></g>';
   S.forEach((x,i)=>{const p=tip(i),l=at(i,1),c=Math.cos(-Math.PI/2+i*2*Math.PI/n),b=Math.sin(-Math.PI/2+i*2*Math.PI/n)>.3,sd=c>.7?1:c<-.7?-1:0,X=(sd>0?386:sd<0?4:Math.max(62,Math.min(328,l[0]+(c>.1?6:c<-.1?-6:0)))).toFixed(1),Y=(b?l[1]+(sd?30:21):l[1]-(sd?24:27)).toFixed(1);
     s+='<g class="pt'+(i===Q.lo?' low':'')+'" tabindex="0" role="button" data-sp="'+i+'" aria-label="'+E(x.n+', '+x.t)+'"><circle class="hit" cx="'+((p[0]+l[0])/2).toFixed(1)+'" cy="'+((p[1]+l[1])/2+(b?8:-8)).toFixed(1)+'" r="40"/><circle class="ring" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="13"/><circle class="dt1" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===Q.lo?8:6.5)+'"/><text text-anchor="'+(sd>0?'end':sd<0?'start':'middle')+'" x="'+X+'" y="'+Y+'">'+E(x.n)+'<tspan class="m" x="'+X+'" dy="17">'+E(x.t)+'</tspan></text></g>'});
-  h.classList.toggle('still',!run);h.innerHTML=s+'</svg><div class="key"><span><i></i>Now</span>'+(was?'<span><i style="background:var(--p2b)"></i>4 weeks before</span>':'')+'<span>Outer edge is your goal</span></div><button type="button" id="vyfrd"><span role="status"></span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';spot(sp)}
+  h.classList.toggle('still',!run);h.innerHTML=s+'</svg><div class="key"><span><i></i>Now</span>'+(was?'<span><i style="background:var(--p2b)"></i>4 weeks before</span>':'')+(Q.lo>=0?'<span class="lk"><i style="background:var(--p2w)"></i>'+KEYLOW+'</span>':'')+'<span>Outer edge is your goal</span></div><button type="button" id="vyfrd"><span role="status"></span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.5 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';spot(sp)}
 function spot(i){const o=D[key],x=o&&o.shape&&o.shape.pts[i];if(!x)return;sp=i;$v('vyfsh').querySelectorAll('.pt').forEach((q,j)=>q.classList.toggle('on',j===i));$v('vyfrd').firstChild.innerHTML='<b>'+E(x.n)+', '+(x.v>=.995?'on goal':Math.round(x.v*100)+'% of goal')+'</b>'+E(x.x)+(x.go?'<em>What to do</em>'+E(x.go):'');o.q=x.q;const k=$v('vyfask');k.hidden=!x.q;k.children[1].textContent='Ask Ody more about this'}
 $v('vyfsh').onclick=e=>{const p=e.target.closest('[data-sp]');if(p){spot(+p.dataset.sp);return}if(e.target.closest('#vyfrd')){const x=D[key].shape.pts[sp];if(x){setPT(x.tab);try{scrollTo(0,0)}catch(_){}}}};
 $v('vyfsh').onkeydown=e=>{const p=e.target.closest('[data-sp]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();spot(+p.dataset.sp)}};
@@ -7997,6 +8011,7 @@ body.fp-on #view-today>*:not(#session),body.fp-on .wrap>.top,body.fp-on .wrap>#t
 /* notes: one rhythm, links in the line instead of pills that push it apart */
 .note.note{line-height:1.5}.note>p{margin:0}.note>p+p{margin-top:12px}.note.note p>.evb{display:inline;min-height:0;padding:0;border:0;background:none!important;box-shadow:none;color:inherit;font:inherit;font-weight:600;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;white-space:normal}.note p>.evb::before{display:none!important}.note p>.evb::after{content:"";position:absolute;inset:-11px -8px;border:0;background:none}
 body.fl-live #session>.note.note{padding:16px 18px;font-size:15px}
+.nform{text-align:left}.nform .nr+.nr{margin-top:14px}.nform h4{margin:0 0 2px;font:600 13px/1.35 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}.nform .nr p{margin:0}.nwhy{margin-top:10px}.nwhy summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;list-style:none}.nwhy summary::-webkit-details-marker{display:none}.nwhy summary::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s ease-out}.nwhy[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}.note.nform .nwhy p{margin:0;padding:8px 0}.note.nform .nwhy p>.evb{text-align:left}
 /* survey */
 .sve{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sve button{min-height:74px;padding:9px 13px;text-align:left;border:0;border-radius:20px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg);box-shadow:none;font:600 16px/1.25 var(--body)}.sve small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--muted)}
 .sve button[aria-pressed=true]{background:var(--gb);color:var(--gi);box-shadow:0 0 28px -6px var(--gb)}.sve button[aria-pressed=true] small{color:inherit;opacity:.85}
